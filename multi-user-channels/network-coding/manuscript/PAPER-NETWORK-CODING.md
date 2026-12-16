@@ -1351,19 +1351,19 @@ In particular, the fixed-error conclusion here follows by grouping in Section 7.
 
 ## References and precise imports
 
-- **[E]** [On the recognition problem for limits of entropy functions](https://arxiv.org/html/2509.06302v1#S7), Theorem 1, Lemma 40 and Section 7.2. Matroid recognition and the reverse direction for the finite disjunction.
-- **[W]** [On entropic and almost multilinear representability of matroids](https://arxiv.org/html/2206.03465v3), Problem 1.1, Theorems 1.2 and 2.11, Definitions 9.1, 9.4 and 9.15, Theorems 9.11 and 9.16. Finite representability, word-problem input and approximate representations.
-- **[S]** [Three stories on a two-sided coin](https://arxiv.org/abs/1511.01050). Background on storage and index coding; (1) is proved above.
-- **[P]** [Generalized lexicographic products and the index coding capacity](https://arxiv.org/html/1608.03689v2#S3.SS4), Section III-D, (7). Product identity.
-- **[K]** [Almost entropic matroids and $(k,L)$-systems](https://arxiv.org/html/2610.27892v1#S10), Sections 3 and 10, Theorem 10.3. Equivalence of approximation and semidecision conjectures.
-- **[F]** [Undecidability of network coding, conditional information inequalities, and conditional independence implication](https://arxiv.org/html/2205.11461v3#S4), Section IV, Theorems 22–23. Finite solvability, for comparison.
-- **[C]** [Network coding capacity regions via entropy functions](https://arxiv.org/html/1201.1062v1#S3), Sections II–III. Closure order and the colocated-source theorem, for comparison.
-- **[A]** [Unachievability of network coding capacity](https://ieeexplore.ieee.org/document/1638532), IEEE Transactions on Information Theory 52 (2006), 2365–2372. Incompatible alphabets; the transfer in Section 5.1 is proved here.
-- **[T]** [The two-unicast problem](https://arxiv.org/abs/1506.01105), two-unicast reduction and exact-solvability comparison. Motivation for Section 4, not an import of either asymptotic converse.
-- **[I]** [Decision problems in information theory](https://arxiv.org/html/2004.08783v2#S4.SS3), Sections 3 and 4.3. Linear and maximum-of-linear inequality problems.
-- **[Bin]** [Two-receiver achievable region](https://arxiv.org/html/0904.4541v3#S1), (1)–(4), specialized to private messages. The needed binning argument is included in Section 6.1.
+- **[E]** G. Yashfe, [On the recognition problem for limits of entropy functions](https://arxiv.org/html/2509.06302v1#S7), Theorem 1, Lemma 40 and Section 7.2. Matroid recognition and the reverse direction for the finite disjunction.
+- **[W]** L. Kühne and G. Yashfe, [On entropic and almost multilinear representability of matroids](https://arxiv.org/html/2206.03465v3), Problem 1.1, Theorems 1.2 and 2.11, Definitions 9.1, 9.4 and 9.15, Theorems 9.11 and 9.16. Finite representability, word-problem input and approximate representations.
+- **[S]** F. Arbabjolfaei and Y.-H. Kim, [Three stories on a two-sided coin](https://arxiv.org/abs/1511.01050). Background on storage and index coding; (1) is proved above.
+- **[P]** F. Arbabjolfaei and Y.-H. Kim, [Generalized lexicographic products and the index coding capacity](https://arxiv.org/html/1608.03689v2#S3.SS4), Section III-D, (7). Product identity.
+- **[K]** A. Kupavskii and N. Terekhov, [Almost entropic matroids and $(k,L)$-systems](https://arxiv.org/html/2610.27892v1#S10), Sections 3 and 10, Theorem 10.3. Equivalence of approximation and semidecision conjectures.
+- **[F]** C. T. Li, [Undecidability of network coding, conditional information inequalities, and conditional independence implication](https://arxiv.org/html/2205.11461v3#S4), Section IV, Theorems 22–23. Finite solvability, for comparison.
+- **[C]** T. H. Chan and A. Grant, [Network coding capacity regions via entropy functions](https://arxiv.org/html/1201.1062v1#S3), Sections II–III. Closure order and the colocated-source theorem, for comparison.
+- **[A]** R. Dougherty, C. Freiling, and K. Zeger, [Unachievability of network coding capacity](https://ieeexplore.ieee.org/document/1638532), IEEE Transactions on Information Theory 52 (2006), 2365–2372. Incompatible alphabets; the transfer in Section 5.1 is proved here.
+- **[T]** S. Kamath, V. Anantharam, D. Tse, and C.-C. Wang, [The two-unicast problem](https://arxiv.org/abs/1506.01105), two-unicast reduction and exact-solvability comparison. Motivation for Section 4, not an import of either asymptotic converse.
+- **[I]** M. Abo Khamis, P. G. Kolaitis, H. Q. Ngo, and D. Suciu, [Decision problems in information theory](https://arxiv.org/html/2004.08783v2#S4.SS3), Sections 3 and 4.3. Linear and maximum-of-linear inequality problems.
+- **[Bin]** A. A. Gohari, A. El Gamal, and V. Anantharam, [Two-receiver achievable region](https://arxiv.org/html/0904.4541v3#S1), (1)–(4), specialized to private messages. The needed binning argument is included in Section 6.1.
 - **[BC]** [Uncomputability of the capacity region and sum capacity of the two-receiver discrete memoryless broadcast channel](../../broadcast-channel/manuscript/PAPER-BROADCAST-CHANNEL.md), Theorem 1. The import in Section 7 concerns growing finite alphabets, independent private messages and rational tables.
-- **[D]** [An improved upper bound on the capacity of the primitive diamond relay channel](https://arxiv.org/abs/2610.12034). Model background only, not an import of (12).
-- **[N]** [A theory of network equivalence, Parts I and II](https://arxiv.org/abs/1007.1033v2), Part I. Independent point-to-point edges.
-- **[G1]** [Subgroup tests](https://arxiv.org/html/2408.00110v1#S7), Definitions 6.5 and 7.1, Theorem 7.3 and proof of Corollary 7.5. Finite actions and the quantitative comparison in Appendix A.
-- **[G2]** [Undecidability for tailored games](https://arxiv.org/html/2501.00173v1#S1.Thmtheorem1), Theorem 1.1. The aligned strategy versus synchronous-value alternatives used in the route to (FA).
+- **[D]** D. Gündüz, Y. Liu, and Y. Liu, [An improved upper bound on the capacity of the primitive diamond relay channel](https://arxiv.org/abs/2610.12034). Model background only, not an import of (12).
+- **[N]** R. Koetter, M. Effros, and M. Médard, [A theory of network equivalence, Parts I and II](https://arxiv.org/abs/1007.1033v2), Part I. Independent point-to-point edges.
+- **[G1]** L. Bowen, M. Chapman, A. Lubotzky, and T. Vidick, [Subgroup tests](https://arxiv.org/html/2408.00110v1#S7), Definitions 6.5 and 7.1, Theorem 7.3 and proof of Corollary 7.5. Finite actions and the quantitative comparison in Appendix A.
+- **[G2]** L. Bowen, M. Chapman, and T. Vidick, [Undecidability for tailored games](https://arxiv.org/html/2501.00173v1#S1.Thmtheorem1), Theorem 1.1. The aligned strategy versus synchronous-value alternatives used in the route to (FA).

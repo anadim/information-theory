@@ -1312,9 +1312,9 @@ The information-theoretic input is the achievable bound [C], not a single-letter
 
 Source identifiers for the technical manuscripts are accompanied by 12-digit SHA-256 prefixes to distinguish editions.
 
-**[C]** Private-message specialization of the two-receiver achievable region, equations (1) through (4). [arXiv:0904.4541](https://arxiv.org/abs/0904.4541).
+**[C]** A. A. Gohari, A. El Gamal, and V. Anantharam, *On Marton's inner bound for the general broadcast channel* (private-message specialization, eqs. (1)–(4)). [arXiv:0904.4541](https://arxiv.org/abs/0904.4541).
 
-**[P]** Polynomial covering by cosets in binary vector spaces, Theorem 1.2. *Annals of Mathematics* **201** (2025). [doi:10.4007/annals.2025.201.2.5](https://doi.org/10.4007/annals.2025.201.2.5).
+**[P]** W. T. Gowers, B. Green, F. Manners, and T. Tao, *On a conjecture of Marton* (polynomial covering by cosets in binary vector spaces, Theorem 1.2). *Annals of Mathematics* **201** (2025). [doi:10.4007/annals.2025.201.2.5](https://doi.org/10.4007/annals.2025.201.2.5).
 
 **[F]** *From a machine to a rational finite-action test*, revised edition, Sections 1 through 8 (`e6b26d9b15ce`). For the discounted history theorem, *Three receivers: a single capacity, an equality problem, and a positive-slab lower bound*, version 6, Section 2, equation (3), and Appendices A and G (`cc36e7d79f8e`). Only the source theorems are used.
 

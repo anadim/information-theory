@@ -1815,14 +1815,14 @@ In the recorded `#print axioms` outputs for `Relay.RelayCode.sum_blockProb`, `Re
 
 ## References
 
-* [The Aldous-Lyons Conjecture I: Subgroup Tests](https://arxiv.org/abs/2408.00110v1), arXiv:2408.00110v1, Definition 7.1, Theorem 7.3 and the proof of Corollary 7.5.
-* [The Aldous-Lyons Conjecture II: Undecidability](https://arxiv.org/abs/2501.00173v1), arXiv:2501.00173v1, Theorems 1.1 and 2.31.
-* [Message and State Cooperation in a Relay Channel When the Relay Has Strictly Causal State Information](https://arxiv.org/abs/1102.0755v1), arXiv:1102.0755v1.
-* [Capacity theorems for the relay channel](https://doi.org/10.1109/TIT.1979.1056084), IEEE Transactions on Information Theory 25 (1979), 572-584.
-* [Noisy Network Coding](https://arxiv.org/abs/1002.3188v2), arXiv:1002.3188v2, (1)-(2).
-* [The Capacity of the Relay Channel](https://arxiv.org/abs/2609.15709v2), arXiv:2609.15709v2, Section IV. Only the versioned expressions in Section 7 are compared.
-* [Counterexample to a Proposed Capacity Characterization of the Relay Channel](https://arxiv.org/abs/2609.18727v1), arXiv:2609.18727v1.
-* [An Improved Upper Bound on the Capacity of the Primitive Diamond Relay Channel](https://arxiv.org/abs/2610.12034v1), arXiv:2610.12034v1, Section I and (1a)-(1d).
-* [On Marton's Inner Bound for the General Broadcast Channel](https://arxiv.org/abs/1006.5166v2), arXiv:1006.5166v2, (1)-(5).
-* [Capacity Upper Bounds for the Relay Channel via Reverse Hypercontractivity](https://arxiv.org/abs/1811.11303v1), arXiv:1811.11303v1, Lemma 8.
-* [A Strengthened Cutset Upper Bound on the Capacity of the Relay Channel and Applications](https://arxiv.org/abs/2101.11139v3), arXiv:2101.11139v3, (10)-(11) and Remark 10.
+* L. Bowen, M. Chapman, A. Lubotzky, and T. Vidick, [The Aldous-Lyons Conjecture I: Subgroup Tests](https://arxiv.org/abs/2408.00110v1), arXiv:2408.00110v1, Definition 7.1, Theorem 7.3 and the proof of Corollary 7.5.
+* L. Bowen, M. Chapman, and T. Vidick, [The Aldous-Lyons Conjecture II: Undecidability](https://arxiv.org/abs/2501.00173v1), arXiv:2501.00173v1, Theorems 1.1 and 2.31.
+* M. Li, O. Simeone, and A. Yener, [Message and State Cooperation in a Relay Channel When the Relay Has Strictly Causal State Information](https://arxiv.org/abs/1102.0755v1), arXiv:1102.0755v1.
+* T. M. Cover and A. A. El Gamal, [Capacity theorems for the relay channel](https://doi.org/10.1109/TIT.1979.1056084), IEEE Transactions on Information Theory 25 (1979), 572-584.
+* S. H. Lim, Y.-H. Kim, A. El Gamal, and S.-Y. Chung, [Noisy Network Coding](https://arxiv.org/abs/1002.3188v2), arXiv:1002.3188v2, (1)-(2).
+* J. Ponniah, [The Capacity of the Relay Channel](https://arxiv.org/abs/2609.15709v2), arXiv:2609.15709v2, Section IV. Only the versioned expressions in Section 7 are compared.
+* C. H. M. Shiu, [Counterexample to a Proposed Capacity Characterization of the Relay Channel](https://arxiv.org/abs/2609.18727v1), arXiv:2609.18727v1.
+* D. Gündüz, Y. Liu, and Y. Liu, [An Improved Upper Bound on the Capacity of the Primitive Diamond Relay Channel](https://arxiv.org/abs/2610.12034v1), arXiv:2610.12034v1, Section I and (1a)-(1d).
+* A. A. Gohari, A. El Gamal, and V. Anantharam, [On Marton's Inner Bound for the General Broadcast Channel](https://arxiv.org/abs/1006.5166v2), arXiv:1006.5166v2, (1)-(5).
+* J. Liu and A. Özgür, [Capacity Upper Bounds for the Relay Channel via Reverse Hypercontractivity](https://arxiv.org/abs/1811.11303v1), arXiv:1811.11303v1, Lemma 8.
+* A. El Gamal, A. Gohari, and C. Nair, [A Strengthened Cutset Upper Bound on the Capacity of the Relay Channel and Applications](https://arxiv.org/abs/2101.11139v3), arXiv:2101.11139v3, (10)-(11) and Remark 10.

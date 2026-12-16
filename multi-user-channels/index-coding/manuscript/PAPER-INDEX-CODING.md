@@ -3506,21 +3506,21 @@ full entropy cone nor a numerical hardness result for index coding.
 
 ## References
 
-1. [*On the recognition problem for limits of entropy functions*](https://arxiv.org/html/2509.06302v1#S7), arXiv:2509.06302v1, Theorem 1, Definition 21, Construction 24, Lemma 40 and Section 7.
-2. [*On entropic and almost multilinear representability of matroids*](https://arxiv.org/html/2206.03465v3#S9.SS3), arXiv:2206.03465v3, Problem 1.1, Theorems 2.11, 7.3, 9.11 and 9.16, Definition 9.15.
-3. [*Almost entropic matroids and $(k,L)$-systems*](https://arxiv.org/html/2610.27892v1#S10), arXiv:2610.27892v1, Sections 3 and 10.
-4. [*On the Index Coding Problem and its Relation to Network Coding and Matroid Theory*](https://arxiv.org/abs/0810.0068), arXiv:0810.0068.
-5. [*An Equivalence between Network Coding and Index Coding*](https://arxiv.org/abs/1211.6660), arXiv:1211.6660.
-6. [*Index Coding - An Interference Alignment Perspective*](https://arxiv.org/abs/1205.1483), arXiv:1205.1483.
-7. [*Three Stories on a Two-sided Coin: Index Coding, Locally Recoverable Distributed Storage, and Guessing Games on Graphs*](https://arxiv.org/abs/1511.01050), arXiv:1511.01050.
-8. [*Generalized Lexicographic Products and the Index Coding Capacity*](https://arxiv.org/html/1608.03689v2#S3.SS4), arXiv:1608.03689v2, Section III.
-9. [*Broadcast Rate Requires Nonlinear Coding in a Unicast Index Coding Instance of Size 36*](https://arxiv.org/abs/2102.01526), arXiv:2102.01526v2.
-10. [*Undecidability of Network Coding, Conditional Information Inequalities, and Conditional Independence Implication*](https://arxiv.org/abs/2205.11461), arXiv:2205.11461v3, Theorem 22.
-11. [*Non-Shannon Information Inequalities in Four Random Variables*](https://arxiv.org/html/1104.3602v1#Thmtheorem1), arXiv:1104.3602v1, Theorem 1.
-12. [*Local Graph Coloring and Index Coding*](https://arxiv.org/abs/1301.5359v2), arXiv:1301.5359v2.
-13. [*On the Capacity Region for Index Coding*](https://arxiv.org/html/1302.1601v2#S5), arXiv:1302.1601v2, Theorem 2.
-14. [*Decision Problems in Information Theory*](https://arxiv.org/html/2004.08783v2#S4.SS3), arXiv:2004.08783v2, Sections 3 and 4.3.
-15. [*Equivalence of Two Proof Techniques for Non-Shannon-type Inequalities*](https://arxiv.org/html/1302.2994v1#Thmlemma2), arXiv:1302.2994v1, Lemma 2.
-16. [*Optimal Linear Sofic Approximations of Countable Groups*](https://arxiv.org/html/2112.10111v3#Thmthm1), arXiv:2112.10111v3, Definition 1.1 and Theorem A.
-17. [*The Aldous-Lyons Conjecture I: Subgroup Tests*](https://arxiv.org/html/2408.00110v1#S7), arXiv:2408.00110v1, Sections 6-7, especially Definition 7.1, Theorem 7.3 and the proof of Corollary 7.5.
-18. [*The Aldous-Lyons Conjecture II: Undecidability*](https://arxiv.org/html/2501.00173v1#S1.Thmtheorem1), arXiv:2501.00173v1, Theorems 1.1 and 2.31.
+1. G. Yashfe, [*On the recognition problem for limits of entropy functions*](https://arxiv.org/html/2509.06302v1#S7), arXiv:2509.06302v1, Theorem 1, Definition 21, Construction 24, Lemma 40 and Section 7.
+2. L. Kühne and G. Yashfe, [*On entropic and almost multilinear representability of matroids*](https://arxiv.org/html/2206.03465v3#S9.SS3), arXiv:2206.03465v3, Problem 1.1, Theorems 2.11, 7.3, 9.11 and 9.16, Definition 9.15.
+3. A. Kupavskii and N. Terekhov, [*Almost entropic matroids and $(k,L)$-systems*](https://arxiv.org/html/2610.27892v1#S10), arXiv:2610.27892v1, Sections 3 and 10.
+4. S. Y. El Rouayheb, A. Sprintson, and C. N. Georghiades, [*On the Index Coding Problem and its Relation to Network Coding and Matroid Theory*](https://arxiv.org/abs/0810.0068), arXiv:0810.0068.
+5. M. Effros, S. El Rouayheb, and M. Langberg, [*An Equivalence between Network Coding and Index Coding*](https://arxiv.org/abs/1211.6660), arXiv:1211.6660.
+6. H. Maleki, V. R. Cadambe, and S. A. Jafar, [*Index Coding - An Interference Alignment Perspective*](https://arxiv.org/abs/1205.1483), arXiv:1205.1483.
+7. F. Arbabjolfaei and Y.-H. Kim, [*Three Stories on a Two-sided Coin: Index Coding, Locally Recoverable Distributed Storage, and Guessing Games on Graphs*](https://arxiv.org/abs/1511.01050), arXiv:1511.01050.
+8. F. Arbabjolfaei and Y.-H. Kim, [*Generalized Lexicographic Products and the Index Coding Capacity*](https://arxiv.org/html/1608.03689v2#S3.SS4), arXiv:1608.03689v2, Section III.
+9. A. Sharififar, P. Sadeghi, and N. Aboutorab, [*Broadcast Rate Requires Nonlinear Coding in a Unicast Index Coding Instance of Size 36*](https://arxiv.org/abs/2102.01526), arXiv:2102.01526v2.
+10. C. T. Li, [*Undecidability of Network Coding, Conditional Information Inequalities, and Conditional Independence Implication*](https://arxiv.org/abs/2205.11461), arXiv:2205.11461v3, Theorem 22.
+11. R. Dougherty, C. Freiling, and K. Zeger, [*Non-Shannon Information Inequalities in Four Random Variables*](https://arxiv.org/html/1104.3602v1#Thmtheorem1), arXiv:1104.3602v1, Theorem 1.
+12. K. Shanmugam, A. G. Dimakis, and M. Langberg, [*Local Graph Coloring and Index Coding*](https://arxiv.org/abs/1301.5359v2), arXiv:1301.5359v2.
+13. F. Arbabjolfaei, B. Bandemer, Y.-H. Kim, E. Sasoglu, and L. Wang, [*On the Capacity Region for Index Coding*](https://arxiv.org/html/1302.1601v2#S5), arXiv:1302.1601v2, Theorem 2.
+14. M. Abo Khamis, P. G. Kolaitis, H. Q. Ngo, and D. Suciu, [*Decision Problems in Information Theory*](https://arxiv.org/html/2004.08783v2#S4.SS3), arXiv:2004.08783v2, Sections 3 and 4.3.
+15. T. Kaced, [*Equivalence of Two Proof Techniques for Non-Shannon-type Inequalities*](https://arxiv.org/html/1302.2994v1#Thmlemma2), arXiv:1302.2994v1, Lemma 2.
+16. K. Mallahi-Karai and M. Mohammadi Yekta, [*Optimal Linear Sofic Approximations of Countable Groups*](https://arxiv.org/html/2112.10111v3#Thmthm1), arXiv:2112.10111v3, Definition 1.1 and Theorem A.
+17. L. Bowen, M. Chapman, A. Lubotzky, and T. Vidick, [*The Aldous-Lyons Conjecture I: Subgroup Tests*](https://arxiv.org/html/2408.00110v1#S7), arXiv:2408.00110v1, Sections 6-7, especially Definition 7.1, Theorem 7.3 and the proof of Corollary 7.5.
+18. L. Bowen, M. Chapman, and T. Vidick, [*The Aldous-Lyons Conjecture II: Undecidability*](https://arxiv.org/html/2501.00173v1#S1.Thmtheorem1), arXiv:2501.00173v1, Theorems 1.1 and 2.31.
