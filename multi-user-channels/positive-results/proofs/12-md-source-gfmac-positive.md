@@ -379,7 +379,7 @@ $D$ consists of all nonnegative rates with
  \end{gathered}                                               \tag{6}
 ```
 
-In the convex hull one may take $`|U_i|\le|\operatorname{supp}O_i|`$
+In the convex hull one may take $`|U_i|\le|\mathrm{supp}O_i|`$
 and $`|Q|\le m+d+1`$. These are sufficient, not claimed minimal.
 For a single linear price and $d$ losses, $d+2$ shares suffice by
 retaining only those $d+1$ coordinates. In particular the looser
@@ -447,7 +447,7 @@ rule. Conditional distributions given $u$ stay fixed. Earlier corner
 charges are unchanged, the current one is a fixed entropy minus an
 average over $u$, and each later charge averages both entropies.
 Losses are affine too. Split the weights into vertices, each having
-at most $`|\operatorname{supp}O_i|`$ positive entries by linear
+at most $`|\mathrm{supp}O_i|`$ positive entries by linear
 independence of the active columns. Iterate for all terminals.
 This preserves the vector **in convex combination**, not necessarily
 by one shortened kernel. Affine elimination in $m+d$ coordinates
@@ -718,11 +718,11 @@ so no upper endpoint binds. Differentiating,
 ```math
 F'(z)=c/z,\qquad
  \frac{d\ln z}{d\ln c}=\Psi(c)=\sum_i
- \frac{\operatorname{atanh} b_i}{\operatorname{atanh} b_i+b_i/(1-b_i^2)} .
+ \frac{\mathrm{atanh} b_i}{\mathrm{atanh} b_i+b_i/(1-b_i^2)} .
 ```
 
 Each summand decreases from $1/2$ to zero because with
-$`u=\operatorname{atanh} b_i`$ the ratio of the second denominator
+$`u=\mathrm{atanh} b_i`$ the ratio of the second denominator
 term to the first is $`\sinh(2u)/(2u)`$. The sign of $F''$ is that of
 $`1-\Psi`$. For $`k\le2`$ no convexification is needed. For $k>2$,
 $zF'-F$ starts at zero in the limit, decreases then increases to
@@ -878,7 +878,7 @@ cut by cut proves (8a). No exchange of extrema is needed.
 **Effective extrema.** Preserve the vector of $2^m$ cut expressions
 in either minimum by posterior-weight splitting: write $`f(A)`$
 as a difference of conditional entropies of $`O_A`$, and $`a_i`$
-as one for $`O_i`$. Thus $`|U_i|\le|\operatorname{supp}O_i|`$ and
+as one for $`O_i`$. Thus $`|U_i|\le|\mathrm{supp}O_i|`$ and
 $`|Q|\le2^m+1`$ suffice independently of $`|V|`$. Mesh those compact
 parameters. Both extrema are 1-Lipschitz in the sum norm on the
 caps by the max formulas. A total cap may therefore be treated by
@@ -992,7 +992,7 @@ at a common $s$, and $`\kappa=p_{\ast}l_{\ast}^2/8`$. At each $s$ consider
 inclusion-minimal boxes $`\prod_i\{o_i,o'_i\}`$ containing two
 supported observations with different posteriors. Let $b$ be
 the greatest number of two-letter factors of any such minimal
-box. Put $`L=\sum_i|\operatorname{supp}O_i|`$,
+box. Put $`L=\sum_i|\mathrm{supp}O_i|`$,
 $`A_0=|\mathcal T||\mathcal S|\prod_i|\mathcal O_i|^2`$,
 $`\omega_a(v)=h_2(\min(v,1/2))+v\log a`$.
 Any rate vector feasible at $`d_0+\epsilon`$ is feasible at $`d_0`$

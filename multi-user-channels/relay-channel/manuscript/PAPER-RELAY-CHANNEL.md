@@ -290,7 +290,7 @@ $$
 
 $$
 p=\tfrac43\sum_a(\mu_a-1/4)^2+
-\tfrac13\sum_a\mathbb E\operatorname{Var}(F_a\mid V)+
+\tfrac13\sum_a\mathbb E\mathrm{Var}(F_a\mid V)+
 \sum_a\sum_{j\ge2}\big(1/3+(-1/3)^j\big)\|f_a^{=j}\|_2^2 .
 $$
 
@@ -306,7 +306,7 @@ Here $\delta_a$ includes the conditional variance and the higher degrees. In par
 Fix a coordinate $i$. Let $q_x=\mathbb E(F_*\mid V_i=x)$ and $\delta_x=\mathbb E((F_*-G)^2\mid V_i=x)$. Compare slices $x\ne y$ with all the other coordinates identical and with their prescribed conditional color laws. This is a separate comparison, not a change to the original collision experiment. The difference $D_*$ of the indicators is integer-valued, so $\mathbb E D_*^2\ge|\mathbb E D_*|$. The difference of their projections is the constant $q_x-q_y$. With $u=|q_x-q_y|$ this gives
 
 $$
-u(1-u)\le\operatorname{Var}D_*\le2(\delta_x+\delta_y)\le8\delta .
+u(1-u)\le\mathrm{Var}D_*\le2(\delta_x+\delta_y)\le8\delta .
 $$
 
 Suppose every coordinate's range of conditional means is at most $1/2$. The preceding inequality makes each range at most $16\delta$, so $|G_i|\le16\delta$. Independence and centering give $\mathbb E S_1^3\le16\delta v$ and $\mathbb E S_1^4\le(16\delta)^2v+3v^2\le4v^2$: only fourth powers and products of two squares survive in the fourth moment. But $\mathbb E F_*S_1=v$. By Cauchy-Schwarz,
@@ -957,7 +957,7 @@ In particular the normalized sum expression never exceeds $S(W)$: when nonnegati
 
 $$
 \Delta=s_c-D_W(c),\qquad
-d=\operatorname{dist}_1(c,\mathcal B(W)),\qquad
+d=\mathrm{dist}_1(c,\mathcal B(W)),\qquad
 A_i=\sum_y\max_x W_i(y\mid x)-1.
 $$
 
@@ -1121,7 +1121,7 @@ Denote the augmented broadcast law by $W^+$; take the product of its marginals f
 $$
 \begin{aligned}
 S(W^+)&=S(W)+L,\\
-\operatorname{dist}_1(c,\mathcal B(W^+))&=(q-S(W))_+,\\
+\mathrm{dist}_1(c,\mathcal B(W^+))&=(q-S(W))_+,\\
 D_{W^+}(c)=L+q&\quad\Longleftrightarrow\quad S(W)\ge q .
 \end{aligned} \tag{30}
 $$
@@ -1509,7 +1509,7 @@ $$
 
 Each output determines $q,t,a,b$ before the bit flip is undone; both maps are bijective. Let $H$ be the relation on $(Q_1,A_1,Q_2,A_2)$ obtained by projection. Every question pair has a legal record, and the packets and common word are free for each record. Two zero flags imply a win of $G$; every such win has a zero-flag realization. Every label with flag one names the opposite question correctly.
 
-For a $2d$-bit string interpreted as $(r,s)\in\mathbb F_{2^d}^2$ put $\phi(r,s)=\operatorname{proj}_p(rs)$ for a surjective binary linear projection. Use independent copies of the noise
+For a $2d$-bit string interpreted as $(r,s)\in\mathbb F_{2^d}^2$ put $\phi(r,s)=\mathrm{proj}_p(rs)$ for a surjective binary linear projection. Use independent copies of the noise
 
 $$
 E=(0^L,0^w,R,\phi(R),T),\qquad Y_i=P_i(x)\oplus E_i ,
@@ -1722,7 +1722,7 @@ There are only finitely many unpowered tables, up to relabeling, for which the f
 For those finitely many exceptions fix rational upper estimates with the desired relative accuracy, possible since $B_->0$. Membership in their power families is decidable by finite table comparison, allowing alphabet permutations: the destination alphabet size bounds the exponent since each base has at least two output letters. Multiply the stored estimate by that exponent. Otherwise, for any input pair $(w,t)$ return
 
 $$
-\log\frac{|\mathcal Y|}{|\operatorname{supp}P_{Y\mid w,t}|}.
+\log\frac{|\mathcal Y|}{|\mathrm{supp}P_{Y\mid w,t}|}.
 $$
 
 On a base this integer is $\log(2^{B+gPh}/2^{gPh})=B$ and on a power it scales exactly. Section 5 and (38) prove the assertion. $\square$

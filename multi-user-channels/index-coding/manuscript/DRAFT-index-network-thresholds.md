@@ -73,7 +73,7 @@ For any subset $S$, take a basis $I$ of its restriction. Each $e\in S\setminus I
 $$
 r(S)-\delta\le H(Z_S)\le r(S)+(|S|-r(S))\delta.
 $$
-If $\gamma=D$, the normalized profiles approach the rank vector, proving it is almost entropic. Quantitatively, for $d=\operatorname{dist}_\infty(r(\cdot),K)$ this gives $d\le m(D-\gamma)$.
+If $\gamma=D$, the normalized profiles approach the rank vector, proving it is almost entropic. Quantitatively, for $d=\mathrm{dist}_\infty(r(\cdot),K)$ this gives $d\le m(D-\gamma)$.
 
 ### Achievability without assuming exact finite representability
 

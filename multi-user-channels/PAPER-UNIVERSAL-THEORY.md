@@ -207,7 +207,7 @@ and effectively exhaustible by finite levels, in a supplied rational box
 $[-B,B]^d$, $B\ge1$. The basic object is
 
 $$
- K_x=\overline{\operatorname{conv}}\{z(P):P\in\mathcal M_n(x),\ n\ge1\},
+ K_x=\overline{\mathrm{conv}}\{z(P):P\in\mathcal M_n(x),\ n\ge1\},
  \qquad h_x(a)=\max_{z\in K_x} a\cdot z .                     \tag{2}
 $$
 
@@ -413,8 +413,8 @@ $P_m-F_D<2^{-k}$: one direction evaluates the indicated term with
 half the error budget, the other searches strict comparisons. If
 $d(z_0)\le D-\sigma\mathbf1$ for $\sigma>0$, mixing any $z$ with
 $z_0$ in proportion $v(z)/(\sigma+v(z))$ restores feasibility and
-loses at most $\operatorname{osc}(u)v(z)/\sigma$. Hence
-$m\ge\operatorname{osc}(u)/\sigma$ suffices exactly. With a promise
+loses at most $\mathrm{osc}(u)v(z)/\sigma$. Hence
+$m\ge\mathrm{osc}(u)/\sigma$ suffices exactly. With a promise
 of strict feasibility a positive rational margin is found by searching
 dense points. At a supporting face no such inference is automatic.
 
@@ -631,7 +631,7 @@ and **every** finite $P$,
 
 $$
  e(P)\le s+\rho\ \Longrightarrow\
- \exists Q,\ \operatorname{length}(Q)\le N_k:\quad
+ \exists Q,\ \mathrm{length}(Q)\le N_k:\quad
  e(Q)\le s+2^{-k},\qquad g(Q)\ge g(P)-\epsilon\mathbf1 .        \tag{8}
 $$
 
@@ -692,7 +692,7 @@ price response, including $c=\infty$, to $\epsilon$ by the single
 finite expression
 
 $$
- \max_{\operatorname{length}(P)\le N}
+ \max_{\mathrm{length}(P)\le N}
            [p\cdot g(P)-\min(c,T)e(P)] .
 $$
 
@@ -1176,7 +1176,7 @@ $$
  S_m&=mx-\sum_i\mathbb E\left[\sum_t c_{it}\right]_+,\quad
  h=\sup_{m,P}S_m(P)/m,\\
  h_w&=\max\{f(x,u):(x,u)\in
-          \operatorname{conv}\{(x(P),u(P)):\operatorname{length}(P)\le w\}\}.
+          \mathrm{conv}\{(x(P),u(P)):\mathrm{length}(P)\le w\}\}.
 \end{aligned}
 $$
 
@@ -2127,7 +2127,7 @@ Sum the errors and the rounded prices. This proves (8l).
 **Fluctuation law.** Now minimize both costs also over the panel
 assembly and fix $0<p<1$. Write $\mathcal L$ for the maximizing
 column mixtures in $h_w$, and $\Sigma_Q$ for the covariance matrix
-of $(\operatorname{sign}(a_i)\imath_Q(Z_i))_i$ in one experiment.
+of $(\mathrm{sign}(a_i)\imath_Q(Z_i))_i$ in one experiment.
 For a centered normal $G_\lambda$ of covariance
 $\Sigma_P/m+\sum_j\lambda_j\Sigma_{Q_j}/m_j$, put
 
@@ -2859,7 +2859,7 @@ We give a label law of asymptotically minimum log alphabet size.
 
 **Lemma 4h (calibrated matching).** For each integer $m\ge1$
 there is an effectively given rational distribution $T_m$ with
-$\log|\operatorname{supp}T_m|\le m+\lceil\sqrt m\rceil+
+$\log|\mathrm{supp}T_m|\le m+\lceil\sqrt m\rceil+
 O(\log(m+1))$. For **all** probability vectors $p,q$ on at most
 16 atoms, padded with zeros to the same size, set
 
@@ -2875,7 +2875,7 @@ $$
 $$
 
 For **any** such label sequence giving a vanishing right side,
-$\liminf_m m^{-1}\log|\operatorname{supp}T_m|\ge1$.
+$\liminf_m m^{-1}\log|\mathrm{supp}T_m|\ge1$.
 
 **Proof.** Write $X_p=-\log p(I)$ for $I\sim p$, and let $E$ be
 independent with $\Pr(E>t)=2^{-t}$ for $t\ge0$. The density of
@@ -3668,7 +3668,7 @@ $$
            c=\alpha+I(\Xi;D)/n .
 $$
 As $n\to\infty$ and $c\to0$, the possible limit vectors are
-contained in $K_{\le M}=\operatorname{conv}\bigcup_{m\le M}K_m$.
+contained in $K_{\le M}=\mathrm{conv}\bigcup_{m\le M}K_m$.
 The implication is effective for fixed $M$. This is an upper
 bound, **not** a claim that nature's choice of $m$ implements
 an arbitrary mixture of experiments.
@@ -4014,7 +4014,7 @@ degree-one mass using $\sum_a\mathbb E F_a^2=1$:
 
 $$
  p=\tfrac43\sum_a(\mu_a-1/4)^2+
- \tfrac13\sum_a\mathbb E\operatorname{Var}(F_a\mid V)+
+ \tfrac13\sum_a\mathbb E\mathrm{Var}(F_a\mid V)+
  \sum_a\sum_{j\ge2}\big(1/3+(-1/3)^j\big)
                       \|f_a^{=j}\|_2^2 .                      \tag{11}
 $$
@@ -4807,7 +4807,7 @@ where $c$ is a clean bit and $*$ is outside the data sort.
 The missing dependence holds iff $h$ is constant or $P$
 passes everywhere. If there is no perfect finite action, every
 legal instance therefore has sum
-$\log|\operatorname{im}(X_1\mapsto Y_1)|+1$: take image
+$\log|\mathrm{im}(X_1\mapsto Y_1)|+1$: take image
 representatives and send the bit. The remainder of the second
 output depends only on the independent first message, so the
 two respective width bounds prove the converse. Constant $h$
@@ -5901,7 +5901,7 @@ Nor does the classical verifier model supply entanglement. For
 independent fair input bits $x,y$, the four equations
 $a(x)\oplus b(y)=xy$ are inconsistent by summing modulo two; three
 are achievable. On the state $(|00\rangle+|11\rangle)/\sqrt2$, use
-sign observables $Z=\operatorname{diag}(1,-1)$ and the swap $X$ on
+sign observables $Z=\mathrm{diag}(1,-1)$ and the swap $X$ on
 the first side, $(Z+X)/\sqrt2,(Z-X)/\sqrt2$ on the second. The
 matching $Z,Z$ and $X,X$ expectations are one, mixed ones zero.
 The success probability with bits encoding the signs is therefore
@@ -6238,7 +6238,7 @@ $$
 
 The closure is convex by disjoint union. It records **simultaneous**
 fixed points. If $D_w$ is the diagonal part of the permutation matrix
-of $w$, then $f\cdot\nu_\pi=n^{-1}\operatorname{Tr}f((D_w)_w)$ by
+of $w$, then $f\cdot\nu_\pi=n^{-1}\mathrm{Tr}f((D_w)_w)$ by
 evaluating on the joint diagonal. Individual traces miss this law:
 two transpositions on four points can have identical or disjoint
 fixed sets with the same separate traces.
@@ -6310,7 +6310,7 @@ positive term has mean $1+2w/3$. At each negative site condition on
 $Y$, so the label is fixed. For any binary cut of the selector put
 $q(V)$ equal to its conditional side probability of mean $u$.
 By the eigenvalues in (11) the disagreement probability is at most
-$2u(1-u)+(2/3)\operatorname{Var}(q)\le2/3$. Thus the expected small
+$2u(1-u)+(2/3)\mathrm{Var}(q)\le2/3$. Thus the expected small
 term is at most $2w/3$ too. The mean collision probability over
 negative sites and $Y$ is at most $\gamma$. By Lemma 6 choose
 predictions $\sigma_j(V_{i(j)})$ from $Y$ with mean errors at most
@@ -6471,12 +6471,12 @@ restrict those matrices that commute with $J$. Define
 
 $$
  P_a^x=\prod_{i=1}^{k_x}\frac{I+(-1)^{a_i}s_{x,i}}2,\qquad
- p(a,b\mid x,y)=m^{-1}\operatorname{Tr}(P_a^x P_b^y).          \tag{25j}
+ p(a,b\mid x,y)=m^{-1}\mathrm{Tr}(P_a^x P_b^y).          \tag{25j}
 $$
 
 For each question these are orthogonal projections summing to
 identity, by the commuting factors. The pair weights are nonnegative
-since $\operatorname{Tr}(PQ)=\operatorname{Tr}((PQ)^*PQ)$ for
+since $\mathrm{Tr}(PQ)=\mathrm{Tr}((PQ)^*PQ)$ for
 projections, and sum to one. Equal questions give equal answers.
 These are signed permutation correlations, not arbitrary projection
 correlations.
@@ -6925,7 +6925,7 @@ Conversely each finite consistent type gives a group with denominator
 at most its length and approximates the desired profile. The ratio is
 not the fraction of moved points. For instance with independent
 uniform $X,Y\in\mathbb F_2^d$, put $Z_U=X+UY$. Since $Y$ is independent
-of $Z_I$, $H(Z_U\mid Z_I)=\operatorname{rank}(U-I)$. A shear adding
+of $Z_I$, $H(Z_U\mid Z_I)=\mathrm{rank}(U-I)$. A shear adding
 positions $r+1,\ldots,2r$ to the first $r$ has normalized rank loss
 $r/d$ but moves fraction $1-2^{-r}$ of the $2^d$ points. Take
 $r\to\infty$, $r/d\to0$. This blocks an attempted automatic
@@ -7155,9 +7155,9 @@ need not be distinct question-answer tuples.
 
 ### 9.3b. A fixed graph where correlation changes computability
 
-For rules $A_i\to D_i$ on fields let $\operatorname{cl}(A)$ add
+For rules $A_i\to D_i$ on fields let $\mathrm{cl}(A)$ add
 all heads with available antecedents until stationary. Replacing
-each head by $C_i=\operatorname{cl}(A_i)$ preserves consistent sets:
+each head by $C_i=\mathrm{cl}(A_i)$ preserves consistent sets:
 equal antecedent words force equality through the entire recursion.
 
 **Theorem 19c.** If the $C_i$ are nested, order them from smallest
@@ -7279,7 +7279,7 @@ argument using the known view costs proves (1) for the
 three-description problem following (26d).
 
 Finally if $|N_i|\le1$, draw arrows toward known symbols.
-$W=\operatorname{cl}(\varnothing)$ consists of vertices whose
+$W=\mathrm{cl}(\varnothing)$ consists of vertices whose
 paths terminate at a vertex with no outgoing arrow. The closure
 of a parent $p\notin W$ is $W$ plus all vertices whose paths
 visit $p$, by iteration of predecessors. Two such basins are
@@ -7899,7 +7899,7 @@ Each bracket plus $A_l$ dominates $H(Y)$ by the chain rule, so
 validity of the maximum suffices. For a strict violation approximate
 by a joint type law retaining the violation; every projection is
 uniform. Choose an independent uniform key of size
-$\min_l\prod_j|\operatorname{supp}X_{S_{lj}}|$. Write it in each
+$\min_l\prod_j|\mathrm{supp}X_{S_{lj}}|$. Write it in each
 row in mixed radix with those projection sizes. Add each numbered
 projection modulo its radix to its digit to form the mask. Each
 digit is independent of its mask and recoverable given the projection
@@ -9665,7 +9665,7 @@ valid inequality not implied by just those basic rules.
 
 There is also a single-graph **distance** version. For a nonempty
 list of integral tables $f_i$ on disjoint nonempty blocks $V_i$
-let $d_i=\operatorname{dist}_\infty(f_i,\mathcal K_{V_i})$ and
+let $d_i=\mathrm{dist}_\infty(f_i,\mathcal K_{V_i})$ and
 $d_*=\min_i d_i$. Use additional singleton entropies $z,z_i$,
 $R\ge\max(1,2\max_i\|f_i\|_\infty)$ integral and in (29) take
 
@@ -14025,7 +14025,7 @@ Choose a coordinate exclusive to each **relative to the other**.
 Use the last two-helper construction of Theorem 27 with $k\delta>1$.
 For helper $i$ put its clean field and its own two-way observation
 in $O_i$. Send $K_i\oplus O_i$ on the chosen coordinate, with
-independent keys. Replace the sink by $(K_1,K_2,\operatorname{agree}
+independent keys. Replace the sink by $(K_1,K_2,\mathrm{agree}
 (D_1,D_2))$, where the $D_i$ are the extra $kB$-bit helper inputs
 and disagreement gives zero. All other private draws are constant.
 The two masked coordinates are independent uniform conditional
@@ -16445,12 +16445,12 @@ $$
 $$
 
 For every input law the first information is at least
-$2\operatorname{Var}(u_X)/\ln2$ by keeping the first-symbol
+$2\mathrm{Var}(u_X)/\ln2$ by keeping the first-symbol
 event and using $-h_2''\ge4/\ln2$. The second is at most
-$(\ln2)^{-1}\sum_j\operatorname{Var}(v_j(X))/\min_x v_j(x)$:
+$(\ln2)^{-1}\sum_j\mathrm{Var}(v_j(X))/\min_x v_j(x)$:
 apply $\ln t\le t-1$ in the row divergence from the output
 marginal. Comparing two independent draws gives
-$\operatorname{Var}(v_j(X))\le L_j^2\operatorname{Var}(u_X)$.
+$\mathrm{Var}(v_j(X))\le L_j^2\mathrm{Var}(u_X)$.
 Thus the first information strictly dominates for nonconstant
 inputs. Such laws occur at every shape by perturbing distinct
 interior $u_x$ and a uniform second channel within the strict
@@ -18318,7 +18318,7 @@ coupling $\pi$ of this law with itself,
 
 $$
  \sum_{i,j:p_i p_j>0}\frac{\pi_{ij}^2}{p_i p_j}
-       \le |\operatorname{supp}p|
+       \le |\mathrm{supp}p|
 $$
 
 by $\pi_{ij}\le p_j$ and summation in $j$. Under separate
@@ -19267,7 +19267,7 @@ representation dimension and $E_{ij}^g=X_i-gX_j$. The first edge
 plus $g$ times the second is the product edge. Each edge is uniform
 independent of the end vertex, and unit edges also have the reverse
 property. Thus $\delta=0$ and
-$Y=H(cX_2)=\operatorname{rank}c$, since $E_{12}^c$ is independent
+$Y=H(cX_2)=\mathrm{rank}c$, since $E_{12}^c$ is independent
 of $X_2$. This proves the positive assertion.
 
 For the upper bound fix an **arbitrary** finite joint law. Edges
@@ -20480,7 +20480,7 @@ $$
  \mathcal L_T=\{\varphi:T\vdash\varphi(P_0,P_1,\ldots)\}.
 $$
 Each formula uses finitely many bits. Write $g_i=1_{i\notin D}$.
-Use $\operatorname{Cn}(\Gamma)$ for ordinary propositional
+Use $\mathrm{Cn}(\Gamma)$ for ordinary propositional
 consequences of a set of axioms $\Gamma$. A consequence follows
 from a finite subset: otherwise preserve finite satisfiability
 with its negation while assigning bits one by one. If neither
@@ -20489,7 +20489,7 @@ be an obstruction. The resulting assignment refutes the purported
 consequence. Finite entailment is a truth-table test.
 
 **Theorem 38 (truth and entailment).** For c.e. $D,\Gamma$ the
-pair $(D,\mathcal L_T)=(D,\operatorname{Cn}(\Gamma))$ occurs
+pair $(D,\mathcal L_T)=(D,\mathrm{Cn}(\Gamma))$ occurs
 if and only if
 
 1. $\Gamma$ has a model and $\Gamma\models\neg X_i$ for every
@@ -20553,7 +20553,7 @@ impossible. Its finite trace would prove each sign needed to
 falsify $\varphi(P)$: a marked bit gives a halt and an unmarked
 one a permanent loop, using (71). This contradicts consistency.
 Consequently every standard stage completes, exactly $D$ is
-marked, and no proof outside $\operatorname{Cn}(\Gamma)$ exists:
+marked, and no proof outside $\mathrm{Cn}(\Gamma)$ exists:
 it would remain eligible since every current unit is entailed.
 
 For the reverse inclusion, fix an actual axiom $\gamma$ and
@@ -20657,7 +20657,7 @@ or not makes each fixed arity decidable but the union undecidable.
 
 **Combining the logic with the three degrees.** Under A, in
 Theorem 35 one can prescribe not just the positive units but
-the entire $\operatorname{Cn}(\Gamma)$ for **any** c.e. axioms
+the entire $\mathrm{Cn}(\Gamma)$ for **any** c.e. axioms
 satisfied by all ones. Independently prescribe $A_0,D_0$ in
 (68); the third degree there is now that of the desired
 theoremhood problem (positive units if queries are individual).

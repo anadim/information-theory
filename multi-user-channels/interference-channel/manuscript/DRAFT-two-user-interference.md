@@ -178,7 +178,7 @@ $$
 **Proof.** The case $p\ge 2^{-64}$ is trivial. Otherwise write $F_a=1_{C=a}$, $f_a(V)=\mathbb E[F_a\mid V]$, $\mu_a=\mathbb E f_a$. Expand $f_a$ in the orthogonal product basis (constant and three mean-zero basis functions per coordinate), grouping by the set of nonconstant coordinates. The one-coordinate transition has eigenvalue $-1/3$ on mean-zero functions, hence each degree-$l$ component has multiplier $(-1/3)^l$. Independence of the kernel draws gives
 $$
 p=\frac43\sum_a(\mu_a-1/4)^2
-+\frac13\sum_a\mathbb E\operatorname{Var}(F_a\mid V)
++\frac13\sum_a\mathbb E\mathrm{Var}(F_a\mid V)
 +\sum_a\sum_{l\ge2}\big(1/3+(-1/3)^l\big)\|f_a^{=l}\|_2^2.
 $$
 This follows by replacing the degree-one mass by the total mass minus the constant and higher levels and using $\sum_a\mathbb E F_a^2=1$. Every higher coefficient is at least $1/4$. Thus for one color, writing $F=F_a$, its degree-at-most-one projection $G=\mu_a+\sum_i G_i(V_i)$ satisfies

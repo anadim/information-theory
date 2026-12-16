@@ -59,7 +59,7 @@ $$
 **Optimal inputs require infinite memory for every** $0 < d < 1$ **(Lean 4).** `DeletionCapacity.Structural.part1_operational` proves that a stationary capacity-achieving input exists and that, for **every** such input $\mu$ and every finite raw word $z$ with $\mu(z) > 0$ (including the empty word), the raw-marker Hankel matrix $[\mu(xzy)]_{x,y}$ has a nonzero minor of every size:
 
 $$
-\operatorname{rank}_{\mathbb{R}}[\mu(xzy)]_{x,y} = \infty.
+\mathrm{rank}_{\mathbb{R}}[\mu(xzy)]_{x,y} = \infty.
 $$
 
 Consequently no finite-order bit Markov source, no finite-state hidden Markov source (with no primitivity assumption), and no fixed-order run-length Markov source attains capacity at any $0 < d < 1$, and each fixed complexity class incurs a uniform positive rate gap (`marker_gap`, `run_gap`). Here a run-length Markov source of order $k$ with $S$ labels (`DeletionCapacity.Structural.RunLengthMarkov` in [`RunLengthMarkov.lean`](lean4/DeletionCapacity/Structural/RunLengthMarkov.lean)) generates successive run lengths and finite labels in $\lbrace 0, \ldots, S-1 \rbrace$ from a kernel depending only on the previous $k$ run lengths, the next bit color, and the single current label (with no bound on run length). This extends the small-deletion bounded-state Markov/HMM obstruction of Kanoria–Montanari (2013, Remark I.2 and Thm. VI.1; cf. Zenodo 25110392 for small-deletion run-window models) to **every** interior deletion probability $0 < d < 1$, every stationary optimizer, and every supported raw marker, assuming neither ergodicity nor full support.

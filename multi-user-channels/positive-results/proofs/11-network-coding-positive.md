@@ -1918,7 +1918,7 @@ Basis projection bounds every normalized main profile by the rank table.
 At total $r$, extending each independent set to a basis forces equality
 on every subset. By (4), $`\Delta=0`$ iff $`r(\cdot)`$ belongs to the closed
 entropy cone, i.e. $M$ is almost entropic. More quantitatively, for
-$`d=\operatorname{dist}_\infty(r(\cdot),K)`$,
+$`d=\mathrm{dist}_\infty(r(\cdot),K)`$,
 
 ```math
 \frac{\Delta}{k+\Delta+1}\le d\le\Delta/2 .        \tag{33}
@@ -2653,7 +2653,7 @@ translate. Apply (1) and the perfect cover with $`o(t)`$ dilation. For
 $h=0$ no positive common demand is possible. This proves (35).
 
 Pinning a subset $S$ of mains gives main storage of the contraction $M/S$:
-the closure of $A$ there is $`\operatorname{cl}_M(A\cup S)-S`$ and circuit
+the closure of $A$ there is $`\mathrm{cl}_M(A\cup S)-S`$ and circuit
 recovery generates closure. Thus deleting at least one such side into each
 main in $S$ gives cost $`2m-\Gamma_{M/S}(\mathbf1)`$. For almost-entropic
 $M$, $`\Gamma_M(\mathbf x)=\min_{B\ {\rm basis}}\sum_{e\in B}x_e`$.
@@ -3810,7 +3810,7 @@ Bound each profile separately and sum; this proves the right inequality.
 Conversely give a pipe label an independent uniform input word of the
 type. Decode the first adjacent label in an independent uniform priority
 ordering. Conditional on an intended adjacent pair there are
-$`\operatorname{Bin}(L-1,p)`$ competitors, even with repetitions. Integrating
+$`\mathrm{Bin}(L-1,p)`$ competitors, even with repetitions. Integrating
 the binomial expansion gives mean probability of being first $`h/(Lp)`$.
 The type occurs with probability $`\mu`$. While earlier labels have been
 recovered the intended trajectory is unchanged, so the per-label
@@ -3848,7 +3848,7 @@ Thus equality for every acyclic environment and rate requires and suffices
 that every summand vanish.
 
 With one unicast and no unmarked channels,
-$`E_P(R;\mathbf i)=[R-\operatorname{maxflow}(\mathbf i)]_+`$ by cut
+$`E_P(R;\mathbf i)=[R-\mathrm{maxflow}(\mathbf i)]_+`$ by cut
 counting and routing a subset. Hence (42) is computable for rational
 tables by simplex meshes, finite min-cuts, and finite-alphabet entropy
 continuity on each support face. For example two independent binary
@@ -3858,7 +3858,7 @@ lower bound by $2d+1-i$. With mismatch frequency $q$ this is at least
 
 ```math
 -h_2(q)-2[(1-q)\log(3/4)+q\log(1/4)]
- =\log(8/5)+D_2(\operatorname{Bern}(q)\Vert\operatorname{Bern}(1/10)).
+ =\log(8/5)+D_2(\mathrm{Bern}(q)\Vert\mathrm{Bern}(1/10)).
 ```
 
 Here $`H(Z)\le1`$ and $`H(Z\mid X)\le h_2(q)`$. Uniform input and crossover
@@ -3882,7 +3882,7 @@ coupling, by the union bound [Sato]. Put
 
 ```math
 s=\sum_i c_i,\quad \sigma=s-D_V(c),\quad \delta=E(s;c),\quad
- \lambda=\operatorname{dist}_1(c,\mathcal B)
+ \lambda=\mathrm{dist}_1(c,\mathcal B)
        =s-\max_{r\in\mathcal B,\ r\le c}\sum_i r_i .
 ```
 
@@ -4151,8 +4151,8 @@ containing $d$ let $`c(S)`$ be its outgoing capacity. Put
 ```math
 F=\min_{S\supseteq\{v_i\}_i}c(S),\quad F_i=\min_{S\ni v_i}c(S),
  \qquad
- P_i=\operatorname{Reach}(v_i)\setminus\!\bigcup_{j\ne i}
-                         \operatorname{Reach}(v_j),\qquad
+ P_i=\mathrm{Reach}(v_i)\setminus\!\bigcup_{j\ne i}
+                         \mathrm{Reach}(v_j),\qquad
  \alpha_i=\min_{v_i\in S\subseteq P_i}c(S).
 ```
 
@@ -4319,14 +4319,14 @@ D_2(Q_A\Vert P_A)+D_2(Q_B\Vert P_B)
  \le(2-\kappa)D_2(Q\Vert P),\qquad \kappa=a^3/(2m).
 ```
 
-In natural units the joint divergence is at most $`\operatorname{Var}_P f`$
+In natural units the joint divergence is at most $`\mathrm{Var}_P f`$
 for $f=Q/P$, by $`\ln x\le x-1`$. The gap to either marginal divergence
 is at least $a/2$ times the expected conditional variance of $f$,
 by curvature of $`x\ln x`$ on $[0,1/a]$. In the sum of the two variances
 each pair of atoms sharing an endpoint contributes its squared
 difference with weight at least $a^2$. A simple path between minimum
 and maximum values therefore gives at least
-$`a^2\operatorname{Var}_P f/m`$ by Cauchy-Schwarz. For product laws use
+$`a^2\mathrm{Var}_P f/m`$ by Cauchy-Schwarz. For product laws use
 $`\kappa=1`$ by mutual information. The estimate tensorizes with the
 least coefficient: condition both marginal chain rules on both pasts,
 which only increases their divergence from product references.
@@ -4371,7 +4371,7 @@ informations is at most $`I(A^n;\widehat Z^n\mid M)`$: in each positive
 output entropy condition further on past labels, which screen off
 past fresh outputs. The negative entropies already add. Mean prediction
 error for the next label is thus at most $`p=\min(1,2u/\rho^2)`$.
-Writing $`w=h_2(\min(p,1/2))+p\log|\operatorname{im}\ell|`$ gives
+Writing $`w=h_2(\min(p,1/2))+p\log|\mathrm{im}\ell|`$ gives
 $`H_Q(A^n\mid M)\le nw`$ by describing the errors. By local identification
 and (50), $`H_Q(T_i\mid M)/n\le v=(w+(2-\kappa)\tau)/\kappa`$; for
 global identification use $v=w$ directly. Draw fresh first-hop

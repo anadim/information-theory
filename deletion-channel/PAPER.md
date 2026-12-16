@@ -256,7 +256,7 @@ This operation is made at matching incoming pointers only and does
 not alter the output weight. Each physical path has probability $pt$.
 The saving in expected mask loss is therefore
 $pt\,T_w\ln((x+y)^2/(4xy))$. For unequal letters use zero. For
-$v=(x-y)^2/((x-y)^2+8xy)$ the logarithm is $2\operatorname{atanh}(v)$,
+$v=(x-y)^2/((x-y)^2+8xy)$ the logarithm is $2\mathrm{atanh}(v)$,
 at least $2v+2v^3/3$. The text-row verifier uses this lower bound;
 the packed verifier uses the logarithm enclosure in Section 4.
 Both round this saving down and each
@@ -374,7 +374,7 @@ tensor product for two gaps after division by $d^{N_1+N_2}$.
 At $\theta=1/R$, for $R=a/b$ and degree $m$, the initial differences
 are the integer entries multiplied by $b^j a^{m-j}$, up to a common
 positive factor. Test the values below
-$M=\max(3m,\operatorname{round}(2mR))$ and all differences at $M$.
+$M=\max(3m,\mathrm{round}(2mR))$ and all differences at $M$.
 Each step adds the next difference, using zero past the degree.
 An exterior column can stop earlier if all current differences are
 already nonnegative, since all future steps preserve this property.
@@ -421,8 +421,8 @@ prefix $b$ at its original scale. From an upper for $\ln(D/b)$
 subtract the four downward-rounded terms through degree seven for
 $\ln(x/b)$. All omitted terms are nonnegative.
 The raw pushes use integer numerators and common denominator
-$\operatorname{den}(p)^{|w|+1}$; multiply the future term by
-$\operatorname{den}(p)^{|w'|}$ before comparison. To speed up $T_w$
+$\mathrm{den}(p)^{|w|+1}$; multiply the future term by
+$\mathrm{den}(p)^{|w'|}$ before comparison. To speed up $T_w$
 subtract the minimum entry, then accumulate subsequences with $j<k$
 keeps in separate integer lanes. Each lane sums at most
 $\binom{|w|}{j}$ shifted entries, so the chosen byte width prevents
@@ -693,7 +693,7 @@ a keep is at most $-\ln(1-d^2)\le1.1d^2$. Extra loss on a drop
 requires deletion of the first opposite bit too, costing at most
 $2d^2\ln(1/d)$ in expectation. Also $e\le d(1+\ln(1/d))$.
 With a keep imposed, mark run length $L$ dominates
-$J=1+\operatorname{Bin}(l-1,s)$. By $R(j+1)-R(j)\le2/j$
+$J=1+\mathrm{Bin}(l-1,s)$. By $R(j+1)-R(j)\le2/j$
 and $E(1/J)=(1-d^l)/(ls)$, $E[R(l)-R(J)]\le2r$.
 At lower deletion endpoint $d_-$ replace the constant prefix bill by
 

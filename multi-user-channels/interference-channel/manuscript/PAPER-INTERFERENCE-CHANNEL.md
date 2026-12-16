@@ -254,7 +254,7 @@ $$
 **Proof.** Only $p<2^{-64}$ needs proof. For each color $a$ put $F_a={\bf1}_{A=a}$, $f_a=\mathbb E(F_a\mid V)$, $\mu_a=\mathbb E F_a$. Expand $f_a$ in a product orthonormal basis with one constant and three centered functions per coordinate. Degree counts nonconstant coordinates. The different-symbol transition averages over the other three symbols, hence acts as $-1/3$ on centered functions. The degree-$l$ multiplier is $(-1/3)^l$. Independence of the two kernel draws gives $p=\sum_{a,l}(-1/3)^l\|f_a^{=l}\|_2^2$. Eliminate degree one using $\sum_a\mathbb E F_a^2=1$ and conditional variance:
 $$
 p=\tfrac43\sum_a(\mu_a-1/4)^2+
-\tfrac13\sum_a\mathbb E\operatorname{Var}(F_a\mid V)
+\tfrac13\sum_a\mathbb E\mathrm{Var}(F_a\mid V)
 +\sum_a\sum_{l\ge2}\big(\tfrac13+(-1/3)^l\big)\|f_a^{=l}\|_2^2,
 $$
 where the last sum ranges over all colors and degrees $l\ge2$. The last coefficients are at least $1/3-1/27>1/4$.
@@ -627,7 +627,7 @@ The first assertion uses (12) at length $t$, not a presumed tensorization of HK.
 
 ### 6.4 Strictly positive tables
 
-An inactive receiver gets a fresh uniform $D$-bit word; on a mismatch both are inactive. An active receiver gets its indicated output plus independent binary-vector noise $N_0$ of law $(1-2^{-j})\delta_0+2^{-j}\operatorname{Unif}$, for $j$ with $(D+j+2)2^{-j}\le1/8$. The noises and uniform outputs are conditionally independent. This is a strictly positive rational table with conditionally independent outputs. Describing the replacement flag and, if set, its uniform value gives $H(N_0)\le(D+j+2)2^{-j}$. Put $d=D-H(N_0)\ge D-1/8$. The two private modes attain the two axis intercepts of the triangle $R_1+R_2\le d$ by uniform inputs. We show HK equals this triangle on both branches, and the true region equals it on the low branch.
+An inactive receiver gets a fresh uniform $D$-bit word; on a mismatch both are inactive. An active receiver gets its indicated output plus independent binary-vector noise $N_0$ of law $(1-2^{-j})\delta_0+2^{-j}\mathrm{Unif}$, for $j$ with $(D+j+2)2^{-j}\le1/8$. The noises and uniform outputs are conditionally independent. This is a strictly positive rational table with conditionally independent outputs. Describing the replacement flag and, if set, its uniform value gives $H(N_0)\le(D+j+2)2^{-j}$. Put $d=D-H(N_0)\ge D-1/8$. The two private modes attain the two axis intercepts of the triangle $R_1+R_2\le d$ by uniform inputs. We show HK equals this triangle on both branches, and the true region equals it on the low branch.
 
 Let $p,q$ be the respective probabilities of mode $\star$ at a position, $w_i$ the probability of joint mode $(i,i)$, and $z_0=1-pq-w_1-w_2$ the mismatch probability. In the block converse partition positions deterministically by their marginal laws. In the single-letter $\Psi$ bound make this partition at each fixed time-sharing value.
 
@@ -920,9 +920,9 @@ Instead require $a_1=y,a_2=0$. Again $L_n=2^n$ and binary PC support is three. I
 
 **Proposition 8.1 (unconditional).** Let $K$ be the region (22), and in PC let $K_i$ be the single-state region, given by retaining only $h_i$ in the payload constraint. At message sizes $\lceil2^{nR_j}\rceil$ let $p_n^*(R)$ be the maximum fraction of tuples decoded correctly by all intended receivers, requiring in PC that the **same tuple** succeed in both states. Then
 $$
-\lim_{n\to\infty}-n^{-1}\log p_n^*(R)=\operatorname{dist}_1(R,K).
+\lim_{n\to\infty}-n^{-1}\log p_n^*(R)=\mathrm{dist}_1(R,K).
 $$
-In PC, if instead one maximizes the smaller of the two state success probabilities, the exponent is $\max_i\operatorname{dist}_1(R,K_i)$. For a bound $\zeta<1$ on the limit superior of average joint error, taking the worse state after message averaging, the P3 region stays $K$ and the PC region is
+In PC, if instead one maximizes the smaller of the two state success probabilities, the exponent is $\max_i\mathrm{dist}_1(R,K_i)$. For a bound $\zeta<1$ on the limit superior of average joint error, taking the worse state after message averaging, the P3 region stays $K$ and the PC region is
 $$
 \begin{cases}
 K,&0\le\zeta<1/2,\\
@@ -935,7 +935,7 @@ $$
 H(J_i\mid J_0)\le H(J_i\mid D_i)
 =H(J_i,A_i\mid Q_i)-h_i\le n\log m_i-h_i .
 $$
-In PC both bounds apply to the same payload entropy. Thus the vector with entries $H(J_0)/n$ and $H(J_i\mid J_0)/n$ lies in (22), is coordinatewise at most the actual rate vector $r$, and has sum at least $\sum_jr_j+(\log p)/n$. This gives $p\le2^{-n\operatorname{dist}_1(r,K)}$. The single-state version follows by the same argument and the one-state construction of Section 7.2.
+In PC both bounds apply to the same payload entropy. Thus the vector with entries $H(J_0)/n$ and $H(J_i\mid J_0)/n$ lies in (22), is coordinatewise at most the actual rate vector $r$, and has sum at least $\sum_jr_j+(\log p)/n$. This gives $p\le2^{-n\mathrm{dist}_1(r,K)}$. The single-state version follows by the same argument and the one-state construction of Section 7.2.
 
 Conversely choose $x\in K$ with $x\le R$ minimizing the distance, possible by downward closure. Approximate $x$ by a finite zero-error code, repeat it and pad the last incomplete block. Restrict message sets as necessary and add dummy messages up to the prescribed sizes. The successful subproduct costs at most $\|R-x\|_1$ in the limiting exponent as the rate approximation error tends to zero. Rounding changes each rate by at most $1/n$. This proves the first formula.
 
@@ -971,7 +971,7 @@ $$
 0\le R_0\le H(C^n)/n,\qquad
 0\le R\le\log m-\max_{i\in S} H(A_i^n\mid Q_i^n)/n .                    \tag{25a}
 $$
-The simultaneous success exponent for these states is $\operatorname{dist}_1((R_0,R),K_S)$. Moreover finitely many modes, each with its own clean trial law and its own required set $S$, can use **one payload codebook** at any common payload rate in the corresponding rectangles, in closure, when the decoders know the mode.
+The simultaneous success exponent for these states is $\mathrm{dist}_1((R_0,R),K_S)$. Moreover finitely many modes, each with its own clean trial law and its own required set $S$, can use **one payload codebook** at any common payload rate in the corresponding rectangles, in closure, when the decoders know the mode.
 
 **Proof.** The conditioning argument of Proposition 8.1 applies to every required state, with $H(J_0)=H(C^n)$ on success. It gives the same exponent bound and converse. The dummy-message construction there gives the reverse exponent once we prove zero-error achievability. We prove the multi-mode assertion, which includes the one-mode case.
 
@@ -1117,7 +1117,7 @@ with fixed-length injective encodings of active answers in at most $2^k$ bits. T
 Set $p=4k$, $\ell=2p+1$, $d=2k+a/2$, $D=d-b$, retaining $b,c$ and the clean observation of Proposition 8.3. Replace each payload by $(S,V)$ of $p,p+1$ bits. Receiver $i$ sees
 $$
 (Q_i,S,V\oplus\sigma_i(A_i,S)),\qquad
-\sigma_i((0,z),s)=(0,\operatorname{pad}_p z),\quad
+\sigma_i((0,z),s)=(0,\mathrm{pad}_p z),\quad
 \sigma_i((1,A),s)=(1,f_A(s)).
 $$
 Idle bits are in the low positions. Over $\mathbb F_{2^p}$ use the padded answer bits as coefficients of powers $1,\ldots,2^k$. Distinct polynomials collide for a uniform argument with probability at most $\gamma=2^{-3k}$ by the root bound. The seed here is a **sender input**, not random channel noise. The idle codes still work with the sacrificed bits set to zero, and full-rate active decoding uses the observed seeds.

@@ -67,7 +67,7 @@ $`\sum_i r_i\le\log|\mathcal X|`$. Define
 
 ```math
 s=\sum_i c_i,\qquad
-d=\operatorname{dist}_1(c,\mathcal B)
+d=\mathrm{dist}_1(c,\mathcal B)
  =s-\max_{r\in\mathcal B,\,r\le c}\sum_i r_i,\qquad
 \Delta=s-D .
 ```
@@ -881,7 +881,7 @@ zero-error message count for this assignment is
 $`\sum_j\min(K,N_j)`$, since the second arm can distinguish that many
 in each bin. The heavy row forces at most $K^2-5^n+K<K^2$.
 Independent random bin assignments give $`\mathbb E N_j=K`$ and
-$`\operatorname{Var}N_j\le(5^2+11)^n/K=9^n`$. The expected missing fraction
+$`\mathrm{Var}N_j\le(5^2+11)^n/K=9^n`$. The expected missing fraction
 is at most $`(3/4)^n`$. Thus even the zero-error supremum is four despite
 no finite full grid. The first two exact counts are 15 and 247:
 isolate the heavy word, distribute the 22 size-five words at length
@@ -1541,9 +1541,9 @@ not to an arbitrary smaller optimized cut.
 
 Here is a fully explicit sufficient coefficient using classical
 strong data processing [SDPI]. In a connected row discard isolates,
-write $`p=P_Y`$, $`m=|\operatorname{supp}p|`$, and take any $`\gamma>0`$
+write $`p=P_Y`$, $`m=|\mathrm{supp}p|`$, and take any $`\gamma>0`$
 such that
-$`\mathbb E\operatorname{Var}(f(Y)\mid Z)\ge\gamma\operatorname{Var}(f(Y))`$
+$`\mathbb E\mathrm{Var}(f(Y)\mid Z)\ge\gamma\mathrm{Var}(f(Y))`$
 for all real $f$. If $m>1$ and $e$ is the least positive edge mass,
 one can take $`\gamma=e^2/(m-1)`$. Indeed each pair of $Y$-vertices
 sharing a neighbor contributes at least $e^2$ times its squared
@@ -1555,9 +1555,9 @@ $`p_{\ast}=\min_y p(y)`$. The divergence lost upon passing $`\pi,p`$ through
 $`P_{Z\mid Y}`$ is the mean conditional Jensen gap of $`x\log x`$ at $f$
 given $Z$: the output likelihood ratio is $`\mathbb E[f\mid Z]`$.
 Since $`f\le1/p_{\ast}`$, the gap is at least
-$`p_{\ast}\mathbb E\operatorname{Var}(f\mid Z)/(2\ln2)`$ by the second
+$`p_{\ast}\mathbb E\mathrm{Var}(f\mid Z)/(2\ln2)`$ by the second
 derivative bound, with zeros by continuity. Also
-$`D_{\rm KL}(\pi\Vert p)\le\operatorname{Var}(f)/\ln2`$ by $`\ln x\le x-1`$.
+$`D_{\rm KL}(\pi\Vert p)\le\mathrm{Var}(f)/\ln2`$ by $`\ln x\le x-1`$.
 Average over $v$ to get $`\rho=p_{\ast}\gamma/2`$; take $`\rho=1`$ on a
 singleton and minimize over rows. Thus (17b) holds when **all** rows
 are connected, even without a common component. No equality of KL
@@ -1566,17 +1566,17 @@ For the preceding three-symbol example one can take $`\gamma=2/5`$:
 for binary $N$,
 
 ```math
-\operatorname{Var}(\mathbb E[f\mid N])=
-\frac{\operatorname{Cov}(f,N)^2}{\operatorname{Var}(N)},\qquad
-\frac{\operatorname{Var}(\mathbb E[N\mid Y])}{\operatorname{Var}(N)}
+\mathrm{Var}(\mathbb E[f\mid N])=
+\frac{\mathrm{Cov}(f,N)^2}{\mathrm{Var}(N)},\qquad
+\frac{\mathrm{Var}(\mathbb E[N\mid Y])}{\mathrm{Var}(N)}
 =\frac{9/64}{15/64}=\frac35 .
 ```
 
-Apply Cauchy-Schwarz to $`\operatorname{Cov}(f,\mathbb E[N\mid Y])`$
+Apply Cauchy-Schwarz to $`\mathrm{Cov}(f,\mathbb E[N\mid Y])`$
 to obtain $`\gamma`$, hence $`\rho=1/20`$.
 
 An alternative row coefficient, **linear** in the smallest positive
-edge mass $e$, is $`\rho=e/(4mL)`$, where $`L=m+|\operatorname{supp}P_Z|-1`$
+edge mass $e$, is $`\rho=e/(4mL)`$, where $`L=m+|\mathrm{supp}P_Z|-1`$
 in that row. Let $`u_y,v_z,w_0`$ denote the laws of $V$ given $y$,
 given $z$, and unconditionally. Write
 $`w_1=I(V;Y\mid Z)=\sum_{y,z}P(y,z)D_{\rm KL}(u_y\Vert v_z)`$.
@@ -1630,7 +1630,7 @@ from saturation.
 For the primitive **product** case put
 
 ```math
-\Psi(\lambda)=\max_{q\in\operatorname{conv}\{P_Y(\cdot\mid x)\}}
+\Psi(\lambda)=\max_{q\in\mathrm{conv}\{P_Y(\cdot\mid x)\}}
   [H(q)-H_{\lambda/(\lambda-1)}(q)],\qquad
 H_\beta(q)=\frac{\log\sum_y q(y)^\beta}{1-\beta}.
 ```

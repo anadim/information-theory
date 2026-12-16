@@ -869,7 +869,7 @@ $\sum_a\mathbb E F_a^2=1$ gives
 
 $$
 p=\frac43\sum_a(\mu_a-1/4)^2
- +\frac13\sum_a\mathbb E\operatorname{Var}(F_a\mid V)
+ +\frac13\sum_a\mathbb E\mathrm{Var}(F_a\mid V)
  +\sum_a\sum_{j\ge2}\bigl(1/3+(-1/3)^j\bigr)\|f_a^{=j}\|_2^2 .
 $$
 
@@ -3352,7 +3352,7 @@ for each coordinate:
 Set $v=m+a$, $D=a-m+r$, $k=v-D=2m-r>0$, and
 
 $$
-d=\operatorname{dist}_\infty(r(\cdot),\mathcal K_m),
+d=\mathrm{dist}_\infty(r(\cdot),\mathcal K_m),
 $$
 
 where $\mathcal K_m$ is the closure of all finite joint entropy

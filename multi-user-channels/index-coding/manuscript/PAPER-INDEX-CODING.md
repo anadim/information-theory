@@ -73,7 +73,7 @@ within that tolerance.
 | Asymptotic, either error convention | $=1$ versus $<1$ | Symmetric network capacity | Unit-edge multiple-unicast directed acyclic networks | Equality not c.e.; Section 4 |
 | Asymptotic | Prescribed precision; $=k$ versus $\ge k+c$ or $\ge\lambda k$ for fixed rational $c>0$ or $\lambda>1$ | $\beta$ | Unicast or groupcast | Each equivalent to non-almost-entropic matroids being c.e.; Section 6, [3]. Open here |
 | Asymptotic | $=1$ versus $\le 1/\lambda$ | Symmetric network capacity | Marked networks of Section 4.2 | Same open criterion for fixed rational $\lambda>1$; Theorem 13 |
-| Asymptotic | Exact representation of a distance, not its evaluation | $\beta=b+\operatorname{dist}_\infty(f,K)$ | Single unicast, integer input table $f$ | Proved transfer; Section 6.7. Also for each finite field with its rank closure |
+| Asymptotic | Exact representation of a distance, not its evaluation | $\beta=b+\mathrm{dist}_\infty(f,K)$ | Single unicast, integer input table $f$ | Proved transfer; Section 6.7. Also for each finite field with its rank closure |
 | Arbitrary vector lengths | Prescribed precision for the linear rate | $\beta_F$ or $\beta_{\rm lin}$ | Unicast or groupcast | Equivalent to c.e. nonmembership in the corresponding normalized rank closure on matroids; Section 6.5 |
 | Asymptotic | Equality versus fixed additive or relative loss | Linear optimality | Directed single unicast | Equivalent to computability of both rates; Section 6.6. Not an undecidability assertion |
 | Asymptotic versus computable code costs | $\beta\ge q$; upper-bound tightness | Scalar linear, fixed-alphabet one-shot, fractional local, ordinary composite | Directed single unicast | Equivalent to IIP and MaxIIP; co-c.e., undecidable if non-almost-entropic matroids are not c.e.; Section 6 |
@@ -112,12 +112,12 @@ basis and that for a basis $B$ and $e\notin B$ there is a unique
 circuit in $B\cup\{e\}$, the fundamental circuit. Indeed, if two such
 circuits existed, the intersection of their supports in $B$ would also
 span $e$ by submodularity and independence of $B$, contradicting
-minimality. Write $\operatorname{cl}(I)=\{e:R(I\cup\{e\})=R(I)\}$;
+minimality. Write $\mathrm{cl}(I)=\{e:R(I\cup\{e\})=R(I)\}$;
 a flat is a set equal to its closure.
 
 The matroid is **almost entropic** if $R\in K_E$. Set
 $$
-d=\operatorname{dist}_\infty(R,K_E).
+d=\mathrm{dist}_\infty(R,K_E).
 $$
 Remove loops (rank-zero elements) and coloops (elements in every basis).
 Restriction and extension by constants and independent fair bits,
@@ -605,9 +605,9 @@ $H(Z_B\mid Z_{B'},W)\le |B\setminus B'|\delta$. Therefore
 $h(B')\ge r-(r+1)\delta$, and extension of an independent subset of
 $S$ gives $h(S)\ge R(S)-(r+1)\delta$.
 
-Put $F=\operatorname{cl}(S)$, $I=B\cap F$ and
-$P=F\setminus\operatorname{cl}(I)$. Given $Z_I,W$ one recovers all
-of $Z_{\operatorname{cl}(I)}$, since the fundamental circuits relative
+Put $F=\mathrm{cl}(S)$, $I=B\cap F$ and
+$P=F\setminus\mathrm{cl}(I)$. Given $Z_I,W$ one recovers all
+of $Z_{\mathrm{cl}(I)}$, since the fundamental circuits relative
 to $B$ for these nonbasis elements use only $I$. Extend $I$ to a basis
 of $F$ using $R(F)-|I|$ points of $P$. Each further point of $P$
 costs at most $\delta$ by (5), so
@@ -710,7 +710,7 @@ The promise turns this membership test into equality. $\square$
 
 ### 4.1. Tightness of outer bounds
 
-Let $\operatorname{MAIS}$ be the maximum number of vertices inducing
+Let $\mathrm{MAIS}$ be the maximum number of vertices inducing
 an acyclic subgraph. In groupcast maximize also over a choice of
 one request per message. This equals $v$ minus the smallest size of
 a spanning set: use the request that first recovers each missing
@@ -727,7 +727,7 @@ subject to deterministic encoding and decoding. Indeed, the conditional
 rank given $Y$ is $h$, and conversely the joint rank is $|S|$ on
 messages $S$ alone and $v-h(V)+h(S)$ on $S\cup\{Y\}$. The marginal
 bounds on $h$ give monotonicity and diminishing returns across the two
-layers. In either model $\operatorname{MAIS}\le\beta_{\rm PM}\le\beta$
+layers. In either model $\mathrm{MAIS}\le\beta_{\rm PM}\le\beta$
 by spanning and (1).
 
 **Proposition 6.** On $U_M$ both bounds equal $k$, whether or not $M$
@@ -1167,7 +1167,7 @@ $e$. The conditional law of $Y_f$ given $X$ is a function of each of
 two independent basis entries, so it is constant. Fix $f$, write
 $P_{ef}=p_e(X_e,Y_f)$, and define the random row
 $$
-Q_e=(p_e(X_e,b): b\in\operatorname{supp}Y_f).
+Q_e=(p_e(X_e,b): b\in\mathrm{supp}Y_f).
 $$
 Independence gives full product support between $X$ and $Y_f$, so
 (9a) makes $Q_e$ a function of $X_{C_e\setminus\{e\}}$ as well as of
@@ -1797,7 +1797,7 @@ semidecision of rational nonmembership, including zero coordinates.
 
 **Obtaining numerical upper bounds on storage.** For the instance on
 $V$ let $\mathcal M$ be the closed sets of Section 6.1, and
-$\operatorname{cl}_{\mathcal I}(S)$ the least closed superset of $S$.
+$\mathrm{cl}_{\mathcal I}(S)$ the least closed superset of $S$.
 Call a profile compatible if it has the same value at every $S$
 and its closure. By submodularity this is exactly vanishing of all
 request defects. The storage supremum is the maximum of $h(V)$ on
@@ -1819,7 +1819,7 @@ downwards on proper closed $C$ for
 $$
 h(V)-h(C)=\sum_{F\supseteq C,\ F\ne V}\theta_F .
 $$
-At $C=\operatorname{cl}_{\mathcal I}(\varnothing)$ the sum is $h(V)$,
+At $C=\mathrm{cl}_{\mathcal I}(\varnothing)$ the sum is $h(V)$,
 giving the expansion on all sets. If there is no proper closed set
 the storage supremum is zero.
 
@@ -1903,8 +1903,8 @@ comparison constants. For **any** integer table $f$ on a nonempty
 ground set $E$, with $f(\varnothing)=0$, one can compute one graph
 $G$ and positive integer $b$ such that
 $$
-\boxed{\ \beta(G)=b+\operatorname{dist}_\infty(f,K_E),\qquad
-\beta_F(G)=b+\operatorname{dist}_\infty(f,K_{E,F})\ }. \tag{14c}
+\boxed{\ \beta(G)=b+\mathrm{dist}_\infty(f,K_E),\qquad
+\beta_F(G)=b+\mathrm{dist}_\infty(f,K_{E,F})\ }. \tag{14c}
 $$
 Here $K_{E,F}$ is the fixed-field closure in Section 6.5. The same
 graph works simultaneously for every finite field. Taking the infimum
@@ -2058,7 +2058,7 @@ For the eight-point matroid with these paired ranks in Appendix A.2
 the linear inequality is tight, but the linear rate is not optimal.
 The single-unicast graph has $208$ vertices and
 $$
-12=\operatorname{MAIS}=\beta_{\rm PM}
+12=\mathrm{MAIS}=\beta_{\rm PM}
 <\frac{73}{6}\le\beta\le 11+\frac{2}{\log 3}
 <\frac{37}{3}-\frac{1}{14}<\frac{37}{3}=\beta_F
 \quad\text{for every finite }F. \tag{15a}
@@ -2243,7 +2243,7 @@ $\Delta\ge1/34$ without having to estimate an associativity defect.
 
 A finite action can have perfect success while all literal simple
 encodings of its equations have the excess (16). Let $X$ swap two
-basis vectors, $Z=\operatorname{diag}(1,-1)$, with subscripts for
+basis vectors, $Z=\mathrm{diag}(1,-1)$, with subscripts for
 the two tensor factors. Consider the square
 $$
 \begin{pmatrix}
@@ -2299,7 +2299,7 @@ P=\begin{pmatrix}1&0\\0&0\end{pmatrix},\qquad
 Q=\begin{pmatrix}1&1\\0&0\end{pmatrix}
 $$
 are idempotent. Yet $(P-Q)^2=0$ while
-$\operatorname{tr}((P-Q)^\top(P-Q))=1$. A test using positivity
+$\mathrm{tr}((P-Q)^\top(P-Q))=1$. A test using positivity
 for self-adjoint operators cannot simply replace them by arbitrary
 algebraic idempotents.
 
@@ -2590,7 +2590,7 @@ true label images and all products and inverses needed in Section
 5.1. The identity image can be set to $I$, and inverse pairs made
 exact, at vanishing normalized rank cost by approximate multiplication
 and bi-invariance. In the spanning-tree argument, a true cycle word has
-$\operatorname{rank}(I-P)=o(n)$ and a false one has kernel dimension
+$\mathrm{rank}(I-P)=o(n)$ and a false one has kernel dimension
 $o(n)$, now by rank separation rather than cycle counting. This
 gives an almost multilinear member, hence an almost-entropic one
 by [1, Lemma 40], a contradiction. In particular the group cannot
@@ -2610,8 +2610,8 @@ $\eta>0$, satisfying:
 2. In the negative case, for every positive integer $t$ and assignment
    of invertible $t$-square matrices $A_a$ over a finite field with
    $A_e=I$ and
-   $\operatorname{rank}(A_aA_bA_c-I)/t<\eta$ on every listed triple,
-   one has $\operatorname{rank}(A_s-I)/t<1/2$.
+   $\mathrm{rank}(A_aA_bA_c-I)/t<\eta$ on every listed triple,
+   one has $\mathrm{rank}(A_s-I)/t<1/2$.
 
 Inverse letters here are tested by the listed relations, not assumed
 to be exact matrix inverses. Use all finite fields for $\beta_{\rm lin}$
@@ -2642,7 +2642,7 @@ $1-2\delta$. For a true triangle the three new observations together
 have rank at most $2t$ on storage and hence at most $2t+z$ on the
 ambient joint space. Eliminating along two edges gives ambient rank
 $$
-2t+\operatorname{rank}(I-P_{a,ij}P_{b,jk}P_{c,ki}).
+2t+\mathrm{rank}(I-P_{a,ij}P_{b,jk}P_{c,ki}).
 $$
 Consequently each such product is within $\delta$ of the identity
 in normalized rank distance.
@@ -3283,7 +3283,7 @@ T_F(a\otimes b)=S_F b\otimes S_F^{-1}a .
 $$
 This involution interchanges $U$ and $Z_j$ by conjugation. Put
 $P=UZ_j$, commuting with both $T,U$. Let $B$ flip the two slices
-of the last factor and $D=\operatorname{diag}(I,P)$ on those slices.
+of the last factor and $D=\mathrm{diag}(I,P)$ on those slices.
 Then $BD=PDB$, $TU=PUT$, and $B,D$ commute with $T,U$. Use
 $C=TB,E=DU,F'=TD,G=BU,H=F'G$. The two factors of $P$ cancel on
 commuting $C,E$ or $F',G$. Since $CEH=P$, the four entries of
@@ -3299,7 +3299,7 @@ inverse labels and the desired products. This is a fractional geometry
 as in Section 7.2: the endpoints and edge determine one another in
 pairs and multiplication gives the triangle identities. On one slot
 $$
-h(s_{ij},t_{ij})=1+\operatorname{rank}(M_s-M_t)/n .
+h(s_{ij},t_{ij})=1+\mathrm{rank}(M_s-M_t)/n .
 $$
 Thus $h(e_{ij},J_{ij})=2$. The integral example has $n=18$ and
 distance zero to $K$ despite the finite-action gap. Even splitting
@@ -3429,7 +3429,7 @@ rank $\alpha$ of a signed permutation, keeping $J$ and readables
 unchanged. There is then a finite action of loss at most
 $$
 2\sum_{(w,z)}
-\left(\frac{\operatorname{rank}((M(w)-I)D_z)}n+|w|\alpha\right).
+\left(\frac{\mathrm{rank}((M(w)-I)D_z)}n+|w|\alpha\right).
 \tag{C6}
 $$
 Indeed use the signed permutations on the $2n$ signed basis vectors.
@@ -3458,7 +3458,7 @@ Stored product matrices need not equal the intended products.
 For each multiplication $ab=c$ use residual
 $$
 h(a_{12},b_{23},c_{13})-2
-=\operatorname{rank}(M_c-M_aM_b)/n .
+=\mathrm{rank}(M_c-M_aM_b)/n .
 $$
 This follows by eliminating the middle joint. On one slot let $S_z$
 contain the identity and the labels $X$ or $JX$ for each specified
@@ -3471,9 +3471,9 @@ for $s\in S_z$. Subtracting the identity slot from every other one
 proves the formula.
 
 Let $\tau$ be the maximum residual,
-$C=\sum_{(w,z)}(1+|w|+|\operatorname{dom}z|)$ and $W=\sum_{(w,z)}|w|$.
-Intersecting $\operatorname{im}D_z$ with $\ker B$ costs at most
-$|\operatorname{dom}z|\tau n$ dimensions, since each intended sign
+$C=\sum_{(w,z)}(1+|w|+|\mathrm{dom}z|)$ and $W=\sum_{(w,z)}|w|$.
+Intersecting $\mathrm{im}D_z$ with $\ker B$ costs at most
+$|\mathrm{dom}z|\tau n$ dimensions, since each intended sign
 product is identity there. Also $M_w$ is within normalized rank
 $|w|\tau$ of $M(w)$ by telescoping. Thus if every finite action has
 loss at least $\eta$, (C6) gives

@@ -138,7 +138,7 @@ All new positions are independent messages in the broadcast problem.
   auxiliaries **outside** $i$ and nothing at $i$.
 
 For every
-$`B\in\{\beta,\beta_F,\beta_{\rm lin},S,\operatorname{MAIS},\beta_{\rm PM}\}`$
+$`B\in\{\beta,\beta_F,\beta_{\rm lin},S,\mathrm{MAIS},\beta_{\rm PM}\}`$
 the laws are
 
 | Graph | Order | Cost $B$ |
@@ -147,7 +147,7 @@ the laws are
 | $`C(G)`$ | $s$ | $`B(G)`$ |
 | $`D_k(G)`$ | $`s+(k-1)m`$ | $`\max\{k,B(G)\}`$ |
 
-Here $`\operatorname{MAIS}`$ is the largest size of an acyclic induced
+Here $`\mathrm{MAIS}`$ is the largest size of an acyclic induced
 set, choosing one request per selected message in groupcast.
 Equivalently, its complement has minimum size among sets that recover
 everything by successively applying requests (peel sinks).
@@ -155,7 +155,7 @@ The polymatroid bound $`\beta_{\rm PM}`$ is $`m-\max h([m])`$ over
 nondecreasing submodular $h$ with $`h(\varnothing)=0`$, singleton
 caps one and $`h(i\mid N_{ij})=0`$, where $`h(i\mid T)=h(T+i)-h(T)`$.
 Spanning and normalized storage entropies give
-$`\operatorname{MAIS}\le\beta_{\rm PM}\le\beta`$.
+$`\mathrm{MAIS}\le\beta_{\rm PM}\le\beta`$.
 
 ### Finite storage estimates and the unrestricted identities
 
@@ -311,11 +311,11 @@ using $`T_i=X_i`$ and ignoring the main condition for $C$. A nonfinal
 share adds one; a final share or main adds the corresponding
 decreasing rank increment, or zero if already represented.
 This proves the polymatroid axioms, and the last increment is zero
-at each required recovery. For $`\operatorname{MAIS}`$ at most one
+at each required recovery. For $`\mathrm{MAIS}`$ at most one
 share per bundle can be selected. In $C$ such choices are precisely
 the groupcast choices. In $U$ a cycle among indices having both a
 main and a selected share would lift to an alternating cycle. This
-gives the upper bound $`m+\operatorname{MAIS}(G)`$, attained by taking
+gives the upper bound $`m+\mathrm{MAIS}(G)`$, attained by taking
 all mains and the shares for an acyclic selection.
 
 ### The auxiliary version
@@ -514,7 +514,7 @@ of $G$:
 Use $`V_9=C(W)`$: split 8 into two mutually known clones and give
 both to anyone who knew 8. We need not preserve all closures now.
 In $W$ the sets $AB,ACD,BCD$ span in orders $2314,78,56$,
-respectively. In particular $AB$ gives $`\operatorname{MAIS}\ge4`$;
+respectively. In particular $AB$ gives $`\mathrm{MAIS}\ge4`$;
 $R$ certifies $`\beta_{\rm PM}\le4`$. Both bounds equal four for
 $`W,G,V_9`$ and twelve for the two lifts with mains.
 
@@ -804,7 +804,7 @@ For each of the eight children independently assign a uniform
 $t$-bit label to every possible value of its parent, independently
 across entries. For fixed tables let $`P_S`$ denote the probability
 mass function on the outputs $`X_S`$. Revealing parents gives
-$`|\operatorname{supp} P_S|\le 2^{d(S)+2}`$. Grouping two independent
+$`|\mathrm{supp} P_S|\le 2^{d(S)+2}`$. Grouping two independent
 draws by exact parent agreement, as in the linear argument, gives
 
 ```math
@@ -1107,7 +1107,7 @@ use invertibility of $A-I,B$. Finally
 
 so $789$ recovers everything, including 3. The syndrome has
 length 24 at width four, giving
-$`\operatorname{MAIS}=\beta_{\rm PM}=\beta=\beta_F=6`$.
+$`\mathrm{MAIS}=\beta_{\rm PM}=\beta=\beta_F=6`$.
 
 For the scalar obstruction one must use the **retained requests**,
 not simply nonrepresentability of the whole matroid. Suppose scalar

@@ -104,7 +104,7 @@ The equality uses the main recovery; the last step uses the share recovery. Sum 
 
 ### 2.3. The circuit construction
 
-Let $M$ be a finite matroid with ground set $E$, rank function $R$, $m=|E|$ and $r=R(E)$. It is **almost entropic** (AE) if $R\in K_m$. Write $d=\operatorname{dist}_\infty(R,K_m)$. Delete loops and coloops. Restriction in one direction and adjoining constants and independent fair bits in the other preserve AE and even $d$. An empty remainder is a known YES. Otherwise $1\le r<m$. A circuit is a minimal dependent set; every element now belongs to a circuit and every circuit has size at least two. A basis is a maximal independent set. For $e$ outside a basis $B$, the unique circuit in $B\cup\{e\}$ is its fundamental circuit.
+Let $M$ be a finite matroid with ground set $E$, rank function $R$, $m=|E|$ and $r=R(E)$. It is **almost entropic** (AE) if $R\in K_m$. Write $d=\mathrm{dist}_\infty(R,K_m)$. Delete loops and coloops. Restriction in one direction and adjoining constants and independent fair bits in the other preserve AE and even $d$. An empty remainder is a known YES. Otherwise $1\le r<m$. A circuit is a minimal dependent set; every element now belongs to a circuit and every circuit has size at least two. A basis is a maximal independent set. For $e$ outside a basis $B$, the unique circuit in $B\cup\{e\}$ is its fundamental circuit.
 
 Create one main coordinate $Z_e$ for each element and one share $T_{e,C}$ for each incidence $e\in C$ of a circuit. Write $T_e$ for the bundle at $e$ and $a=\sum_C |C|$. The receiver for $Z_e$ knows all of $T_e$; the receiver for $T_{e,C}$ knows its siblings and $Z_{C\setminus\{e\}}$. These are all the demands and side sets. Set
 $$
@@ -590,7 +590,7 @@ There is no total computable positive rational $g(M)$ such that **all** negative
 
 Nor does it disprove numerical computability. For example, set $x_e=1$ if machine $e$ never halts and $x_e=1-2^{-j}$ if it first halts at step $j\ge1$. Simulation for $n$ steps computes $x_e$ to error $2^{-n}$ although equality to one is undecidable.
 
-**Exact distance, on a different graph.** For any integer table $f$ on subsets of a nonempty finite set $E$, with $f(\varnothing)=0$, let $d_f=\operatorname{dist}_\infty(f,K_{|E|})$. One can construct a graph $G$ on $v$ vertices and an integer $b\ge1$ with
+**Exact distance, on a different graph.** For any integer table $f$ on subsets of a nonempty finite set $E$, with $f(\varnothing)=0$, let $d_f=\mathrm{dist}_\infty(f,K_{|E|})$. One can construct a graph $G$ on $v$ vertices and an integer $b\ge1$ with
 $$
  \beta(G)=b+d_f,\qquad C(N(G,b))=\frac b{b+d_f},\qquad
  6v-C_2(\widehat T(G,b,v))=d_f/4.                             \tag{11'}
@@ -736,7 +736,7 @@ We need one extension in Section 7.5. For a further upstream variable $K_0$ one 
 Put $c_+=\sum_i c_i$. Downward closure permits clipping a broadcast point at the pipe budgets, so
 $$
  \sigma=c_+-D_V(c),\qquad
- \lambda=\operatorname{dist}_1(c,\mathcal B(W))
+ \lambda=\mathrm{dist}_1(c,\mathcal B(W))
          =c_+-\max_{r\in\mathcal B(W),\ r\le c}\sum_i r_i .
 $$
 These deficits are relative to the **exit links**; those links need not give the smallest network cut.
@@ -916,8 +916,8 @@ If nonsaturation were c.e., (14a) after clearing denominators would semidecide $
 **A separate reduction from the region alone.** Instead of a common stream, append private ones. For a rational point $q\in[0,m]^2$ let $b$ clear both denominators, $c=bm+3$ and $a_i=c-bq_i$. To the grouped base channel append $a_i$ independent unit-channel inputs and outputs for receiver $i$ alone. For this augmented law $\widehat W$,
 $$
  \mathcal B(\widehat W)=b\mathcal B(W)+[0,a_1]\times[0,a_2],\qquad
- \operatorname{dist}_1((c,c),\mathcal B(\widehat W))
-       = b\operatorname{dist}_1(q,\mathcal B(W)).              \tag{14c}
+ \mathrm{dist}_1((c,c),\mathcal B(\widehat W))
+       = b\mathrm{dist}_1(q,\mathcal B(W)).              \tag{14c}
 $$
 Parallel coding gives one inclusion. Conversely, with $Y_i^n$ the grouped base observations and $Z_i^n$ the private pads, $I(M_i;Z_i^n\mid Y_i^n)\le na_i$ by the independent pad noise and the pad capacity bound. Thus $I(M_i;Y_i^n)/n\ge R_i-a_i-o(1)$. The two messages are independent upstream auxiliaries for the base channel. By (11b), both positive parts are simultaneously feasible in the limit. Clipping gives the distance formula.
 
@@ -1060,7 +1060,7 @@ $$
 $$
 At $\pi=2\xi$ the first divergence is at most $4\xi$; at $16\xi$ it is at least $-4\xi+15\xi$ by $\log(1+u)\ge u/(1+u)$ for $u\ge0$. Once $\pi$ is fixed the second divergence is at most $4+32\xi$ at $4/L$, and at least $15-64/L$ at $16/L$, using $L-4\le\log(1/\pi)\le L$. Continuity and enumeration of strict interval certificates suffice. No exact inversion of an entropy function is used.
 
-**The nonhalting bound.** For upstream auxiliaries $U_1,U_2$ the score $J=H(U_1,U_2)-\sum_iH(U_i\mid Y_i^n)$ is the information of the pair in the common erasure pattern plus the mean conditional score on retained letters. The first term is at most the expected sum of row divergences to $\operatorname{Bern}(\pi)$, by data processing and the product reference law. Fix a pattern retaining $l$ sites; use conditional quantities until the pattern is averaged out. Let $b$ be the expected number of retained commands.
+**The nonhalting bound.** For upstream auxiliaries $U_1,U_2$ the score $J=H(U_1,U_2)-\sum_iH(U_i\mid Y_i^n)$ is the information of the pair in the common erasure pattern plus the mean conditional score on retained letters. The first term is at most the expected sum of row divergences to $\mathrm{Bern}(\pi)$, by data processing and the product reference law. Fix a pattern retaining $l$ sites; use conditional quantities until the pattern is averaged out. Let $b$ be the expected number of retained commands.
 
 On arm $i$ condition further on $U_i,Q_i$ (word notation). Let $R_i$ record the true reports $T_i$, carriers and command indicators. Given the record the bit word $G_i$ has its product row, with fair bits on commands. Draw another record independently from the posterior given $G_i$ in this context, and let $\widehat T_i$ be its report part. With $B_i=I(R_i;\widehat T_i\mid U_i,Q_i)$ and $\chi=1-2^{-51}=1-32g$,
 $$
@@ -1096,14 +1096,14 @@ $$
 $$
 since $q\log(1/\pi)\le\widehat h$. Thus $J_n^*/n\le8-\gamma$ for every $n$ on nonhalting.
 
-**A balanced high point.** Mix uniform ordinary inputs with commands of probability $\omega=(\pi-\xi)/(q_*-\xi)$. Put this choice into a common auxiliary (the cloud of Section 6.1); take independent uniform private letters on ordinary inputs and constants on commands. The erasure marginal is $\operatorname{Bern}(\pi)$. The private sum plus cloud information in the erasure is $(1-\omega)b_o+\omega b_*>8-2\gamma$. Each conditional private rate is at most $4(1-\xi)$.
+**A balanced high point.** Mix uniform ordinary inputs with commands of probability $\omega=(\pi-\xi)/(q_*-\xi)$. Put this choice into a common auxiliary (the cloud of Section 6.1); take independent uniform private letters on ordinary inputs and constants on commands. The erasure marginal is $\mathrm{Bern}(\pi)$. The private sum plus cloud information in the erasure is $(1-\omega)b_o+\omega b_*>8-2\gamma$. Each conditional private rate is at most $4(1-\xi)$.
 
 For an all-active witness of length $l$ tilt uniform questions by $\mathcal W/Z$ and use the local question words and independent fair carrier words as private auxiliaries. Without erasures the private score is
 $$
  H(Q_1,Q_2)+2l-\mathbb E\sum(h_{T_1}+h_{T_2}),\qquad
  H(Q_1,Q_2)+\mathbb E\log\mathcal W=6l+\log Z .
 $$
-The erasures cost at most $24l/L$ bits since the missing positions are known. The divergence of the active erasure law to $\operatorname{Bern}(\pi)^{\otimes l}$ is at least $\mathbb E\sum\widehat h-l(12/L+h_2(3/L))$ by cross-entropy and subadditivity. The score plus this divergence exceeds $l(8+2\delta)$: the gain is at least $4\delta$ per use, the rounding cost at most $\delta/16$, and $(3j_0+42)/L<\delta/16$ bounds the other losses. Each individual private information per use is at most $4+h_2(3/L)-(1-3/L)h_2(1/4)<4-4\xi$, by conditioning the negative entropy on the input.
+The erasures cost at most $24l/L$ bits since the missing positions are known. The divergence of the active erasure law to $\mathrm{Bern}(\pi)^{\otimes l}$ is at least $\mathbb E\sum\widehat h-l(12/L+h_2(3/L))$ by cross-entropy and subadditivity. The score plus this divergence exceeds $l(8+2\delta)$: the gain is at least $4\delta$ per use, the rounding cost at most $\delta/16$, and $(3j_0+42)/L<\delta/16$ bounds the other losses. Each individual private information per use is at most $4+h_2(3/L)-(1-3/L)h_2(1/4)<4-4\xi$, by conditioning the negative entropy on the input.
 
 Use an active block with probability $\tau=\delta\xi/16$, otherwise $l$ independent idle uses. Take many independent such blocks, permute all positions uniformly in common, and put the permutation, block choices and idle command choices into the cloud. Conditional private scores add. The erasure information of the cloud is the expected conditional divergence to the reference product minus the aggregate divergence. After permutation the erasure word is uniform given its number of ones. The entropy of the count is sublinear and its fraction tends to $(1-\tau)\pi+\tau\bar q$ by independent blocks, with $\bar q$ the active mean. Thus the aggregate divergence per use tends by binary type counting to
 $d_2((1-\tau)\pi+\tau\bar q\Vert\pi)\le\tau^2(\bar q-\pi)^2/(\pi(1-\pi)\ln2)\le2\tau^2/\pi$.
@@ -1113,7 +1113,7 @@ $$
 $$
 Each private corner before splitting has coordinates below four, so the common stream fills both deficits to $4+8\gamma$. A sum bound alone would not imply this.
 
-**Physical cuts and smoothing.** On the product hop use command probability $t=2\xi$ and otherwise independent uniform ordinary data. For $m=1,2$ put $P_z=\operatorname{Bern}(z)^{\otimes m}$. The information to $m$ arms is
+**Physical cuts and smoothing.** On the product hop use command probability $t=2\xi$ and otherwise independent uniform ordinary data. For $m=1,2$ put $P_z=\mathrm{Bern}(z)^{\otimes m}$. The information to $m$ arms is
 $$
  4m(1-t)(1-\xi)+tm\,d_2(q_*\Vert\xi)
          -D_2((1-t)P_\xi+tP_{q_*}\Vert P_\xi).
@@ -1130,7 +1130,7 @@ At this same fixed shape **each fixed positive gap** at the exit cut has a decis
 
 **Why a finite action does not immediately give a noiseless gap.** In Appendix A the tested branch can vary from vertex to vertex. For example, with $a=(12)$ and $g=(13)(24)$ exactly one of $a,g^{-1}ag$ fixes each of the four points; neither word is globally the identity. Also, swapping two disjoint $r$-bit chunks of an $r^2$-bit word ($r\ge2$) has normalized rank distance $1/r$ from identity but moves a fraction $1-2^{-r}$ of words. A normalized entropy or dimension error does not bound the fraction of whole symbols changed.
 
-There is a useful one-way translation of the aligned tests of [G1, Section 6]. Suppose a finite permutation action has a central fixed-point-free involution $J$, and each readable involution preserves every pair $\{x,Jx\}$. Over a finite field of odd characteristic restrict to the negative eigenspace of $J$, of dimension $N$ for $2N$ points, and write $P_g$ for the restricted action. For independent uniform vectors $X_1,X_2,X_3$ in that space set $g_{ij}=X_i-P_gX_j$, measuring entropy in units of $N\log |F|$. Then $P_J=-I$ and $(gh)_{13}=g_{12}+P_g h_{23}$. If $\theta=\operatorname{rank}(P_s-I)/N$ for an involution $s$, subtraction of rows and complementary eigenspaces give
+There is a useful one-way translation of the aligned tests of [G1, Section 6]. Suppose a finite permutation action has a central fixed-point-free involution $J$, and each readable involution preserves every pair $\{x,Jx\}$. Over a finite field of odd characteristic restrict to the negative eigenspace of $J$, of dimension $N$ for $2N$ points, and write $P_g$ for the restricted action. For independent uniform vectors $X_1,X_2,X_3$ in that space set $g_{ij}=X_i-P_gX_j$, measuring entropy in units of $N\log |F|$. Then $P_J=-I$ and $(gh)_{13}=g_{12}+P_g h_{23}$. If $\theta=\mathrm{rank}(P_s-I)/N$ for an involution $s$, subtraction of rows and complementary eigenspaces give
 $$
  H(e_{12},s_{12})=1+\theta,\quad H(J_{12},s_{12})=2-\theta,\quad
  I(e_{12};J_{12}\mid s_{12})=0 ,
@@ -1142,7 +1142,7 @@ $$
  A=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\qquad
  B=\begin{pmatrix}1&1\\0&-1\end{pmatrix}
 $$
-are involutions with the same positive eigenspace, so the corresponding positive-branch recoveries hold in both directions. But $\operatorname{rank}(A-B)/2=1/2$, $(AB-I)^2=0\ne AB-I$, and their negative eigenspaces differ. This refutes the **one-branch inference**, not a test imposing all branches. Nor does acting on all nonzero vectors restore alignment: for eigenspace dimensions $c_0,c_1$ over $q$ letters, the fraction with both components nonzero is $(q^{c_0}-1)(q^{c_1}-1)/(q^{c_0+c_1}-1)$. On all of them the involution sends the vector to neither itself nor its negative. A converse giving an effective separation for unrestricted entropies is missing.
+are involutions with the same positive eigenspace, so the corresponding positive-branch recoveries hold in both directions. But $\mathrm{rank}(A-B)/2=1/2$, $(AB-I)^2=0\ne AB-I$, and their negative eigenspaces differ. This refutes the **one-branch inference**, not a test imposing all branches. Nor does acting on all nonzero vectors restore alignment: for eigenspace dimensions $c_0,c_1$ over $q$ letters, the fraction with both components nonzero is $(q^{c_0}-1)(q^{c_1}-1)/(q^{c_0+c_1}-1)$. On all of them the involution sends the vector to neither itself nor its negative. A converse giving an effective separation for unrestricted entropies is missing.
 
 **A four-choice reader is not determined by its entropy table.** Let $S$ be uniform on four letters, independent of four independent fair bits $D_i$, and $Y=D_S$. Binary linear block maps can approximate the normalized entropies of **all** subsets of these six variables without approximating the read. For $|A|=a$ put
 $$
@@ -1299,7 +1299,7 @@ $$
 It suffices to treat $p<2^{-64}$. For color $a$ write $F_a=1_{C=a}$, $f_a=\mathbb E(F_a\mid V)$ and $\mu_a=\mathbb E f_a$. Decompose functions in the product of the constant and mean-zero spaces on each coordinate, writing $f^{=j}$ for the component using $j$ mean-zero factors. The transition has eigenvalue $-1/3$ on a single mean-zero factor, hence $(-1/3)^j$ on degree $j$. Eliminating degree one by $\sum_a\mathbb E F_a^2=1$ gives
 $$
  p=\tfrac43\sum_a(\mu_a-1/4)^2+
-   \tfrac13\sum_a\mathbb E\operatorname{Var}(F_a\mid V)+
+   \tfrac13\sum_a\mathbb E\mathrm{Var}(F_a\mid V)+
    \sum_a\sum_{j\ge2}(1/3+(-1/3)^j)\|f_a^{=j}\|_2^2 .
 $$
 The last coefficients are at least $1/4$. For one color put $G=\mu_a+\sum_i G_i(V_i)$, its projection through degree one, $v_i=\mathbb E G_i^2$, $v=\sum_i v_i$. Then $\mathbb E(F_a-G)^2\le4p$, $|\mu_a-1/4|\le\sqrt p$ and $1/8\le v\le1$. The independent centered $G_i$ are bounded by one. In the sixth moment of their sum, singleton blocks vanish; the contribution for each partition with $r$ blocks of size at least two is bounded by $v^r$. Thus $\mathbb E(1+|G|)^6\le2^5(2^6+6^6)<2^{24}$. Factoring $G^2-G=(G-F_a)(G+F_a-1)$ and using the second and sixth moment bounds gives $\mathbb E(G^2-G)^2\le2^{13}\sqrt p$. Its degree-two component has squared norm $4\sum_{i<j}v_iv_j\ge2v(v-\max_i v_i)$.

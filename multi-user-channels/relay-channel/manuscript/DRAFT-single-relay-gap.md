@@ -187,7 +187,7 @@ $$
 **Proof.** If $p\ge2^{-64}$ the bound is trivial. Otherwise let $F_a=1_{\{C=a\}}$, $f_a=\mathbb E[F_a\mid V]$, $\mu_a=\mathbb E f_a$. Use an orthogonal product basis of constants and mean-zero one-coordinate functions. The single-coordinate transition has eigenvalue $-1/3$ on mean-zero functions; the degree-$j$ multiplier is $(-1/3)^j$. Expanding the coincidence probability and substituting the total mass for the degree-one term gives
 $$
 p=\frac43\sum_a(\mu_a-1/4)^2
-+\frac13\sum_a\mathbb E\operatorname{Var}(F_a\mid V)
++\frac13\sum_a\mathbb E\mathrm{Var}(F_a\mid V)
 +\sum_a\sum_{j\ge2}\left(1/3+(-1/3)^j\right)\|f_a^{=j}\|_2^2.
 $$
 In particular the last coefficients are at least $1/4$. For a fixed color write $F_*=F_a$, $G=\mu_a+\sum_i G_i(V_i)$ for its degree-at-most-one projection. Then

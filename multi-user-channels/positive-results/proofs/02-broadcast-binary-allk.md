@@ -92,14 +92,14 @@ An edge is a mixture of consecutive channels with a selector independent
 of the input, redrawn on each use and included in the output. Profiles
 and curvatures therefore interpolate linearly. Suppose each receiver is
 less-noisy dominated by **one fixed point** of this path. Write
-$`\operatorname{cav}`$ for the least concave majorant on $[0,1]$ [8].
+$`\mathrm{cav}`$ for the least concave majorant on $[0,1]$ [8].
 For any length $n$ encoder and its independent messages $`S_i`$, put
 $`q=n^{-1}\sum_t\Pr(X_t=1)`$. Then
 
 ```math
 \frac1n\sum_i I(S_i;Y_i^n)
  \le B(q):=F_0(q)+\sum_{s=0}^{m-1}
-       \operatorname{cav}(F_{s+1}-F_s)(q).                 \tag{1}
+       \mathrm{cav}(F_{s+1}-F_s)(q).                 \tag{1}
 ```
 
 Indeed, enhance the receivers as above, insert constant messages at
@@ -122,7 +122,7 @@ contributes the expected difference of one-site profiles at the posterior
 input prior $`\Pr(X_t=1\mid H)`$. These priors average
 to $q$ over histories and a uniform site. If the two points differ by
 fraction $`\delta`$ of edge $s$, the switch costs at most
-$`n\delta\operatorname{cav}(F_{s+1}-F_s)(q)`$. The fractions sum to one
+$`n\delta\mathrm{cav}(F_{s+1}-F_s)(q)`$. The fractions sum to one
 on each edge, regardless of $K$. This proves (1).
 
 The reverse order gives a second bound at the **same** $q$. On a fully

@@ -153,7 +153,7 @@ It also proves a six-anchor upper envelope on all of $(0, 1)$.
 **Optimal inputs need infinite memory at every deletion probability (Lean 4).** A natural way to design inputs for this channel is a Markov source with finite memory. No such source is optimal. A stationary capacity-achieving input exists, and for every such input $\mu$ and every finite word $z$ with $\mu(z) > 0$, the Hankel matrix of $\mu$ around $z$ has infinite rank:
 
 $$
-\operatorname{rank}_{\mathbb{R}}[\mu(xzy)]_{x,y} = \infty.
+\mathrm{rank}_{\mathbb{R}}[\mu(xzy)]_{x,y} = \infty.
 $$
 
 Consequently no finite-order Markov source, no finite-state hidden Markov source and no fixed-order run-length Markov chain attains capacity, at any deletion probability—extending the small-deletion bounded-state Markov/HMM obstruction of Kanoria–Montanari (2013, Remark I.2 and Thm. VI.1; cf. Zenodo 25110392 for small-deletion run-window models) to every $0 < d < 1$ and every supported marker, assuming neither ergodicity nor full support.

@@ -1584,7 +1584,7 @@ Test $`f_{\ast}`$. Use
 $`M_1^{\rm debit}=B(S,1+T_0)-B(P,1)-B(S-P,T_0)`$.
 Tangent-majorize the last entropy at $`P_0=S/(1+T_0)`$ and
 minimize $`P\ln(1+1/P_0)-2B(P,1)`$. This gives
-$`(J+M_1^{\rm debit})/a\ge H(S)-2\operatorname{asinh}\sqrt{P_0}`$.
+$`(J+M_1^{\rm debit})/a\ge H(S)-2\mathrm{asinh}\sqrt{P_0}`$.
 It increases in $`T_0`$ and in $`S`$ for $`ST_0\ge1/4`$, by
 $`S H'(S)\ge S/(S+1/2)`$. Substitute $`S=t(k+t(2x-1))`$,
 $`T_0=tx/k`$; $`ST_0\ge t^3x^2\ge1/4`$ by $`t\ln x>b\ln2`$
@@ -1595,16 +1595,16 @@ $`[1/16,1]\times[1,256]\times[0,1]`$ in $`t,x,k`$.
 Use lower $`S,T_0`$ when their product suffices; otherwise use
 the upper $`P_0`$ (increasing in all three variables).
 For $`x\ge256`$ use $`P_0\le2tk`$ and monotonicity of
-$`-2\operatorname{asinh}\sqrt{2v}+t\ln(1+v)`$ on $`[0,1]`$.
+$`-2\mathrm{asinh}\sqrt{2v}+t\ln(1+v)`$ on $`[0,1]`$.
 With $`s=511t^2`$ the remaining sufficient sign is
-$`b\ln256+2\ln t+\ln(511/256)+s/(s+1/2) -2\operatorname{asinh}\sqrt{2t}+t\ln(1+t)-1/256>0`$.
+$`b\ln256+2\ln t+\ln(511/256)+s/(s+1/2) -2\mathrm{asinh}\sqrt{2t}+t\ln(1+t)-1/256>0`$.
 Below $`t=1/16`$ already $`b^2\ln(2)/t+2\ln t>2\sqrt{2t}`$
 by differentiation and the endpoint.
 
 **When $`t^2\le r<t`$.** At a free maximum $`P>tn`$. Vary the
 two middle masses as $`v+s,v-s`$, keeping opposite masses
 proportional. Half the score derivative is, up to a constant,
-$`a\operatorname{atanh}(s/(v+P))-(1-\lambda)a\operatorname{atanh} (s/(v+S))-\lambda b\operatorname{atanh}(s/(v+tn))`$.
+$`a\mathrm{atanh}(s/(v+P))-(1-\lambda)a\mathrm{atanh} (s/(v+S))-\lambda b\mathrm{atanh}(s/(v+tn))`$.
 If $`P\le tn`$ its derivative is positive since $`a>b,\ S>P`$
 and $`x/(x^2-s^2)`$ decreases in $`x>|s|`$. This is a **second**
 derivative exclusion, valid even with different affine slopes.
@@ -1674,7 +1674,7 @@ $`h(v)/G(n)\le\ln(1+tv)/H(tn)`$. But
 $`tv\le2T_0/[1+d_0(1+T_0)]`$, so for $`s=T_0/(1+T_0)`$
 
 ```math
-\ln(1+tv)\le2\operatorname{atanh}(s/(1+d_0))
+\ln(1+tv)\le2\mathrm{atanh}(s/(1+d_0))
  \le\ln(1+2T_0)/(1+d_0)\le b H(tn).
 ```
 

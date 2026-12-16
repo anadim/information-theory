@@ -964,7 +964,7 @@ $$
  \tag{A3}
 $$
 
-Let $\chi(z)=(-1)^{\operatorname{Tr}(z)}$ for the absolute trace. For a frequency $\lambda\ne0$ let $H_{\ell,\lambda}$ add $\lambda Q_{\ell,j}(u_j)$ to $w_{1-j}$ on each vector. It fixes $U$ and is invertible. The trace identity $\operatorname{Tr}(\lambda\sqrt z)=\operatorname{Tr}(\lambda^2 z)$ gives
+Let $\chi(z)=(-1)^{\mathrm{Tr}(z)}$ for the absolute trace. For a frequency $\lambda\ne0$ let $H_{\ell,\lambda}$ add $\lambda Q_{\ell,j}(u_j)$ to $w_{1-j}$ on each vector. It fixes $U$ and is invertible. The trace identity $\mathrm{Tr}(\lambda\sqrt z)=\mathrm{Tr}(\lambda^2 z)$ gives
 
 $$
  \chi(\lambda C_\ell(x,x'))=
@@ -991,7 +991,7 @@ Take a fourth power of an even multiple of $k$ large enough that $d\ge2^{16}K$ a
 
 1. For $v\ne0$, its rank is at least $d-d^{3/4}$.
 2. For two different types $(\ell,j)$ with maps $Q,Q'$ and any invertible binary $T_0$, at most $2^{d/2}$ vectors $v$ admit any $w$ with
-   $\operatorname{rank}(D_Q(v)+T_0^{\mathsf t}D_{Q'}(w)T_0)\le d/10$.
+   $\mathrm{rank}(D_Q(v)+T_0^{\mathsf t}D_{Q'}(w)T_0)\le d/10$.
 
 Choose independent fair squarefree quadratic coefficients in every output coordinate and type. Each nonzero contraction is a uniform alternating matrix. A radical of dimension at least $l$ has probability at most $2^{-l(l-3)/2}$: there are at most $2^{l(d-l)+l}$ candidate subspaces and each imposes $ld-l(l+1)/2$ zero entries in adapted coordinates. For the second requirement a failure provides $d/2$ independent $v$'s. Given $Q'$ and the prescribed transformations and witnesses, their contracted matrices remain independent uniform after the shifts. The large radicals cost at least $d^2/16$ bits per matrix, against at most $2d^2$ bits for the transformation and lists. The two failure bounds are
 
@@ -1048,10 +1048,10 @@ has rank at most $2^{30}\sqrt\alpha\,dm$. A small rank alone would not imply tha
 
 $$
  \big||K(I)|-|I|\big|\le r/d,\qquad
- \operatorname{rank} A_{K(I),I^c}\le r .
+ \mathrm{rank} A_{K(I),I^c}\le r .
 $$
 
-There is a permutation $\sigma$ with $\operatorname{rank} A_{\sigma(I),I^c}\le2^{14}r$ for all $I$. To prove this, repair $A$ to an invertible matrix at rank cost $r$. Its transpose takes $E_{K(I)}$ within $5r$ of $E_I$ in the distance $\dim V+\dim W-2\dim(V\cap W)$. Intersections and sums are nonexpanding in each argument, as seen first on a codimension-one inclusion and then along a shortest chain. In units $r/d$ of symmetric difference, $K$ therefore respects intersections and unions to within 15, complements to within 32, and symmetric differences to within 80.
+There is a permutation $\sigma$ with $\mathrm{rank} A_{\sigma(I),I^c}\le2^{14}r$ for all $I$. To prove this, repair $A$ to an invertible matrix at rank cost $r$. Its transpose takes $E_{K(I)}$ within $5r$ of $E_I$ in the distance $\dim V+\dim W-2\dim(V\cap W)$. Intersections and sums are nonexpanding in each argument, as seen first on a codimension-one inclusion and then along a shortest chain. In units $r/d$ of symmetric difference, $K$ therefore respects intersections and unions to within 15, complements to within 32, and symmetric differences to within 80.
 
 For two uniform independent input subsets, sum the probabilities that an output bit fails additivity. The sum is at most $80r/d$. A sign function $f$ with failure probability $a$ agrees with a parity character except on mass at most $a$: in normalized binary character coefficients, $1-2a=\sum\widehat f^3\le\max\widehat f$. The vector of parities differs from $K(I)$ by at most $240r/d$ coordinates **uniformly** in $I$, by averaging at a random $L$ and $I\mathbin{\triangle}L$ and using additivity. Its complement and intersection defects are at most $512r/d$ and $735r/d$. A zero parity fails complementation; a parity of size at least two fails intersection with probability at least $1/4$, since the error is a nonzero bilinear form. Thus at most $2^{12}r/d$ output bits are not singletons. Testing the set of unused inputs shows that at most $(2^{12}+241)r/d$ inputs are unused by the singleton outputs. Keep one copy of each used input and complete to a permutation. The resulting row changes give the claimed cut bound for the original matrix.
 
@@ -1080,7 +1080,7 @@ For such a difference let $J'$ be the block support of $v_J$, and $K'$ that of $
 Take $I=J$ and restrict (A6) to the inputs $u_J$. The first diagonal has deficiency at most $4R'$ by the first catalogue property; hence $A_{J,J}$ has deficiency at most $10R'$. For **every** good difference the rank of the second pulled-back diagonal is now at least $d|K'|-21R'$: restricting both arguments to an image of codimension $10R'$ loses at most $20R'$. Comparing ranks gives $d\big||K'|-|J'|\big|\le27R'$. Further,
 
 $$
- \operatorname{rank} A_{K',\,\text{all columns except }u_{J'}}\le17R'.
+ \mathrm{rank} A_{K',\,\text{all columns except }u_{J'}}\le17R'.
  \tag{A8}
 $$
 
@@ -1199,8 +1199,8 @@ $$
 Here is the rounding argument, with no factor for the number of outcomes. For one measurement $(P_i)$ in dimension $N$, stack the $\sqrt{P_i}$ to form an isometry $V$ with coordinate projections $\Pi_i$. Put $E=VV^*$ and $B=\sum_i\Pi_i E\Pi_i$. A rank-$N$ top spectral projection $K$ of $B$ respecting its blocks has
 
 $$
- \operatorname{Tr}(KE)=\operatorname{Tr}(KB)\ge
- \operatorname{Tr}(EB)=\operatorname{Tr}(B^2)=\sum_i\operatorname{Tr}(P_i^2).
+ \mathrm{Tr}(KE)=\mathrm{Tr}(KB)\ge
+ \mathrm{Tr}(EB)=\mathrm{Tr}(B^2)=\sum_i\mathrm{Tr}(P_i^2).
 $$
 
 Aligning the principal directions gives an isometry $W$ onto $K$ with $\|V-W\|_2^2\le2e_x$ for the local purity deficit $e_x$; squared norms are divided by $N$ and $1-t\le1-t^2$ for singular values in $[0,1]$. The projections $Q_i=W^*\Pi_i W$ satisfy

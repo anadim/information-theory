@@ -260,7 +260,7 @@ indexed by the entire selector. The two layouts can overlap each other.
 For two reads of a given type their rank is $`h+d_l(s,t)`$, where
 
 ```math
-d_0(s,t)=h\,{\bf1}_{\operatorname{pref}(s)\ne\operatorname{pref}(t)},
+d_0(s,t)=h\,{\bf1}_{\mathrm{pref}(s)\ne\mathrm{pref}(t)},
  \qquad d_1(s,t)=(h-c){\bf1}_{s\ne t}.
 ```
 
@@ -446,7 +446,7 @@ k=\frac{(t-1)h}{2t},\qquad |S|_{\rm bits}=|R|_{\rm bits}
 ```
 
 Use a fixed binary basis of $`\mathbb F_{2^h}`$, inject prefixes and whole
-selectors into that field as $`\alpha_{\operatorname{pref}(s)}`$ and
+selectors into that field as $`\alpha_{\mathrm{pref}(s)}`$ and
 $`\beta_s`$, and let $`\pi`$ retain the low $h/2$ coordinates, zeroing the
 others. Zero extension suffices for the injections. To print such a
 channel one can search monic binary polynomials of degree $h$ for the
@@ -461,7 +461,7 @@ For the table
 $`X=(x_0,\ldots,x_{t-1})`$ set $`F_X(z)=\sum_{i=0}^{t-1}x_i z^i`$ and
 
 ```math
-P_0(X,s)=F_X(\alpha_{\operatorname{pref}(s)}),\qquad
+P_0(X,s)=F_X(\alpha_{\mathrm{pref}(s)}),\qquad
  P_1(X,s)=x_0+\pi(F_X(\beta_s)-x_0).
 ```
 
