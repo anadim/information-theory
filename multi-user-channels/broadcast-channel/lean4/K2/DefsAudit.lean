@@ -39,7 +39,7 @@ encoding artifacts or vacuity:
    1-bit noiseless broadcast channel (`SumCapacity = MartonOneUse = 1`) and the
    2-bit parallel independent channel (`SumCapacity = MartonOneUse = 2`).
 7. **Output-Representation Independence, Table-Only Alphabet Algorithm Families &
-   Phase 2 Route A Challenge Statement**:
+   core operational audit Challenge Statement**:
    surjectivity of `RatRep.toRat`, equivalence with signed-fraction `ℤ × ℕ` outputs,
    stronger table-only `NoComputableTableOnlyAlphabetAlgorithmFamily`, and the
    `MartonTight` / `MartonOptimalityUndecidable` challenge statement.
@@ -2728,7 +2728,7 @@ theorem parallelBitChannel_martonOneUse : MartonOneUse parallelBitChannel = 2 :=
     rw [← hscore]
     exact le_csSup (martonOneUse_bddAbove _) ⟨T₂, rfl⟩
 
-/-! ## Section 7: Output-Representation Independence, Table-Only Families & Phase 2 Route A -/
+/-! ## Section 7: Output-Representation Independence, Table-Only Families & core operational audit -/
 
 /-- `RatRep.toRat` surjects onto all of `ℚ`. -/
 theorem RatRep.exists_toRat (r : ℚ) : ∃ q : RatRep, q.toRat = r := by
@@ -2978,12 +2978,12 @@ theorem noComputableTableOnlyAlphabetAlgorithmFamily_of_capacityRegionUncomputab
     Partrec.of_eq_tot hpart (fun W => (hf_spec W).1)
   exact h ε hε ⟨f, Computable.encode_iff.mp hf_enc, fun W => (hf_spec W).2⟩
 
-/-- **Phase 2 Route A (Marton Optimality Predicate)**:
+/-- **core operational audit (Marton Optimality Predicate)**:
 whether Marton's single-letter inner bound equals the true sum capacity of `W`. -/
 def MartonTight (W : RationalDMBC) : Prop :=
   SumCapacity W = MartonOneUse W
 
-/-- **Phase 2 Route A Challenge Statement**:
+/-- **core operational audit Challenge Statement**:
 it is undecidable whether Marton's single-letter bound is tight (`M₁(W) = C_Σ(W)`)
 for a finite rational two-receiver DMBC `W`. -/
 def MartonOptimalityUndecidable : Prop :=

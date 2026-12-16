@@ -1,6 +1,7 @@
 module
 
 public import NetworkCoding.IndexToDAG
+public import ExtraChannels.TwoUnicastPadding
 
 /-!
 # Two unicast sessions with a growing cut
@@ -16,6 +17,10 @@ full cut is at least the square of network success.
 This gives exact finite zero-error equivalence and the sharp asymptotic
 quarter-gap, attained by `TwoUnicast.Sharp.tight`. Above the converse bound
 by `δ`, joint success is at most `2^(-2δn)` at edge width `n`.
+`TwoUnicast.Padded.five_capacity` and `TwoUnicast.Padded.ordered_capacity`
+give the exact common rate for two acyclic paddings of an arbitrary instance.
+The same rates hold on `TwoUnicast.DepthFive.network`, where the first
+source supplies the panel directly and need not encode it through the tracks.
 `TwoUnicast.threshold_compiler` prints the rational unit-edge table and its
 growing target from a rank table. `TwoUnicast.threshold_verifier` reads that
 table back and tests an integer witness at a specified precision. Saturation
@@ -254,9 +259,31 @@ theorem toy_achievable (z : Bool) :
     NetAchievableWithError (twoUnicastOfIndex trivialIndex 1) z 1 := by
   simpa using achievable trivialIndex 1 z (by simp [broadcastRate_trivialIndex])
 
-section Locality
+/-- Common converse interface for both graphs. We impose no factorization
+on the panel words. This is important when A feeds the lanes directly. -/
+structure Panel (I : IndexInstance v) (k t n : ℕ) where
+  edge : Node v k → Node v k → NetMsgs 2 t → Bits n
+  successSet : Finset (NetMsgs 2 t)
+  edge_local : ∀ a b, Link I k a b → a ≠ .encoder → ∀ x y : NetMsgs 2 t,
+    (∀ i, Node.src i = a → x i = y i) →
+    (∀ u, Link I k u a → edge u a x = edge u a y) → edge a b x = edge a b y
+  terminal : ∀ s, ∀ a ∈ successSet, ∀ c ∈ successSet,
+    (∀ i, edge (.last s i) (.sink s) a = edge (.last s i) (.sink s) c) → a s = c s
 
-variable (C : MultiUnicastCode (twoUnicastOfIndex I k) t n)
+namespace Panel
+
+def ofCode (C : MultiUnicastCode (twoUnicastOfIndex I k) t n) : Panel I k t n where
+  edge := C.edge
+  successSet := C.successSet
+  edge_local a b h _ := C.edge_local a b h
+  terminal s a ha c hc h := by
+    rw [← C.mem_successSet.mp ha s, ← C.mem_successSet.mp hc s]
+    apply C.out_local
+    intro u hu
+    cases hu with
+    | finish _ i => exact h i
+
+variable (C : Panel I k t n)
 
 def first (s : Fin 2) (a : NetMsgs 2 t) : Tuples v n :=
   fun i => C.edge (.src s) (.split s i) a
@@ -273,42 +300,34 @@ variable {a c : NetMsgs 2 t}
 private theorem split_eq {s : Fin 2} {i : Fin v} {u : Node v k}
     (hu : Link I k (.split s i) u) (h : first C s a i = first C s c i) :
     C.edge (.split s i) u a = C.edge (.split s i) u c := by
-  apply C.edge_local _ _ hu a c
+  apply C.edge_local _ _ hu (by simp) a c
   · intro j hj; cases hj
   · intro d hd; cases hd; exact h
-
-private theorem cut_eq (hx : first C 0 a = first C 0 c) : cut C a = cut C c := by
-  funext l
-  apply C.edge_local _ _ (.send l) a c
-  · intro j hj; cases hj
-  · intro d hd
-    cases hd with
-    | collect i => exact split_eq C (.collect i) (congrFun hx i)
 
 private theorem middle_eq (i : Fin v) (hu : cut C a = cut C c)
     (hy : first C 1 a = first C 1 c)
     (hs : ∀ j ∈ I.side i, first C 0 a j = first C 0 c j) :
     middle C a i = middle C c i := by
-  apply C.edge_local _ _ (.write i) a c
+  apply C.edge_local _ _ (.write i) (by simp) a c
   · intro j hj; cases hj
   · intro d hd
     cases hd with
     | side _ j hj => exact split_eq C (.side i j hj) (hs j hj)
     | key _ => exact split_eq C (.key i) (congrFun hy i)
     | copy l _ =>
-      apply C.edge_local _ _ (.copy l i) a c
+      apply C.edge_local _ _ (.copy l i) (by simp) a c
       · intro j hj; cases hj
       · intro u h; cases h; exact congrFun hu l
 
 private theorem read_eq (s : Fin 2) (i : Fin v) (hw : middle C a i = middle C c i) :
     C.edge (.fan i) (.last s i) a = C.edge (.fan i) (.last s i) c := by
-  apply C.edge_local _ _ (.read s i) a c
+  apply C.edge_local _ _ (.read s i) (by simp) a c
   · intro j hj; cases hj
   · intro u h; cases h; exact hw
 
 private theorem q_eq (i : Fin v) (hw : middle C a i = middle C c i)
     (hx : first C 0 a i = first C 0 c i) : finalWords C 1 a i = finalWords C 1 c i := by
-  apply C.edge_local _ _ (.finish 1 i) a c
+  apply C.edge_local _ _ (.finish 1 i) (by simp) a c
   · intro j hj; cases hj
   · intro u h
     cases h with
@@ -316,19 +335,15 @@ private theorem q_eq (i : Fin v) (hw : middle C a i = middle C c i)
     | bypassX => exact split_eq C (.bypassX i) hx
 
 private theorem sink_eq (s : Fin 2) (ha : a ∈ C.successSet) (hc : c ∈ C.successSet)
-    (h : finalWords C s a = finalWords C s c) : a s = c s := by
-  rw [← C.mem_successSet.mp ha s, ← C.mem_successSet.mp hc s]
-  apply C.out_local
-  intro u hu
-  cases hu with
-  | finish _ i => exact congrFun h i
+    (h : finalWords C s a = finalWords C s c) : a s = c s :=
+  C.terminal s a ha c hc (congrFun h)
 
 private theorem y_eq (ha : a ∈ C.successSet) (hc : c ∈ C.successSet)
     (hq : finalWords C 1 a = finalWords C 1 c) : first C 1 a = first C 1 c := by
   funext i
-  apply C.edge_local _ _ (.start 1 i) a c
+  apply C.edge_local _ _ (.start 1 i) (by simp) a c
   · intro j hj
-    rw [(twoUnicastOfIndex I k).src_injective (show _ = (twoUnicastOfIndex I k).src 1 from hj)]
+    rw [Node.src.inj hj]
     exact sink_eq C 1 ha hc hq
   · intro u h; cases h
 
@@ -339,7 +354,7 @@ private theorem wq_inj (ha : a ∈ C.successSet) (hc : c ∈ C.successSet)
   fin_cases s
   · apply sink_eq C 0 ha hc
     funext i
-    apply C.edge_local _ _ (.finish 0 i) a c
+    apply C.edge_local _ _ (.finish 0 i) (by simp) a c
     · intro j hj; cases hj
     · intro u h
       cases h with
@@ -347,9 +362,9 @@ private theorem wq_inj (ha : a ∈ C.successSet) (hc : c ∈ C.successSet)
       | bypassY => exact split_eq C (.bypassY i) (congrFun hy i)
   · exact sink_eq C 1 ha hc hq
 
-private theorem xq_inj (ha : a ∈ C.successSet) (hc : c ∈ C.successSet)
+private theorem uxq_inj (ha : a ∈ C.successSet) (hc : c ∈ C.successSet) (hu : cut C a = cut C c)
     (hx : first C 0 a = first C 0 c) (hq : finalWords C 1 a = finalWords C 1 c) : a = c :=
-  wq_inj C ha hc (funext fun i => middle_eq C i (cut_eq C hx) (y_eq C ha hc hq)
+  wq_inj C ha hc (funext fun i => middle_eq C i hu (y_eq C ha hc hq)
     fun j _ => congrFun hx j) hq
 
 theorem cut_count : C.successSet.card ≤ 2 ^ (n * v) * 2 ^ (n * v) := by
@@ -358,6 +373,29 @@ theorem cut_count : C.successSet.card ≤ 2 ^ (n * v) * 2 ^ (n * v) := by
     (fun _ _ => Finset.mem_univ _) (fun _ ha _ hc h =>
       wq_inj C ha hc (congrArg Prod.fst h) (congrArg Prod.snd h))
   simpa [pow_mul] using h
+
+end Panel
+
+section Locality
+
+variable (C : MultiUnicastCode (twoUnicastOfIndex I k) t n)
+
+def first := (Panel.ofCode C).first
+def cut := (Panel.ofCode C).cut
+def middle := (Panel.ofCode C).middle
+def finalWords := (Panel.ofCode C).finalWords
+
+private theorem cut_eq {a c : NetMsgs 2 t} (hx : first C 0 a = first C 0 c) :
+    cut C a = cut C c := by
+  funext l
+  apply C.edge_local _ _ (.send l) a c
+  · intro j hj; cases hj
+  · intro d hd
+    cases hd with
+    | collect i => exact Panel.split_eq (.ofCode C) (.collect i) (congrFun hx i)
+
+theorem cut_count : C.successSet.card ≤ 2 ^ (n * v) * 2 ^ (n * v) :=
+  (Panel.ofCode C).cut_count
 
 private theorem half_success (he : C.avgError ≤ 1 / 2) :
     (2 : ℝ) ^ (t * 2) ≤ 2 * C.successSet.card := by
@@ -406,7 +444,9 @@ section Counting
 
 open Finset
 
-variable (C : MultiUnicastCode (twoUnicastOfIndex I k) t n)
+namespace Panel
+
+variable (C : Panel I k t n)
 
 private def view (a : NetMsgs 2 t) (i : Fin v) := (middle C a i, finalWords C 1 a i)
 
@@ -490,11 +530,13 @@ private theorem kept_count (a : NetMsgs 2 t) :
   rw [Fintype.card_filter_piFinset_eq_of_mem _ _ hm, ← hr, Fintype.card_piFinset]
   exact prod_erase_mul _ _ (mem_univ _)
 
-/-- At fixed `Q`, the kept pairs give distinct `X`'s. The `k` central words
-label a storage cover of these `X`'s: `Q` recovers B, hence `Y`, so a receiver
-knowing its side tracks can reconstruct its own table address. -/
-private theorem kept_le (f : Table v n) {B : ℕ}
-    (hB : ∀ D : IndexCode I n (k * n), D.successSet.card ≤ B) :
+/-- At fixed `Q`, each `U` fiber gives storage. In the original graph
+these fibers can also be assembled into one broadcast cover. -/
+private def FiberBound (B : ℕ) : Prop :=
+  ∀ T ⊆ C.successSet, ∀ q : Tuples v n, (∀ a ∈ T, finalWords C 1 a = q) →
+    (∀ u, StorageSet I ((T.filter fun a => cut C a = u).image (first C 0))) → T.card ≤ B
+
+private theorem kept_le (f : Table v n) {B : ℕ} (hB : FiberBound C B) :
     (C.successSet.filter (Kept C f)).card ≤ 2 ^ (n * v) * B := by
   let S := C.successSet.filter (Kept C f)
   let F := finalWords C 1
@@ -503,37 +545,24 @@ private theorem kept_le (f : Table v n) {B : ℕ}
     have info {a} (ha : a ∈ T) :
         (a ∈ C.successSet ∧ Kept C f a) ∧ F a = q :=
       ⟨mem_filter.mp (mem_filter.mp ha).1, (mem_filter.mp ha).2⟩
-    have hinj : Set.InjOn (first C 0) T := by
-      intro a ha c hc hx
-      exact xq_inj C (info ha).1.1 (info hc).1.1 hx ((info ha).2.trans (info hc).2.symm)
-    let U (a : NetMsgs 2 t) := (stripes k n).symm (cut C a)
-    let cover (u : Bits (k * n)) := (T.filter fun a => U a = u).image (first C 0)
-    have hstore (u) : StorageSet I (cover u) := by
-      intro x hx y hy i hs
-      obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-      obtain ⟨c, hc, rfl⟩ := mem_image.mp hy
-      obtain ⟨ha, hua⟩ := mem_filter.mp ha
-      obtain ⟨hc, huc⟩ := mem_filter.mp hc
-      obtain ⟨⟨ha, hfa⟩, hqa⟩ := info ha
-      obtain ⟨⟨hc, hfc⟩, hqc⟩ := info hc
-      have hq := hqa.trans hqc.symm
-      have hu : cut C a = cut C c := (stripes k n).symm.injective (hua.trans huc.symm)
-      have hw := middle_eq C i hu (y_eq C ha hc hq) hs
-      exact (hfa i).symm.trans ((congrArg (f i) (Prod.ext hw (congrFun hq i))).trans (hfc i))
-    have hcover : T.image (first C 0) ⊆ univ.biUnion cover := by
-      intro x hx
-      obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
-      exact mem_biUnion.mpr ⟨U a, mem_univ _, mem_image.mpr ⟨a, mem_filter.mpr ⟨ha, rfl⟩, rfl⟩⟩
-    obtain ⟨D, hD⟩ := (exists_code_iff_storage_cover I _ _).mpr ⟨cover, hstore, hcover⟩
-    exact (card_image_of_injOn hinj).symm.le.trans ((card_le_card hD).trans (hB D))
+    refine hB T (fun _ ha => (info ha).1.1) q (fun _ ha => (info ha).2) ?_
+    intro u x hx y hy i hs
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
+    obtain ⟨c, hc, rfl⟩ := mem_image.mp hy
+    obtain ⟨ha, hua⟩ := mem_filter.mp ha
+    obtain ⟨hc, huc⟩ := mem_filter.mp hc
+    obtain ⟨⟨ha, hfa⟩, hqa⟩ := info ha
+    obtain ⟨⟨hc, hfc⟩, hqc⟩ := info hc
+    have hq := hqa.trans hqc.symm
+    have hw := middle_eq C i (hua.trans huc.symm) (y_eq C ha hc hq) hs
+    exact (hfa i).symm.trans ((congrArg (f i) (Prod.ext hw (congrFun hq i))).trans (hfc i))
   calc
     S.card = ∑ q : Tuples v n, (S.filter fun a => F a = q).card :=
       card_eq_sum_card_fiberwise (f := F) (fun _ _ => mem_univ _)
     _ ≤ ∑ _q : Tuples v n, B := sum_le_sum fun q _ => bound q
     _ = _ := by simp [pow_mul]
 
-private theorem sum_inverse_le {B : ℕ}
-    (hB : ∀ D : IndexCode I n (k * n), D.successSet.card ≤ B) :
+private theorem sum_inverse_le {B : ℕ} (hB : FiberBound C B) :
     ∑ a ∈ C.successSet, ((choices C a).card : ℝ)⁻¹ ≤ (2 : ℝ) ^ (n * v) * B := by
   have hc : ∑ a ∈ C.successSet, ((tables C).filter fun f => Kept C f a).card ≤
       2 ^ (n * v) * B * (tables C).card := by
@@ -552,18 +581,8 @@ private theorem sum_inverse_le {B : ℕ}
       exact_mod_cast (kept_count C a).symm
     _ ≤ _ := by exact_mod_cast hc
 
-/-- No assumption of routing or linearity: the two counts extract a broadcast
-with `k * n` bits at the original edge width. -/
-theorem extract :
-    ∃ D : IndexCode I n (k * n),
-      (C.successSet.card : ℝ) ^ 2 ≤ (2 : ℝ) ^ (n * (3 * v)) * D.successSet.card := by
-  obtain ⟨⟨E, hE⟩, hmax⟩ := optimalSuccess_spec I n (k * n)
-  have hB (F : IndexCode I n (k * n)) : F.successSet.card ≤ E.successSet.card := by
-    have h : 1 - F.avgError ≤ 1 - E.avgError := (hmax ⟨F, rfl⟩).trans_eq hE.symm
-    rw [IndexCode.avgError, IndexCode.avgError, sub_sub_cancel, sub_sub_cancel,
-      div_le_div_iff_of_pos_right (by positivity)] at h
-    exact_mod_cast h
-  refine ⟨E, ?_⟩
+private theorem squared {B : ℕ} (hB : FiberBound C B) :
+    (C.successSet.card : ℝ) ^ 2 ≤ (2 : ℝ) ^ (n * (3 * v)) * B := by
   let D (a : NetMsgs 2 t) := ((choices C a).card : ℝ)
   have hp (a) : 0 < D a := Nat.cast_pos.mpr (choices_pos C a)
   have hd : ∑ a ∈ C.successSet, D a ≤ (2 : ℝ) ^ (n * v) * 2 ^ (n * v) := by
@@ -574,27 +593,40 @@ theorem extract :
     _ ≤ (∑ a ∈ C.successSet, D a) * ∑ a ∈ C.successSet, (D a)⁻¹ :=
       sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun a _ => (hp a).le)
         (fun a _ => inv_nonneg.mpr (hp a).le) (fun a _ => by rw [one_pow, mul_inv_cancel₀ (hp a).ne'])
-    _ ≤ ((2 : ℝ) ^ (n * v) * 2 ^ (n * v)) * (2 ^ (n * v) * E.successSet.card) :=
+    _ ≤ ((2 : ℝ) ^ (n * v) * 2 ^ (n * v)) * (2 ^ (n * v) * B) :=
       mul_le_mul hd (sum_inverse_le C hB) (sum_nonneg fun a _ => inv_nonneg.mpr (hp a).le)
         (by positivity)
     _ = _ := by rw [← mul_assoc, ← pow_add, ← pow_add]; ring_nf
 
-/-- The sharp finite-block count, before taking error or rate limits. -/
+/-- For a direct panel `X` need only be injective within each `(U,Q)`
+class, not across the `U` fibers at fixed `Q`. -/
 theorem success_sq :
     (C.successSet.card : ℝ) ^ 2 ≤ (2 : ℝ) ^ (n * (3 * v + k)) * storageMax I n := by
-  obtain ⟨D, hD⟩ := extract C
-  refine hD.trans ?_
-  rw [show n * (3 * v + k) = n * (3 * v) + k * n by ring, pow_add, mul_assoc]
-  exact mul_le_mul_of_nonneg_left (by exact_mod_cast D.successSet_card_le) (by positivity)
+  have hB : FiberBound C (2 ^ (n * k) * storageMax I n) := by
+    intro T hT q hq hstore
+    have bound (u : Tuples k n) : (T.filter fun a => cut C a = u).card ≤ storageMax I n := by
+      have inj : Set.InjOn (first C 0) (T.filter fun a => cut C a = u) := by
+        intro a ha c hc hx
+        obtain ⟨ha, hua⟩ := mem_filter.mp ha
+        obtain ⟨hc, huc⟩ := mem_filter.mp hc
+        exact uxq_inj C (hT ha) (hT hc) (hua.trans huc.symm) hx ((hq a ha).trans (hq c hc).symm)
+      rw [← card_image_of_injOn inj]
+      exact (hstore u).card_le
+    calc
+      T.card = ∑ u : Tuples k n, (T.filter fun a => cut C a = u).card :=
+        card_eq_sum_card_fiberwise (f := cut C) (fun _ _ => mem_univ _)
+      _ ≤ ∑ _u : Tuples k n, storageMax I n := sum_le_sum fun u _ => bound u
+      _ = _ := by simp [pow_mul]
+  rw [mul_add, pow_add, mul_assoc]
+  exact_mod_cast squared C hB
 
-/-- The two counts retain the exact logarithmic penalty for any positive
-joint success probability. The source cut gives the zero branch of `max`. -/
-theorem block_gap_of_success (hn : 0 < n) {q : ℝ} (hq : 0 < q) (he : q ≤ 1 - C.avgError) :
+/-- The counting argument uses only the total number `m` of input bits.
+It also applies when the sources use different subsets of the message cube. -/
+theorem sum_gap_of_success (hn : 0 < n) {q : ℝ} (hq : 0 < q)
+    {m : ℕ} (hs : q * (2 : ℝ) ^ m ≤ C.successSet.card) :
     max 0 (BroadcastRate I - k) ≤
-      4 * ((v : ℝ) - (t : ℝ) / n) - 2 * Real.logb 2 q / n := by
-  have hs : q * (2 : ℝ) ^ (t * 2) ≤ C.successSet.card := by
-    rwa [MultiUnicastCode.avgError, sub_sub_cancel, le_div_iff₀ (by positivity)] at he
-  have hu : q * (2 : ℝ) ^ (t * 2) ≤ 2 ^ (n * v + n * v) := by
+      2 * (2 * (v : ℝ) - (m : ℝ) / n) - 2 * Real.logb 2 q / n := by
+  have hu : q * (2 : ℝ) ^ m ≤ 2 ^ (n * v + n * v) := by
     rw [pow_add]
     exact hs.trans (by exact_mod_cast cut_count C)
   have hc := (pow_le_pow_left₀ (by positivity) hs 2).trans (success_sq C)
@@ -610,6 +642,58 @@ theorem block_gap_of_success (hn : 0 < n) {q : ℝ} (hq : 0 < q) (he : q ≤ 1 -
   have hγ := (div_le_iff₀ hn').mp (storageRate_le I hn)
   rw [broadcastRate_eq_sub_storageRate, max_le_iff]
   constructor <;> field_simp <;> linarith
+
+theorem block_gap_of_success (hn : 0 < n) {q : ℝ} (hq : 0 < q)
+    (hs : q * (2 : ℝ) ^ (t * 2) ≤ C.successSet.card) :
+    max 0 (BroadcastRate I - k) ≤
+      4 * ((v : ℝ) - (t : ℝ) / n) - 2 * Real.logb 2 q / n := by
+  convert C.sum_gap_of_success hn hq hs using 1
+  push_cast
+  ring
+
+end Panel
+
+variable (C : MultiUnicastCode (twoUnicastOfIndex I k) t n)
+
+/-- Only here do we need `U = U(X)`: at fixed `Q` a *single* storage
+cover with `k * n` bits covers all the distinct `X`'s. -/
+theorem extract :
+    ∃ D : IndexCode I n (k * n),
+      (C.successSet.card : ℝ) ^ 2 ≤ (2 : ℝ) ^ (n * (3 * v)) * D.successSet.card := by
+  obtain ⟨⟨E, hE⟩, hmax⟩ := optimalSuccess_spec I n (k * n)
+  have hB (F : IndexCode I n (k * n)) : F.successSet.card ≤ E.successSet.card := by
+    have h : 1 - F.avgError ≤ 1 - E.avgError := (hmax ⟨F, rfl⟩).trans_eq hE.symm
+    rw [IndexCode.avgError, IndexCode.avgError, sub_sub_cancel, sub_sub_cancel,
+      div_le_div_iff_of_pos_right (by positivity)] at h
+    exact_mod_cast h
+  refine ⟨E, (Panel.ofCode C).squared ?_⟩
+  intro T hT q hq hstore
+  have inj : Set.InjOn (first C 0) T := by
+    intro a ha c hc hx
+    exact (Panel.ofCode C).uxq_inj (hT ha) (hT hc) (cut_eq C hx) hx ((hq a ha).trans (hq c hc).symm)
+  let cover (u : Bits (k * n)) :=
+    (T.filter fun a => cut C a = stripes k n u).image (first C 0)
+  have hcover : T.image (first C 0) ⊆ univ.biUnion cover := by
+    intro x hx
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp hx
+    obtain ⟨u, hu⟩ := (stripes k n).surjective (cut C a)
+    exact mem_biUnion.mpr ⟨u, mem_univ _, mem_image.mpr ⟨a, mem_filter.mpr ⟨ha, hu.symm⟩, rfl⟩⟩
+  obtain ⟨D, hD⟩ := (exists_code_iff_storage_cover I _ _).mpr
+    ⟨cover, fun u => hstore (stripes k n u), hcover⟩
+  exact (card_image_of_injOn inj).symm.le.trans ((card_le_card hD).trans (hB D))
+
+/-- The sharp finite-block count, before taking error or rate limits. -/
+theorem success_sq :
+    (C.successSet.card : ℝ) ^ 2 ≤ (2 : ℝ) ^ (n * (3 * v + k)) * storageMax I n :=
+  (Panel.ofCode C).success_sq
+
+/-- The two counts retain the exact logarithmic penalty for any positive
+joint success probability. The source cut gives the zero branch of `max`. -/
+theorem block_gap_of_success (hn : 0 < n) {q : ℝ} (hq : 0 < q) (he : q ≤ 1 - C.avgError) :
+    max 0 (BroadcastRate I - k) ≤
+      4 * ((v : ℝ) - (t : ℝ) / n) - 2 * Real.logb 2 q / n := by
+  apply (Panel.ofCode C).block_gap_of_success hn hq
+  rwa [MultiUnicastCode.avgError, sub_sub_cancel, le_div_iff₀ (by positivity)] at he
 
 /-- Exceeding the quarter-gap upper bound by `δ` costs `2δn` bits of success. -/
 theorem success_le_of_gap (hn : 0 < n) {δ : ℝ}
@@ -669,15 +753,14 @@ theorem zeroError_full_cut_iff (I : IndexInstance v) (k n : ℕ) :
   · rintro ⟨D, hD⟩
     exact ⟨_, route_zeroError D le_rfl le_rfl hD⟩
 
-/-- The positive-part gap is independent of the number of tracks. -/
-theorem sharp_converse (I : IndexInstance v) (k : ℕ) :
-    max 0 (BroadcastRate I - k) / 4 ≤ (v : ℝ) - SymmetricNetCapacity (twoUnicastOfIndex I k) := by
-  let G := twoUnicastOfIndex I k
-  have hR : NetAchievable G (SymmetricNetCapacity G) :=
-    (netAchievableWithError_iff G (by decide) false _).mpr
-      ⟨symmetricNetCapacity_nonneg G, le_rfl⟩
-  rw [div_le_iff₀ (by norm_num), max_le_iff]
-  refine ⟨mul_nonneg (sub_nonneg.mpr (le_cut I k)) (by norm_num), ?_⟩
+/-- The same limit argument works without an encoder at the panel. -/
+theorem Panel.converse (I : IndexInstance v) (k : ℕ) (G : DAGNetwork 2)
+    (realize : ∀ {t n} (C : MultiUnicastCode G t n),
+      ∃ D : Panel I k t n, D.successSet = C.successSet) (z : Bool) :
+    max 0 (BroadcastRate I - k) / 4 ≤ (v : ℝ) - C₂ z G := by
+  apply le_sub_comm.mpr
+  refine csSup_le ⟨0, zero_netAchievable G z⟩ fun R hR => ?_
+  change NetAchievableWithError G z R at hR
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨N, hN⟩ := exists_nat_gt (4 / ε)
   have hδ : 0 < min (ε / 8) (1 / 2) := by positivity
@@ -686,9 +769,22 @@ theorem sharp_converse (I : IndexInstance v) (k : ℕ) :
     have := (div_lt_iff₀ hε).mp (hN.trans_le (Nat.cast_le.mpr hnN))
     rw [div_le_iff₀ (Nat.cast_pos.mpr hn)]
     linarith
-  have hb := block_gap C hn (le_trans he (min_le_right _ _))
-  dsimp only [G] at hr
+  obtain ⟨D, hD⟩ := realize C
+  have herr : C.avgError ≤ 1 / 2 := by
+    cases z
+    · exact le_trans he (min_le_right _ _)
+    · rw [C.avgError_eq_zero_iff.mpr he]; norm_num
+  have hq : (1 : ℝ) / 2 ≤ 1 - C.avgError := by linarith
+  rw [MultiUnicastCode.avgError, sub_sub_cancel, le_div_iff₀ (by positivity), ← hD] at hq
+  have hb := D.block_gap_of_success hn (by norm_num : (0 : ℝ) < 1 / 2) hq
+  rw [one_div (2 : ℝ), Real.logb_inv, Real.logb_self_eq_one (by norm_num),
+    mul_neg, mul_one, neg_div, sub_neg_eq_add] at hb
   linarith [min_le_left (ε / 8) (1 / 2)]
+
+/-- The positive-part gap is independent of the number of tracks. -/
+theorem sharp_converse (I : IndexInstance v) (k : ℕ) :
+    max 0 (BroadcastRate I - k) / 4 ≤ (v : ℝ) - SymmetricNetCapacity (twoUnicastOfIndex I k) :=
+  Panel.converse I k (twoUnicastOfIndex I k) (fun C => ⟨.ofCode C, rfl⟩) false
 
 theorem zeroError_sharp_converse (I : IndexInstance v) (k : ℕ) :
     max 0 (BroadcastRate I - k) / 4 ≤
@@ -886,6 +982,311 @@ theorem tight :
   exact ⟨beta, by linarith, by linarith⟩
 
 end Sharp
+
+/-! ## Direct panel (depth five)
+
+Relocate the lane transmissions to A and delete the collection edges.
+The old encoder is an isolated vertex. A can always simulate the original
+panel, but an arbitrary direct panel need not factor through `X`. -/
+
+namespace DepthFive
+
+def redirect : Node v k → Node v k
+  | .encoder => .src 0
+  | a => a
+
+private theorem redirect_eq {a : Node v k} (h : a ≠ .encoder) : redirect a = a := by
+  cases a <;> simp_all [redirect]
+
+inductive Wire (I : IndexInstance v) (k : ℕ) : Node v k → Node v k → Prop
+  | lift {a b} (h : Link I k a b) (hb : b ≠ .encoder) : Wire I k (redirect a) b
+
+def level : Node v k → ℕ
+  | .src _ | .encoder => 0
+  | .split _ _ | .lane _ => 1
+  | .mix _ => 2
+  | .fan _ => 3
+  | .last _ _ => 4
+  | .sink _ => 5
+
+def network (I : IndexInstance v) (k : ℕ) : DAGNetwork 2 where
+  V := Node v k
+  src := Node.src
+  sink := Node.sink
+  src_injective := fun _ _ h => Node.src.inj h
+  sink_injective := fun _ _ h => Node.sink.inj h
+  src_ne_sink := by intros _ _ h; cases h
+  Edge := Wire I k
+  level := level
+  acyclic := by
+    rintro _ _ ⟨h, hb⟩
+    cases h <;> simp_all [redirect, level]
+  no_in_src := by
+    intro i a h
+    cases h with
+    | lift h _ => cases h
+  no_out_sink := by
+    intro i b h
+    generalize ha : Node.sink i = a at h
+    cases h with
+    | lift h _ => cases h <;> cases ha
+
+theorem depth (a : (network I k).V) : (network I k).level a ≤ 5 := by
+  cases a <;> simp [network, level]
+
+def relax (C : MultiUnicastCode (network I k) t n) : Panel I k t n where
+  edge a b x := if b = .encoder then 0 else C.edge (redirect a) b x
+  successSet := C.successSet
+  edge_local a b h ha x y hs he := by
+    by_cases hb : b = .encoder
+    · simp [hb]
+    simp only [ite_eq_right hb]
+    apply C.edge_local _ _ (.lift h hb) x y
+    · rw [redirect_eq ha]; exact hs
+    · rw [redirect_eq ha]
+      intro u hu
+      cases hu with
+      | lift hu _ => simpa only [ite_eq_right ha] using he _ hu
+  terminal s a ha c hc h := by
+    rw [← C.mem_successSet.mp ha s, ← C.mem_successSet.mp hc s]
+    apply C.out_local
+    intro u hu
+    cases hu with
+    | lift hu _ =>
+      cases hu with
+      | finish _ i => exact h i
+
+def originalTail (a : Node v k) : Node v k → Node v k
+  | .lane _ => .encoder
+  | _ => a
+
+private theorem restore {a b : Node v k} (h : Link I k a b) :
+    originalTail (redirect a) b = a := by cases h <;> rfl
+
+/-- The shortcut preserves both decoders on every input, including errors. -/
+def shortcut (C : MultiUnicastCode (twoUnicastOfIndex I k) t n) :
+    MultiUnicastCode (network I k) t n where
+  edge a b := C.edge (originalTail a b) b
+  out := C.out
+  edge_local a b hab x y hs he := by
+    cases hab with
+    | @lift a b h _ =>
+      rw [restore h]
+      by_cases ha : a = .encoder
+      · subst a
+        cases h with
+        | send l =>
+          have hx : first C 0 x = first C 0 y := by
+            funext i
+            apply C.edge_local _ _ (.start 0 i) x y
+            · exact hs
+            · intro u hu; cases hu
+          exact congrFun (cut_eq C hx) l
+      · rw [redirect_eq ha] at hs he
+        apply C.edge_local _ _ h x y hs
+        intro u hu
+        have hh := he _ (Wire.lift hu ha)
+        rw [restore hu] at hh
+        exact hh
+  out_local s x y he := by
+    apply C.out_local
+    intro u hu
+    cases hu with
+    | finish _ i => exact he _ (.lift (.finish s i) (by simp))
+
+theorem achievable {z : Bool} {R : ℝ} (h : NetAchievableWithError (twoUnicastOfIndex I k) z R) :
+    NetAchievableWithError (network I k) z R := by
+  refine ⟨h.1, fun ε hε N => ?_⟩
+  obtain ⟨t, n, C, hn, hnN, hr, he⟩ := h.2 ε hε N
+  exact ⟨t, n, shortcut C, hn, hnN, hr, he⟩
+
+theorem converse (I : IndexInstance v) (k : ℕ) (z : Bool) :
+    max 0 (BroadcastRate I - k) / 4 ≤ (v : ℝ) - C₂ z (network I k) :=
+  Panel.converse I k (network I k) (fun C => ⟨relax C, rfl⟩) z
+
+end DepthFive
+
+/-! ## Exact common capacity after acyclic padding -/
+
+namespace Padded
+
+variable {s p j u a c : ℕ}
+
+/-- Zero extension embeds independent, possibly unequal messages in the
+existing common-width DAG interface. No bits pass between the encoders. -/
+def pack (ha : a ≤ t) (hc : c ≤ t) (w : Bits a × Bits c) : NetMsgs 2 t :=
+  ![pad ha w.1, pad hc w.2]
+
+theorem pack_injective (ha : a ≤ t) (hc : c ≤ t) : Function.Injective (pack ha hc) :=
+  fun _ _ h => Prod.ext (pad_injective ha (congrFun h 0)) (pad_injective hc (congrFun h 1))
+
+theorem pack_self (w : NetMsgs 2 t) : pack le_rfl le_rfl (w 0, w 1) = w := by
+  funext i k
+  fin_cases i <;> simp [pack, pad, k.isLt]
+
+private def trim (ha : a ≤ t) (x : Bits t) : Bits a := fun i => x (i.castLE ha)
+
+private theorem trim_pad (ha : a ≤ t) (x : Bits a) : trim ha (pad ha x) = x := by
+  funext i
+  simp [trim, pad, i.isLt]
+
+/-- Pack a plan into the original unit-edge DAG. The two independent
+message bijections take place at different sources. Only the panel
+encoder sees the entire `X` tuple, and each fan has a single input. -/
+theorem Plan.realizeAt {V : Type} {R : V → V → Prop} (C : Plan R a c n u)
+    (I : IndexInstance v) (e : V ≃ Fin v) (side : ∀ i k, R i k → e k ∈ I.side (e i))
+    (hu : u ≤ k * n) (ha : a ≤ t) (hc : c ≤ t) :
+    ∃ D : MultiUnicastCode (twoUnicastOfIndex I k) t n, ∀ w, D.Success (pack ha hc w) := by
+  let A := (Alphabet.bits a).equiv C.A rfl
+  let B := (Alphabet.bits c).equiv C.B rfl
+  let E := C.E.equiv (.bits n) rfl
+  let F := C.F.equiv (.bits u) rfl
+  let x (m : NetMsgs 2 t) := A (trim ha (m 0))
+  let y (m : NetMsgs 2 t) := B (trim hc (m 1))
+  let panel (a : NetMsgs 2 t) := stripes k n (pad hu (F (C.U (x a))))
+  let track (r : Fin 2) (i : Fin v) (a : NetMsgs 2 t) :=
+    E (if r = 0 then C.X (x a) (e.symm i) else C.Y (y a) (e.symm i))
+  let wire : Node v k → Node v k → NetMsgs 2 t → Bits n
+    | .src r, .split _ i, a | .split r i, _, a => track r i a
+    | .encoder, .lane l, a | .lane l, _, a => panel a l
+    | .mix i, _, a | .fan i, _, a => E (C.W (x a) (y a) (e.symm i))
+    | .last r i, _, a =>
+      E (if r = 0 then C.P (x a) (y a) (e.symm i) else C.Q (x a) (y a) (e.symm i))
+    | _, _, _ => 0
+  let decode (r : Fin 2) (m : NetMsgs 2 t) := pack ha hc (trim ha (m 0), trim hc (m 1)) r
+  refine ⟨{ edge := wire, out := decode, edge_local := ?_, out_local := ?_ }, ?_⟩
+  · intro a b hab m m' hs he
+    cases hab with
+    | start r i =>
+      fin_cases r
+      · exact congrArg (fun z => E (C.X (A (trim ha z)) (e.symm i))) (hs 0 rfl)
+      · exact congrArg (fun z => E (C.Y (B (trim hc z)) (e.symm i))) (hs 1 rfl)
+    | collect i => exact he _ (.start 0 i)
+    | send l =>
+      have hx (i : V) : C.X (x m) i = C.X (x m') i := by
+        have h : C.X (x m) (e.symm (e i)) = C.X (x m') (e.symm (e i)) :=
+          E.injective (he _ (.collect (e i)))
+        simpa only [Equiv.symm_apply_apply] using h
+      exact congrArg (fun z => stripes k n (pad hu (F z)) l) (C.panel _ _ hx)
+    | copy l i => exact he _ (.send l)
+    | side i k _ => exact he _ (.start 0 k)
+    | key i => exact he _ (.start 1 i)
+    | write i =>
+      apply congrArg E
+      apply C.mix
+      · apply F.injective
+        apply pad_injective hu
+        apply (stripes k n).injective
+        exact funext fun l => he _ (.copy l i)
+      · exact E.injective (he _ (.key i))
+      · intro w hw
+        have hk : e w ∈ I.side i := by simpa using side (e.symm i) w hw
+        have h : C.X (x m) (e.symm (e w)) = C.X (x m') (e.symm (e w)) :=
+          E.injective (he _ (.side i (e w) hk))
+        simpa only [Equiv.symm_apply_apply] using h
+    | read r i => exact he _ (.write i)
+    | bypassX i => exact he _ (.start 0 i)
+    | bypassY i => exact he _ (.start 1 i)
+    | finish r i =>
+      fin_cases r
+      · exact congrArg E (C.left (x m) (y m) (x m') (y m') (e.symm i)
+          (E.injective (he _ (.read 0 i))) (E.injective (he _ (.bypassY i))))
+      · exact congrArg E (C.right (x m) (y m) (x m') (y m') (e.symm i)
+          (E.injective (he _ (.read 1 i))) (E.injective (he _ (.bypassX i))))
+  · intro r m m' he
+    fin_cases r
+    · apply congrArg (pad ha)
+      apply A.injective
+      apply C.sinkA (x m) (y m) (x m') (y m')
+      intro i
+      obtain ⟨w, rfl⟩ := e.symm.surjective i
+      exact E.injective (he _ (.finish 0 w))
+    · apply congrArg (pad hc)
+      apply B.injective
+      apply C.sinkB (x m) (y m) (x m') (y m')
+      intro i
+      obtain ⟨w, rfl⟩ := e.symm.surjective i
+      exact E.injective (he _ (.finish 1 w))
+  · intro w r
+    change pack ha hc (trim ha (pad ha w.1), trim hc (pad hc w.2)) r = pack ha hc w r
+    rw [trim_pad, trim_pad]
+
+theorem Plan.realize {V : Type} {R : V → V → Prop} (C : Plan R t t n u)
+    (I : IndexInstance v) (e : V ≃ Fin v) (side : ∀ i k, R i k → e k ∈ I.side (e i))
+    (hu : u ≤ k * n) :
+    ∃ D : MultiUnicastCode (twoUnicastOfIndex I k) t n, D.ZeroError := by
+  obtain ⟨D, hD⟩ := C.realizeAt I e side hu le_rfl le_rfl
+  exact ⟨D, fun w => pack_self w ▸ hD (w 0, w 1)⟩
+
+theorem Family.achievable (F : Family s p j) (I : IndexInstance v) (b : ℕ)
+    (hp : 0 < p) (hspace : p * (v - b) ≤ 4 * j) (z : Bool) :
+    NetAchievableWithError (twoUnicastOfIndex (F.index I) (b + s)) z
+      (↑(v + s) - max 0 (BroadcastRate I - b) / 4) := by
+  rcases eq_zero_or_pos j with rfl | hj
+  · have hv : v ≤ b := by
+      by_contra! h
+      have : 0 < p * (v - b) := Nat.mul_pos hp (Nat.sub_pos_of_lt h)
+      omega
+    have hb := (broadcastRate_le_card I).trans (Nat.cast_le.mpr hv)
+    rw [max_eq_left (sub_nonpos.mpr hb), zero_div, sub_zero]
+    apply TwoUnicast.achievable
+    rw [F.beta, Nat.cast_add]
+    exact add_le_add_left hb _
+  have hm : max 0 (BroadcastRate I - b) ≤ (v : ℝ) :=
+    max_le (by positivity) ((sub_le_self _ (Nat.cast_nonneg _)).trans (broadcastRate_le_card I))
+  refine ⟨by rw [Nat.cast_add]; linarith [Nat.cast_nonneg (α := ℝ) s, Nat.cast_nonneg (α := ℝ) v],
+    fun ε hε N => ?_⟩
+  obtain ⟨m, n, u, ⟨C⟩, hu, hn, hN, hr⟩ := F.near I b hj hspace hε N
+  obtain ⟨D, hD⟩ := C.realize (F.index I) (F.label v) (fun i k => (F.side I i k).mpr) hu
+  refine ⟨m, n, D, hn, hN, hr, ?_⟩
+  split
+  · exact hD
+  · exact (D.avgError_eq_zero_iff.mpr hD).le.trans hε.le
+
+theorem Family.capacity (F : Family s p j) (I : IndexInstance v) (b : ℕ)
+    (hp : 0 < p) (hspace : p * (v - b) ≤ 4 * j) (z : Bool) :
+    C₂ z (twoUnicastOfIndex (F.index I) (b + s)) =
+      ↑(v + s) - max 0 (BroadcastRate I - b) / 4 := by
+  have hi := (capacity_spec (F.index I) (b + s) z).1
+  rw [F.beta, Nat.cast_add b s, add_sub_add_right_eq_sub] at hi
+  exact le_antisymm (le_sub_comm.mp hi)
+    (le_csSup (netAchievable_bddAbove _ (by decide) z) (F.achievable I b hp hspace z))
+
+theorem Family.depthFive_capacity (F : Family s p j) (I : IndexInstance v) (b : ℕ)
+    (hp : 0 < p) (hspace : p * (v - b) ≤ 4 * j) (z : Bool) :
+    C₂ z (DepthFive.network (F.index I) (b + s)) =
+      ↑(v + s) - max 0 (BroadcastRate I - b) / 4 := by
+  have hi := DepthFive.converse (F.index I) (b + s) z
+  rw [F.beta, Nat.cast_add b s, add_sub_add_right_eq_sub] at hi
+  exact le_antisymm (le_sub_comm.mp hi) (le_csSup (netAchievable_bddAbove _ (by decide) z)
+    (DepthFive.achievable (F.achievable I b hp hspace z)))
+
+/-- The sparse five-track padding of (12), for either error convention. -/
+theorem five_capacity (I : IndexInstance v) (b j : ℕ) (hj : 1 ≤ j)
+    (hspace : v ≤ b + 3 * j) (z : Bool) :
+    C₂ z (twoUnicastOfIndex ((five j).index I) (b + 5 * j)) =
+      ↑(v + 5 * j) - max 0 (BroadcastRate I - b) / 4 :=
+  (five j).capacity I b (by decide) (by omega) z
+
+/-- The diagonal of (14). This includes a guard with no pairs (`j = 0`). -/
+theorem ordered_capacity (I : IndexInstance v) (b j : ℕ) (hspace : v - b ≤ 2 * j) (z : Bool) :
+    C₂ z (twoUnicastOfIndex ((ordered j).index I) (b + (1 + 2 * j))) =
+      ↑(v + (1 + 2 * j)) - max 0 (BroadcastRate I - b) / 4 :=
+  (ordered j).capacity I b (by decide) (by omega) z
+
+theorem five_depthFive_capacity (I : IndexInstance v) (b j : ℕ) (hj : 1 ≤ j)
+    (hspace : v ≤ b + 3 * j) (z : Bool) :
+    C₂ z (DepthFive.network ((five j).index I) (b + 5 * j)) =
+      ↑(v + 5 * j) - max 0 (BroadcastRate I - b) / 4 :=
+  (five j).depthFive_capacity I b (by decide) (by omega) z
+
+theorem ordered_depthFive_capacity (I : IndexInstance v) (b j : ℕ)
+    (hspace : v - b ≤ 2 * j) (z : Bool) :
+    C₂ z (DepthFive.network ((ordered j).index I) (b + (1 + 2 * j))) =
+      ↑(v + (1 + 2 * j)) - max 0 (BroadcastRate I - b) / 4 :=
+  (ordered j).depthFive_capacity I b (by decide) (by omega) z
+
+end Padded
 
 /-! ## Effective compilation
 
@@ -1417,6 +1818,31 @@ end NetworkCoding
 #print axioms NetworkCoding.TwoUnicast.route_zeroError
 #print axioms NetworkCoding.TwoUnicast.achievable
 #print axioms NetworkCoding.TwoUnicast.capacities
+#print axioms NetworkCoding.TwoUnicast.Panel.ofCode
+#print axioms NetworkCoding.TwoUnicast.Panel.split_eq
+#print axioms NetworkCoding.TwoUnicast.Panel.middle_eq
+#print axioms NetworkCoding.TwoUnicast.Panel.read_eq
+#print axioms NetworkCoding.TwoUnicast.Panel.q_eq
+#print axioms NetworkCoding.TwoUnicast.Panel.sink_eq
+#print axioms NetworkCoding.TwoUnicast.Panel.y_eq
+#print axioms NetworkCoding.TwoUnicast.Panel.wq_inj
+#print axioms NetworkCoding.TwoUnicast.Panel.uxq_inj
+#print axioms NetworkCoding.TwoUnicast.Panel.cut_count
+#print axioms NetworkCoding.TwoUnicast.cut_eq
+#print axioms NetworkCoding.TwoUnicast.cut_count
+#print axioms NetworkCoding.TwoUnicast.Panel.mem_preimages
+#print axioms NetworkCoding.TwoUnicast.Panel.choices_pos
+#print axioms NetworkCoding.TwoUnicast.Panel.common_choice
+#print axioms NetworkCoding.TwoUnicast.Panel.sum_choices_le
+#print axioms NetworkCoding.TwoUnicast.Panel.tables_pos
+#print axioms NetworkCoding.TwoUnicast.Panel.kept_count
+#print axioms NetworkCoding.TwoUnicast.Panel.kept_le
+#print axioms NetworkCoding.TwoUnicast.Panel.sum_inverse_le
+#print axioms NetworkCoding.TwoUnicast.Panel.squared
+#print axioms NetworkCoding.TwoUnicast.Panel.success_sq
+#print axioms NetworkCoding.TwoUnicast.Panel.sum_gap_of_success
+#print axioms NetworkCoding.TwoUnicast.Panel.block_gap_of_success
+#print axioms NetworkCoding.TwoUnicast.Panel.converse
 #print axioms NetworkCoding.TwoUnicast.extract
 #print axioms NetworkCoding.TwoUnicast.success_sq
 #print axioms NetworkCoding.TwoUnicast.block_gap_of_success
@@ -1433,6 +1859,26 @@ end NetworkCoding
 #print axioms NetworkCoding.TwoUnicast.circuit_iff_almostEntropic
 #print axioms NetworkCoding.TwoUnicast.toy
 #print axioms NetworkCoding.TwoUnicast.Sharp.tight
+#print axioms NetworkCoding.TwoUnicast.DepthFive.redirect_eq
+#print axioms NetworkCoding.TwoUnicast.DepthFive.network
+#print axioms NetworkCoding.TwoUnicast.DepthFive.depth
+#print axioms NetworkCoding.TwoUnicast.DepthFive.relax
+#print axioms NetworkCoding.TwoUnicast.DepthFive.restore
+#print axioms NetworkCoding.TwoUnicast.DepthFive.shortcut
+#print axioms NetworkCoding.TwoUnicast.DepthFive.achievable
+#print axioms NetworkCoding.TwoUnicast.DepthFive.converse
+#print axioms NetworkCoding.TwoUnicast.Padded.pack_injective
+#print axioms NetworkCoding.TwoUnicast.Padded.pack_self
+#print axioms NetworkCoding.TwoUnicast.Padded.trim_pad
+#print axioms NetworkCoding.TwoUnicast.Padded.Plan.realizeAt
+#print axioms NetworkCoding.TwoUnicast.Padded.Plan.realize
+#print axioms NetworkCoding.TwoUnicast.Padded.Family.achievable
+#print axioms NetworkCoding.TwoUnicast.Padded.Family.capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.Family.depthFive_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.five_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.ordered_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.five_depthFive_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.ordered_depthFive_capacity
 #print axioms NetworkCoding.rawTwoUnicastOfIndex_spec
 #print axioms NetworkCoding.computable_rawTwoUnicastOfIndex
 #print axioms NetworkCoding.TwoUnicast.unitTable_injective

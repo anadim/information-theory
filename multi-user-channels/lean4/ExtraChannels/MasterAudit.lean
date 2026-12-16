@@ -23,9 +23,13 @@ public import ExtraChannels.GFMAC
 public import ExtraChannels.MultipleDescriptions
 public import ExtraChannels.SourceCoding3
 public import ExtraChannels.TwoUnicastDAG
+public import ExtraChannels.TwoUnicastRegion
 public import ExtraChannels.ZInterference
 public import ExtraChannels.ZInterferencePositive
 public import ExtraChannels.NoisyIndexCoding
+public import ExtraChannels.NoisyNetworks
+public import ExtraChannels.GFMACSum
+public import PositiveMultiUser.UpSetCutTest
 meta import Lean.Elab.Print
 
 /-! Axiom checks concern proof dependencies, not the premises of an implication.
@@ -709,6 +713,13 @@ end ExtraChannels.MasterAudit
 #print axioms ExtraChannels.sourceCoding3_positive_distortion_partrec
 #print axioms NetworkCoding.TwoUnicast.threshold
 #print axioms NetworkCoding.TwoUnicast.capacity_spec
+#print axioms NetworkCoding.TwoUnicast.Padded.five_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.ordered_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.five_depthFive_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.ordered_depthFive_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.five_sum_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.ordered_sum_capacity
+#print axioms NetworkCoding.TwoUnicast.Padded.ordered_region
 #print axioms NetworkCoding.TwoUnicast.circuit_iff_almostEntropic
 #print axioms NetworkCoding.TwoUnicast.toy
 #print axioms NetworkCoding.TwoUnicast.matroid_reduction
@@ -716,13 +727,24 @@ end ExtraChannels.MasterAudit
 #print axioms NetworkCoding.TwoUnicast.program_reduction
 #print axioms NetworkCoding.TwoUnicast.threshold_compiler
 #print axioms Row11.nic_sum_capacity_uncomputable
+#print axioms Row11.capacity_embed
+#print axioms Row11.noisy_network_capacity_uncomputable
+#print axioms ExtraChannels.GFMAC2.sum_capacity_uncomputable
+#print axioms PositiveMultiUser.UpSetCutTest.sharp_loss
+#print axioms PositiveMultiUser.UpSetCutTest.cut_criterion
+#print axioms PositiveMultiUser.UpSetCutTest.single_letter
+#print axioms PositiveMultiUser.UpSetCutTest.Picard.maxLoss_eq
+#print axioms PositiveMultiUser.UpSetCutTest.Closure.minimumSide_spec
+#print axioms PositiveMultiUser.UpSetCutTest.Closure.polynomial_bounds
+#print axioms PositiveMultiUser.UpSetCutTest.algorithm_criterion
+#print axioms PositiveMultiUser.UpSetCutTest.rejection_certificate
 
 -- Select by defining module, not namespace: some ExtraChannels results extend other APIs.
 open Lean Elab Command in
 set_option maxHeartbeats 8000000 in
 run_cmd do
   let env ← getEnv
-  let roots := #[`K2, `IC, `Relay, `IndexCoding, `NetworkCoding, `ExtraChannels]
+  let roots := #[`K2, `IC, `Relay, `IndexCoding, `NetworkCoding, `ExtraChannels, `PositiveMultiUser]
   let allowed := #[``propext, ``Classical.choice, ``Quot.sound]
   let mut localProofs : Nat := 0
   for (n, c) in env.constants.map₂ do

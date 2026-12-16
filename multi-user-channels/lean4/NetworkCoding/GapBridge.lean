@@ -4561,7 +4561,7 @@ theorem dagPow_dagOfIndex_circuit_entropyDistance_le_of_matched_code
   rw [hsimp] at hdist
   exact (Metric.infDist_le_dist_of_mem hmem).trans hdist
 
-/-! ### Round 5 Quantitative Bridges: `flatWidthBound`, Strict `2d < β - k`, Fiber CMI Stability,
+/-! ### Stage 5 Quantitative Bridges: `flatWidthBound`, Strict `2d < β - k`, Fiber CMI Stability,
 Matched Zero-Error / Flat-Lattice Equivalences, Entropic Variational & Min-Rank Formulas,
 Groupcast-to-DAG Zero-Error Amplification, and Computable-Gap Conditional Uncomputability -/
 

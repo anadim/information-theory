@@ -7,7 +7,7 @@ This directory contains the complete, zero-`sorry`, zero-custom-axiom Lean 4 for
 - `K2.no_computable_alphabet_family_algorithm` — no computable procedure generates alphabet-size-specific capacity approximation algorithms as alphabet sizes grow.
 - Plus 5 additional strengthenings (`ℓ₂` Hausdorff distance, max-alphabet generator, sum-capacity generator, and uniform approximation schemes).
 
-Both independent Palomar-grade adversarial audits — [`KERNEL-AUDIT-1.md`](KERNEL-AUDIT-1.md) (124,593 transitive declarations replayed at trust level 0) and [`KERNEL-AUDIT-2.md`](KERNEL-AUDIT-2.md) — returned **`PALOMAR-CERTIFIED`**.
+Historical zero-trust kernel replays of the `K2` core are archived in [`KERNEL-AUDIT-1.md`](KERNEL-AUDIT-1.md) and [`KERNEL-AUDIT-2.md`](KERNEL-AUDIT-2.md) (see note below to replay the current snapshot directly with `lake build`).
 
 ## Scope
 

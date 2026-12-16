@@ -93,12 +93,11 @@
 \node[edge label] at (9.94,7.64) {smooth};
 \node[edge label] at (13.67,7.64) {embeds};
 
-% Row 11: NoisyIndexCoding.lean is unconditional. Only the diamond
-% inclusion into general noisy networks is a paper-only step.
+% Row 11: Both NoisyIndexCoding.lean and NoisyNetworks.lean are unconditional in Lean 4.
 \model{0.45}{4.65}{5.15}{transfer}{teal700}{11}{Noisy index coding}{Lean 4: sum capacity}
-\model{5.00}{8.55}{5.15}{inclusion}{slate600}{11}{Noisy networks}{One message}
+\model{5.00}{8.55}{5.15}{transfer}{teal700}{11}{Noisy networks}{Lean 4: 4-node nets}
 \draw[embedding] (4.075,8.10) -- (4.075,5.15);
-\draw[paper] (6.05,5.90) -- (6.05,5.15);
+\draw[embedding] (6.05,5.90) -- (6.05,5.15);
 \draw[draw=slate200,fill=slate50,rounded corners=6pt,line width=0.85pt]
   (8.90,3.90) rectangle (15.15,5.15);
 \node[heading,anchor=base] at (12.025,4.57) {No fixed-error estimate};
@@ -134,9 +133,8 @@
 \node[heading,anchor=base west] at (10.13,1.63) {Multiple descriptions};
 \node[question] at (10.13,1.19) {Is $S=a+k$? \enspace($a$ arcs)};
 
-\key{0.45}{construction}{Lean 4: direct}
-\key{4.02}{embedding}{Lean 4: transfer}
-\key{7.84}{paper}{Paper inclusion}
-\key{11.63}{equality}{Exact threshold}
+\key{1.10}{construction}{Lean 4: direct}
+\key{5.80}{embedding}{Lean 4: transfer}
+\key{10.80}{equality}{Lean 4: exact threshold}
 \end{tikzpicture}
 \end{document}

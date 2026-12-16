@@ -1,6 +1,6 @@
 # Multi-User Channels — Lean 4 Formalization (`NetInfo`)
 
-Unified Lean 4 (`leanprover/lean4:v4.35.0-rc3`) formalization of the multi-user channel reductions and impossibility theorems across Rows 1–10, Row 11 (noisy index coding), and Row 12 of Table 0.
+Unified Lean 4 (`leanprover/lean4:v4.35.0-rc3`) formalization of the multi-user channel reductions and impossibility theorems across **all 12 rows (Rows 1–12)** of Table 0, plus positive-results formalizations (padded two-unicast exact capacities/region and the polynomial-time up-set cut test). The standalone 27-module Universal One-Letter Marton Lean 4 suite lives in [`../positive-results/lean4/`](../positive-results/lean4/).
 
 ## Dependencies and build
 
@@ -12,7 +12,7 @@ lake exe cache get     # optional: fetch prebuilt Mathlib cache
 lake build             # builds all default targets including ExtraChannels.MasterAudit
 ```
 
-`ExtraChannels.MasterAudit` imports every canonical module (including `K2`, `IC`, `Relay`, `IndexCoding`, `NetworkCoding`, `ExtraChannels.NoisyIndexCoding`, and all other `ExtraChannels` modules) and checks that every declaration depends strictly on the three standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`, with zero `sorry`, zero `admit`, zero `native_decide`, and zero custom axioms.
+`ExtraChannels.MasterAudit` imports every canonical module (including `K2`, `IC`, `Relay`, `IndexCoding`, `NetworkCoding`, `ExtraChannels` (including `NoisyIndexCoding`, `NoisyNetworks`, `GFMACSum`, `TwoUnicastPadding`, `TwoUnicastRegion`), and `PositiveMultiUser`) and checks that every declaration depends strictly on the three standard Lean axioms `propext`, `Classical.choice`, and `Quot.sound`, with zero `sorry`, zero `admit`, zero `native_decide`, and zero custom axioms.
 
 ## Canonical modules and targets
 
@@ -24,11 +24,12 @@ lake build             # builds all default targets including ExtraChannels.Mast
 | **4. Two-relay diamond** | `NetworkCoding/DiamondRelay.lean` | Unconditional |
 | **5. Feedback broadcast** | `ExtraChannels/FeedbackBCConverse.lean`, `ExtraChannels/FeedbackBCDefs.lean` | Unconditional |
 | **6. Cognitive & $2 \times 2$ X** | `ExtraChannels/CognitiveAndX.lean` | Unconditional |
-| **7. Generalized-feedback MAC** | `ExtraChannels/GFMAC.lean` (`GFMAC2`, `GFMAC3` namespaces) | Unconditional |
+| **7. Generalized-feedback MAC** | `ExtraChannels/GFMAC.lean`, `ExtraChannels/GFMACSum.lean` (`GFMAC2`, `GFMAC3`) | Unconditional (incl. 2-sender unweighted sum) |
 | **8. 3-encoder lossy source** | `ExtraChannels/SourceCoding3.lean` | Unconditional |
 | **9. Single-unicast index coding** | `IndexCoding/MainTheorem.lean`, `IndexCoding/Defs.lean` | Reduction unconditional; threshold conditional on `AlmostEntropicUndecidable` |
-| **10. Multiple-unicast network coding** | `NetworkCoding/MainTheorem.lean`, `ExtraChannels/TwoUnicastDAG.lean` | Reduction unconditional; threshold conditional on `AlmostEntropicUndecidable` |
-| **11. Noisy index coding** | `ExtraChannels/NoisyIndexCoding.lean` (`Row11.nic_sum_capacity_uncomputable`) | Unconditional (noisy index coding; general noisy networks by inclusion in paper) |
+| **10. Multiple-unicast network coding** | `NetworkCoding/MainTheorem.lean`, `ExtraChannels/TwoUnicast{Padding,DAG,Region}.lean` | Threshold conditional on `AlmostEntropicUndecidable`; padded exact capacities & region unconditional |
+| **11. Noisy index & noisy networks** | `ExtraChannels/NoisyIndexCoding.lean`, `ExtraChannels/NoisyNetworks.lean` | Unconditional (both halves in Lean 4) |
+| **Positive: Up-set cut test (Thm. 1)** | `PositiveMultiUser/{CutInformation,Picard,SecretSharing,ClosureAlgorithm,UpSetCutTest}.lean` | Unconditional (incl. executable Picard solver) |
 | **12. Multiple descriptions** | `ExtraChannels/MultipleDescriptions.lean` | Reduction unconditional; threshold conditional on `AlmostEntropicUndecidable` |
 | **Master axiom audit** | `ExtraChannels/MasterAudit.lean` | Checks all canonical modules |
 

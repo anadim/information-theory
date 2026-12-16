@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""single-letter-test exact verifier for the Universal-Theory positive ledger entries.
+"""single-letter-test exact verifier for the Universal-Theory positive results.
 
 Run:  python3 -B -I -O check_single_letter_test.py      (standard library only; writes nothing)
 
@@ -549,7 +549,7 @@ def check5(seed=5150, trials=1500):
                     if slack < -1e-12:
                         fail("CHECK 5: curvature inequality violated: n=%d pair=%s A=%s I=%r rhs=%r"
                              % (nletters, (i, j), A, I, rhs))
-    print("CHECK 5 OK (B4 curvature): m=3, b=(1,1/2,-1/3): r=z*b and pair/singleton marginals exact (Fractions); "
+    print("CHECK 5 OK (curvature cost): m=3, b=(1,1/2,-1/3): r=z*b and pair/singleton marginals exact (Fractions); "
           "(|S|-H_S)/z^2 = C_b(S) + O(z) for all 7 S at z=1e-4..1e-6 (max rel.err/z = %.3f); key inequality on %d "
           "(law,pair,A) cases with n in {1,2} letters (min slack %.2e)" % (float(worst_rel), count, worst))
 

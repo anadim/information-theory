@@ -1,6 +1,6 @@
 name = "NetInfo"
 version = "0.1.0"
-defaultTargets = ["IC.MainTheorem", "Relay.MainTheorem", "NetworkCoding.DiamondRelay", "NetworkCoding.MainTheorem", "ExtraChannels.BroadcastKReceivers", "ExtraChannels.CognitiveAndX", "ExtraChannels.SourceCoding3", "ExtraChannels.GFMAC", "ExtraChannels.FeedbackBCConverse", "ExtraChannels.MultipleDescriptions", "ExtraChannels.TwoUnicastDAG", "ExtraChannels.NoisyIndexCoding", "ExtraChannels.MasterAudit", "ExtraChannels.ZInterference", "ExtraChannels.ZInterferencePositive", "IndexCoding.MainTheorem"]
+defaultTargets = ["IC.MainTheorem", "Relay.MainTheorem", "NetworkCoding.DiamondRelay", "NetworkCoding.MainTheorem", "ExtraChannels.BroadcastKReceivers", "ExtraChannels.CognitiveAndX", "ExtraChannels.SourceCoding3", "ExtraChannels.GFMAC", "ExtraChannels.FeedbackBCConverse", "ExtraChannels.MultipleDescriptions", "ExtraChannels.TwoUnicastDAG", "ExtraChannels.TwoUnicastRegion", "ExtraChannels.NoisyIndexCoding", "ExtraChannels.NoisyNetworks", "ExtraChannels.GFMACSum", "ExtraChannels.MasterAudit", "ExtraChannels.ZInterference", "ExtraChannels.ZInterferencePositive", "IndexCoding.MainTheorem", "PositiveMultiUser.UpSetCutTest"]
 
 [[require]]
 name = "K2Uncomputability"
@@ -25,3 +25,7 @@ globs = ["NetworkCoding.+"]
 [[lean_lib]]
 name = "ExtraChannels"
 globs = ["ExtraChannels.+"]
+
+[[lean_lib]]
+name = "PositiveMultiUser"
+globs = ["PositiveMultiUser.+"]

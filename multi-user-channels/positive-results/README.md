@@ -4,6 +4,12 @@ This folder collects the supporting anonymous proof documents (`proofs/`) and st
 
 All twelve verifiers contain zero bare `assert` statements (so `python3 -B -I -O` checks every inequality) and run from a clean checkout with no external archives or network access. Eleven of the twelve use only the Python 3 standard library; `check_broadcast_binary_k2_k3.py` additionally requires 64-bit Linux with `g++` (C++17) and `libmpfr.so.6` (even in default mode) to run its two embedded interval readers.
 
+## Lean 4 Formalizations of Flagship Positive Results
+
+- **Universal one-letter Marton guarantees** (strict $3/4$ for $K = 2$, sharp $1 - \theta(1-\theta)$ ray bound, and strict seven-layer $11/18$ for $K = 3$): standalone 27-module package in [`lean4/`](lean4/) (568 theorems, zero `sorry`, standard axioms only).
+- **Exact padded two-unicast capacity & full ordered region** ($C_2 = n - [\beta - b]_+/4$): [`../lean4/ExtraChannels/TwoUnicastPadding.lean`](../lean4/ExtraChannels/TwoUnicastPadding.lean), [`TwoUnicastDAG.lean`](../lean4/ExtraChannels/TwoUnicastDAG.lean), and [`TwoUnicastRegion.lean`](../lean4/ExtraChannels/TwoUnicastRegion.lean).
+- **Polynomial-time up-set cut test & executable Picard min-cut solver** (Theorem 1): [`../lean4/PositiveMultiUser/UpSetCutTest.lean`](../lean4/PositiveMultiUser/UpSetCutTest.lean) and [`ClosureAlgorithm.lean`](../lean4/PositiveMultiUser/ClosureAlgorithm.lean).
+
 ## Contents
 
 | Topic | Supporting proof | Standalone verifier (`python3 -B -I -O`) |

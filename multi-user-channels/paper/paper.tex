@@ -5825,11 +5825,11 @@ Two-relay diamond & \code{NetworkCoding.\allowbreak{}DiamondRelay} & Single-mess
 \addlinespace[3pt]
 Full-feedback broadcast & \code{FeedbackBCConverse} & Ordinary and zero-error private sums with both output histories at the encoder. \\
 \addlinespace[3pt]
-Generalized-feedback multiple access & \code{GFMAC} & Two senders: first-user maximum and region. Three senders: sum. \\
+Generalized-feedback multiple access & \code{GFMAC}, \code{GFMACSum} & Two senders: unweighted sum, first-user maximum, and region. Three senders: sum. \\
 \addlinespace[3pt]
 Three source encoders & \code{SourceCoding3} & Minimum sum at zero distortion, both expected and exact criteria. \\
 \addlinespace[3pt]
-Noisy index coding & \code{ExtraChannels.\allowbreak{}NoisyIndexCoding} & Unconditional private-sum uncomputability (empty side information embedding of two-receiver broadcast). \\
+Noisy index coding and noisy networks & \code{ExtraChannels.\allowbreak{}NoisyIndexCoding}, \code{NoisyNetworks} & Unconditional private-sum uncomputability (empty side information) and four-node general noisy network capacity uncomputability (exact diamond embedding). \\
 \midrule
 Index coding & \code{IndexCoding.\allowbreak{}MainTheorem} & E implies undecidability of the asymptotic broadcast-rate threshold. \\
 \addlinespace[3pt]
@@ -5843,8 +5843,10 @@ The three-sender check uses two helpers with a common past observation,
 not the two-sender sum of Theorem~\ref{thm:6A}. The source check excludes
 the hidden-letter result at distortion $1/2$. Embedding two-receiver broadcast in noisy index coding with empty side
 information is certified unconditionally in \code{ExtraChannels.NoisyIndexCoding}
-(\code{Row11.nic\_sum\_capacity\_uncomputable}); embedding the diamond in general
-noisy multi-terminal networks follows directly by inclusion in this paper.
+(\code{Row11.nic\_sum\_capacity\_uncomputable}); embedding the diamond in general four-node discrete memoryless noisy multi-terminal
+networks is certified unconditionally in \code{ExtraChannels.NoisyNetworks}
+(\code{Row11.noisy\_network\_capacity\_uncomputable}), and two-sender unweighted
+GF-MAC sum capacity is certified unconditionally in \code{ExtraChannels.GFMACSum}.
 
 \subsection{Which hypotheses are discharged?}\label{sec:11.3}
 
@@ -6146,8 +6148,9 @@ dispersion~\cite{ppv2010,hayashi2009}).
   GF-MAC.} Exact capacity formulas hold for our constructed panel
   networks ($C = \min(1, k/\beta)$, symmetric slice formalized in Lean~4
   \code{IndexToDAG}) and padded two-unicast networks
-  ($C_2 = n - [\beta-b]_+/4$, analytical; the unpadded quarter-gap converse
-  and sharp threshold are formalized in Lean~4 \code{TwoUnicastDAG}), alongside
+  ($C_2 = n - [\beta-b]_+/4$, sum $2n - e/2$, and exact ordered region
+  formalized unconditionally in Lean~4 \code{TwoUnicastPadding},
+  \code{TwoUnicastDAG}, and \code{TwoUnicastRegion}), alongside
   decidable shallow routing at depth $\le 2, 3$ (cf.~\cite{c5WS07,c5SD}).
   Multiple descriptions obeys the exact sum-rate identity
   $(a+\beta)R_X(D)$ on the constructed families (zero-distortion core in
@@ -6156,7 +6159,7 @@ dispersion~\cite{ppv2010,hayashi2009}).
   joint losses (cf.~\cite{c5Gastpar,c5KM}), and structured GF-MAC regimes
   remain computable (cf.~\cite{generalFeedback1982}).
 \item \emph{Polynomial-time up-set cut test for single-letter optimality
-  (analytical + exact checks).} For any rational linear combination of
+  (Lean~4 \code{PositiveMultiUser.UpSetCutTest} + exact checks).} For any rational linear combination of
   joint block entropies $\sum_{S\ne\varnothing} a_S H(X_S^n)$ over
   unconstrained finite full-product laws (with at least two symbols per
   coordinate, plus any additive per-letter reward), replacing a joint
