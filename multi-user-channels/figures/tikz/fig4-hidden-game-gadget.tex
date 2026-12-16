@@ -1,0 +1,109 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage[scale=0.88]{FiraMono}
+\usetikzlibrary{arrows.meta}
+\DeclareMathSizes{11}{11}{8}{6}
+
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{slate600}{HTML}{475569}
+\definecolor{slate300}{HTML}{CBD5E1}
+\definecolor{slate200}{HTML}{E2E8F0}
+\definecolor{slate50}{HTML}{F8FAFC}
+\definecolor{indigo700}{HTML}{4338CA}
+\definecolor{indigo200}{HTML}{C7D2FE}
+\definecolor{indigo50}{HTML}{EEF2FF}
+\definecolor{teal700}{HTML}{0F766E}
+\definecolor{teal50}{HTML}{F0FDFA}
+\definecolor{rose700}{HTML}{BE123C}
+\definecolor{rose50}{HTML}{FFF1F2}
+\definecolor{amber800}{HTML}{92400E}
+\definecolor{amber50}{HTML}{FFFBEB}
+
+\tikzset{
+  every node/.style={inner sep=0pt, text=ink, font=\fontsize{11}{14}\selectfont},
+  heading/.style={font=\fontsize{14}{17}\selectfont\bfseries},
+  role/.style={font=\fontsize{13}{16}\selectfont\bfseries},
+  label text/.style={font=\fontsize{11}{14}\selectfont\bfseries},
+  formula/.style={font=\fontsize{12}{15}\selectfont},
+  bit0/.style={fill=indigo200},
+  bit1/.style={fill=indigo700},
+  card/.style={rounded corners=7pt, line width=1.05pt},
+  flow/.style={-{Stealth[length=6.2pt,width=4.8pt]}, line width=1.4pt,
+               shorten <=2pt, shorten >=2pt}
+}
+
+% Two independent draws, illustrated by distinct 3-by-3 patterns.
+\newcommand{\hashgrid}[3]{%
+  \begin{scope}[shift={(#1,4.90)}]
+    \foreach \bit [count=\k from 0] in {#3} {
+      \pgfmathtruncatemacro{\col}{mod(\k,3)-1}
+      \pgfmathtruncatemacro{\row}{1-floor(\k/3)}
+      \fill[rounded corners=1.2pt,bit\bit]
+        (.34*\col,.34*\row) ++(-.14,-.14) rectangle ++(.28,.28);
+    }
+    \node[formula,text=indigo700] at (0,-1.10) {$F_{#2}$};
+  \end{scope}%
+}
+
+\newcommand{\receiver}[2]{%
+  \begin{scope}[shift={(12.225,#2)}]
+    \draw[card,draw=teal700,fill=white] (-2.675,-1.19) rectangle (2.675,1.19);
+    \node[role] at (0,.64) {Receiver #1};
+    \node[formula,text=teal700] at (0,0)
+      {$Y_{#1}=(q_{#1},\,F_{#1},\,c_{#1}\oplus F_{#1}(a_{#1}))$};
+    \node[text=slate600] at (0,-.71) {Predict $a_{#1}$ from $Q_{#1}^n$};
+  \end{scope}%
+}
+
+\begin{document}
+\begin{tikzpicture}
+  \path[use as bounding box] (0,0) rectangle (15.40,10.60);
+  \draw[overlay,draw=slate200,fill=white,rounded corners=10pt,line width=.85pt]
+    (0,0) rectangle (15.40,10.60);
+  \node[heading,anchor=west] at (.50,9.96)
+    {Inside the broadcast channel: the hidden-game gadget};
+  \node[anchor=west,text=slate600] at (.50,9.34)
+    {One use $t$ \enspace$\cdot$\enspace two private messages, no feedback
+     \enspace$\cdot$\enspace $\oplus$: bitwise XOR};
+
+  % Input: all six fields are fixed before either hash is drawn.
+  \draw[card,draw=slate300,fill=slate50] (.50,2.75) rectangle (4.65,8.75);
+  \node[role] at (2.575,8.20) {Sender};
+  \node[label text,text=teal700] at (2.575,7.05) {Accepted transcript};
+  \draw[rounded corners=5pt,draw=teal700,fill=teal50,line width=.9pt]
+    (.82,5.65) rectangle (4.33,6.60);
+  \node[formula] at (2.575,6.125) {$(q_1,\,q_2,\,a_1,\,a_2)$};
+  \node[label text,text=amber800] at (2.575,4.73) {Payloads};
+  \draw[rounded corners=5pt,draw=amber800,fill=amber50,line width=.9pt]
+    (.82,3.325) rectangle (4.33,4.275);
+  \node[formula] at (2.575,3.80) {$(c_1,\,c_2)$};
+  \draw[flow,indigo700] (4.65,5.75) -- (5.35,5.75);
+  \node[formula,text=indigo700] at (5.00,6.16) {$x_t$};
+
+  \draw[card,draw=indigo700,fill=indigo50!65] (5.35,2.75) rectangle (8.70,8.75);
+  \node[role,text=indigo700] at (7.025,8.20) {Channel};
+  \node[align=center] at (7.025,6.65) {Draws fresh,\\independent\\hashes};
+  \hashgrid{6.29}{1}{1,0,1,0,1,0,1,1,0}
+  \hashgrid{7.76}{2}{0,1,1,1,0,1,0,1,0}
+
+  \foreach \y in {7.56,3.94}
+    \draw[flow,teal700] (8.70,5.75) .. controls +(.44,0) and +(-.44,0) .. (9.55,\y);
+  \receiver{1}{7.56}
+  \receiver{2}{3.94}
+  \draw[rose700,dashed,line width=1.1pt] (9.65,5.75) -- (14.80,5.75);
+  \node[label text,fill=white,inner xsep=5pt,text=rose700] at (12.225,5.75)
+    {No communication};
+
+  % One comparison strip, read from left to right.
+  \begin{scope}
+    \clip[rounded corners=7pt] (.50,.50) rectangle (14.90,2.15);
+    \fill[teal50] (.50,.50) rectangle (7.50,2.15);
+    \fill[rose50] (7.50,.50) rectangle (14.90,2.15);
+  \end{scope}
+  \node[text=teal700] at (4.00,1.325)
+    {\textbf{Win locally} $\Rightarrow$ unmask clean payload};
+  \node[text=rose700] at (11.20,1.325)
+    {\textbf{Cheat} $\Rightarrow$ fresh hash scrambles payload};
+\end{tikzpicture}
+\end{document}

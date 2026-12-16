@@ -1,0 +1,232 @@
+\RequirePackage{fix-cm}
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage[scale=0.88]{FiraMono}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Neutral slate
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{slate700}{HTML}{334155}
+\definecolor{slate600}{HTML}{475569}
+\definecolor{slate500}{HTML}{64748B}
+\definecolor{slate300}{HTML}{CBD5E1}
+\definecolor{slate200}{HTML}{E2E8F0}
+\definecolor{slate50}{HTML}{F8FAFC}
+
+% Route A core (Indigo)
+\definecolor{indigo950}{HTML}{1E1B4B}
+\definecolor{indigo700}{HTML}{4338CA}
+\definecolor{indigo600}{HTML}{4F46E5}
+\definecolor{indigo300}{HTML}{A5B4FC}
+\definecolor{indigo200}{HTML}{C7D2FE}
+\definecolor{indigo50}{HTML}{EEF2FF}
+
+% YES / Computable / Embeddings (Teal)
+\definecolor{teal700}{HTML}{0F766E}
+\definecolor{teal600}{HTML}{0D9488}
+\definecolor{teal200}{HTML}{99F6E4}
+\definecolor{teal50}{HTML}{F0FDFA}
+
+% NO / Uncomputable / Isolation wall (Rose)
+\definecolor{rose700}{HTML}{BE123C}
+\definecolor{rose600}{HTML}{E11D48}
+\definecolor{rose300}{HTML}{FDA4AF}
+\definecolor{rose200}{HTML}{FECDD3}
+\definecolor{rose50}{HTML}{FFF1F2}
+
+% Route B noiseless matroid branch (Amber)
+\definecolor{amber800}{HTML}{92400E}
+\definecolor{amber700}{HTML}{B45309}
+\definecolor{amber600}{HTML}{D97706}
+\definecolor{amber300}{HTML}{FCD34D}
+\definecolor{amber200}{HTML}{FDE68A}
+\definecolor{amber50}{HTML}{FFFBEB}
+
+\tikzset{
+  >= {Stealth[length=6.2pt, width=4.8pt]},
+  vecshadow/.style={
+    preaction={fill=ink, fill opacity=0.045,
+               transform canvas={xshift=0pt, yshift=-1.4pt}}
+  },
+  canvasframe/.style={
+    draw=slate200, fill=white, rounded corners=10pt, line width=0.85pt
+  },
+  card/.style={rounded corners=7pt, line width=1.05pt, vecshadow},
+  card indigo/.style={card, draw=indigo700, fill=indigo50!65},
+  card teal/.style={card, draw=teal700, fill=teal50!70},
+  card rose/.style={card, draw=rose700, fill=rose50!70},
+  card amber/.style={card, draw=amber700, fill=amber50!75},
+  card slate/.style={card, draw=slate300, fill=slate50},
+  card white/.style={card, draw=slate300, fill=white},
+  plotcard/.style={rounded corners=6pt, line width=0.8pt, fill=white},
+  pill/.style={
+    rounded corners=6pt, inner xsep=6.5pt, inner ysep=2.6pt,
+    font=\fontsize{8.5}{10}\selectfont\bfseries, text=white, align=center
+  },
+  pill yes/.style={pill, fill=teal700},
+  pill no/.style={pill, fill=rose600},
+  pill indigo/.style={pill, fill=indigo600},
+  pill amber/.style={pill, fill=amber700},
+  casepill/.style={
+    pill, inner xsep=4pt, inner ysep=1.6pt,
+    minimum width=23pt, minimum height=11.5pt, rounded corners=5.5pt
+  },
+  floatbadge/.style={
+    circle, minimum size=16.5pt, inner sep=0pt,
+    font=\fontsize{8.5}{10}\selectfont\bfseries, text=white,
+    draw=white, line width=1.8pt
+  },
+  arr indigo/.style={->, draw=indigo700, line width=1.4pt, shorten <=2.5pt, shorten >=2.5pt},
+  arr teal/.style={->, draw=teal700, line width=1.35pt, shorten <=2.5pt, shorten >=2.5pt},
+  arr rose/.style={->, draw=rose700, line width=1.35pt, shorten <=2.5pt, shorten >=2.5pt},
+  arr amber/.style={->, draw=amber700, line width=1.35pt, shorten <=2.5pt, shorten >=2.5pt},
+  arr exact/.style={->, draw=amber700, line width=1.3pt, dash pattern=on 2.6pt off 1.8pt,
+                    shorten <=2.5pt, shorten >=2.5pt},
+  arr incl/.style={->, draw=slate500, line width=1.25pt, dash pattern=on 4pt off 2.5pt,
+                   shorten <=2.5pt, shorten >=2.5pt},
+  figtitle/.style={anchor=west, font=\fontsize{13.5}{16}\selectfont\bfseries, text=ink, inner sep=0pt},
+  figsub/.style={anchor=west, font=\fontsize{9.5}{12}\selectfont, text=slate600, inner sep=0pt},
+  sechead/.style={anchor=west, font=\fontsize{10.0}{12.5}\selectfont\bfseries, inner sep=0pt},
+  cardtitle/.style={font=\fontsize{10.2}{12.5}\selectfont\bfseries, text=ink, inner sep=0pt},
+  cardbody/.style={font=\fontsize{9.2}{11.5}\selectfont, text=slate700, inner sep=0pt},
+  whytag/.style={font=\fontsize{8.5}{10.5}\selectfont\bfseries, text=indigo700, inner sep=0pt},
+  sublabel/.style={font=\fontsize{8.5}{10.5}\selectfont, text=slate600, inner sep=0pt}
+}
+
+\tikzset{
+  header/.style={pill, minimum height=0.51cm, inner xsep=5.5pt,
+    font=\fontsize{8.5}{10}\selectfont\bfseries, fill=#1},
+  channel/.style={draw=#1, fill=white, rounded corners=5pt, line width=0.9pt,
+    minimum height=0.72cm, font=\fontsize{11}{13}\selectfont},
+  terminal/.style={circle, minimum size=0.82cm, draw=#1, fill=white,
+    line width=0.95pt, font=\fontsize{11}{13}\selectfont},
+  axis/.style={-{Stealth[length=4.5pt,width=3.5pt]}, draw=slate500, line width=0.8pt},
+  guide/.style={line width=0.8pt, dash pattern=on 2.7pt off 2.2pt},
+  note/.style={text=slate600, font=\fontsize{10}{12}\selectfont},
+  labeltext/.style={font=\fontsize{10}{12}\selectfont\bfseries, text=#1},
+  mathbig/.style={font=\fontsize{13}{15}\selectfont},
+  verdict/.style={font=\fontsize{11}{13}\selectfont\bfseries, text=#1}
+}
+
+% Mutual information for a binary symmetric channel with crossover probability 0.1.
+\pgfmathdeclarefunction{bitentropy}{1}{%
+  \pgfmathparse{-(#1*ln(#1)+(1-#1)*ln(1-#1))/ln(2)}%
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,inner sep=0pt,outer sep=0pt,text=ink,
+                    line cap=round,line join=round]
+  \useasboundingbox (0,0) rectangle (15,10.8);
+  \draw[canvasframe] (0,0) rectangle (15,10.8);
+  \node[figtitle,font=\fontsize{14}{17}\selectfont\bfseries] at (0.50,10.33)
+    {Computing capacity: one receiver vs. two};
+  \node[figsub,font=\fontsize{11}{13}\selectfont] at (0.50,9.78)
+    {Finite rational memoryless channels, no feedback, vanishing average error};
+
+  \draw[card teal] (0.50,1.15) rectangle (7.05,9.45);
+  \draw[card rose] (7.95,1.15) rectangle (14.50,9.45);
+  \draw[slate300,line width=0.8pt,densely dotted] (7.50,1.15) -- (7.50,9.45);
+  \node[circle,draw=slate300,fill=white,minimum size=0.72cm,
+        line width=0.75pt,labeltext=slate600] at (7.50,5.30) {vs};
+  \node[header=teal700] at (3.775,9.02)
+    {1 RECEIVER\enspace\textperiodcentered\enspace COMPUTABLE};
+  \node[header=rose700] at (11.225,9.02)
+    {2 SEPARATE RECEIVERS\enspace\textperiodcentered\enspace UNCOMPUTABLE};
+  \draw[teal700!25,line width=0.55pt] (0.80,8.65) -- (6.75,8.65);
+  \draw[rose700!25,line width=0.55pt] (8.25,8.65) -- (14.20,8.65);
+
+  % One decoder sees the whole output word.
+  \node[terminal=teal700] (source) at (1.45,7.94) {$X^n$};
+  \node[channel=teal700,minimum width=2.25cm] (law) at (3.775,7.94) {$P(Y\mid X)$};
+  \node[terminal=teal700] (sink) at (6.10,7.94) {$Y^n$};
+  \draw[arr teal] (source) -- (law);
+  \draw[arr teal] (law) -- (sink);
+  \node[note,text=slate700] at (3.775,7.21) {One decoder sees all $n$ outputs};
+
+  % Each broadcast decoder sees only its own word.
+  \node[terminal=rose700,minimum size=0.77cm] (input) at (8.62,7.77) {$X^n$};
+  \node[channel=rose700,minimum width=2.22cm,
+        font=\fontsize{9.5}{12}\selectfont] (broadcast) at (10.59,7.77)
+    {$P(Y_1,Y_2\mid X)$};
+  \draw[arr rose,shorten <=1.6pt,shorten >=1.6pt] (input) -- (broadcast);
+  \foreach \i/\y/\offset in {1/8.29/0.12,2/7.25/-0.12}{
+    \node[channel=rose700,minimum width=1.95cm,minimum height=0.48cm,
+          font=\fontsize{10}{12}\selectfont] (rx\i) at (13.225,\y)
+      {\textbf{Rx \i:} $Y_{\i}^{n}$};
+    \draw[arr rose,shorten <=1.0pt,shorten >=1.5pt]
+      ([yshift=\offset cm]broadcast.east) to[out=0,in=180] (rx\i.west);
+  }
+  \draw[rose700,dashed,line width=0.9pt] (12.15,7.77) -- (14.25,7.77);
+  \node[draw=rose700,fill=white,rounded corners=4pt,line width=0.7pt,
+        inner xsep=4.5pt,inner ysep=1.3pt,labeltext=rose700,
+        font=\fontsize{9}{11}\selectfont\bfseries] at (13.225,7.77) {no link};
+
+  % Normalize by capacity so that the peak is two centimetres above the axis.
+  \draw[plotcard,draw=teal200] (0.80,3.25) rectangle (6.75,6.85);
+  \pgfmathsetmacro{\noiseentropy}{bitentropy(0.1)}
+  \foreach \j in {0,...,10}{
+    \coordinate (info\j) at ({1.55+0.44*\j},
+      {3.95+2*(bitentropy(0.1+0.08*\j)-\noiseentropy)/(1-\noiseentropy)});
+  }
+  \def\informationcurve{plot[smooth] coordinates {
+    (info0) (info1) (info2) (info3) (info4) (info5)
+    (info6) (info7) (info8) (info9) (info10)}}
+  \fill[teal50] \informationcurve -- cycle;
+  \draw[axis] (1.55,3.95) -- (6.35,3.95);
+  \draw[axis] (1.55,3.95) -- (1.55,6.32);
+  \draw[guide,teal600] (1.55,5.95) -- (info5) -- (3.75,3.95);
+  \draw[teal700,line width=1.8pt] \informationcurve;
+  \fill[teal600!15] (info5) circle[radius=6pt];
+  \draw[fill=teal600,draw=white,line width=1pt] (info5) circle[radius=3.6pt];
+  \node[labeltext=teal700,anchor=west] at (1.55,6.54) {$I(X;Y)$};
+  \node[labeltext=teal700] at (1.20,5.95) {$C$};
+  \node[labeltext=teal700] at (5.38,6.21) {Concave peak};
+  \node[note,text=teal700] at (3.75,3.60) {$P_X^\star$};
+  \node[note] at (5.55,3.60) {Input $P_X$};
+
+  % A finite prefix cannot distinguish the two possible continuations.
+  \draw[plotcard,draw=rose200] (8.25,3.25) rectangle (14.20,6.85);
+  \fill[rose50] (9.05,3.95) rectangle (11.45,4.70);
+  \draw[axis] (9.05,3.95) -- (13.90,3.95);
+  \draw[axis] (9.05,3.95) -- (9.05,6.32);
+  \foreach \x in {11.98,12.12}{
+    \draw[slate500,line width=0.9pt,preaction={draw=white,line width=3pt}]
+      (\x-0.05,3.85) -- (\x+0.05,4.05);
+  }
+  \node[note,anchor=west] at (9.05,6.54)
+    {\textcolor{rose700}{$s_n$}\enspace(best $n$-letter rate bound)};
+  \node[labeltext=rose700] at (8.71,4.70) {$r$};
+  \draw[rose700,guide] (11.45,4.70) -- (11.45,3.95);
+  \draw[rose700,line width=1.5pt] (9.25,4.70) -- (11.45,4.70);
+  \foreach \j in {0,...,6}
+    \fill[rose700] ({9.25+2.20*\j/6},4.70) circle[radius=2.2pt];
+  \draw[rose700,dashed,line width=1.2pt] (11.45,4.70) -- (13.80,4.70);
+  \draw[indigo700,dashed,line width=1.2pt] (12.75,4.70) -- (12.75,5.93);
+  \draw[indigo700,line width=1.5pt] (12.75,5.93) -- (13.75,5.93);
+  \foreach \x in {12.75,13.25,13.75}
+    \fill[indigo700] (\x,5.93) circle[radius=2.2pt];
+  \node[labeltext=indigo700,font=\fontsize{9.5}{11}\selectfont\bfseries]
+    at (10.87,5.93) {Halts: jumps $>r+A$};
+  \node[note,text=rose700] at (10.72,5.22) {flat for $n\le T(M)$};
+  \node[labeltext=rose700] at (12.89,4.33) {Loops: stays $r$};
+  \node[note] at (9.85,3.60) {Block $n$};
+  \node[note] at (11.45,3.60) {$T(M)$};
+  \node[note,text=indigo700] at (12.75,3.60) {$n^\star$?};
+
+  \node[mathbig] at (3.775,2.73) {$C=\max_{P_X} I(X;Y)$};
+  \node[mathbig] at (11.225,2.73) {$C_\Sigma=\sup_{n\ge1}s_n$};
+  \node[verdict=teal700] (yes) at (4.06,2.08) {Single-letter formula};
+  \node[verdict=rose700] (no) at (11.51,2.08) {No uniform stopping rule};
+  \node[circle,minimum size=0.44cm,fill=teal700,text=white,anchor=east]
+    at ([xshift=-0.14cm]yes.west) {$\checkmark$};
+  \node[circle,minimum size=0.44cm,fill=rose700,text=white,anchor=east]
+    at ([xshift=-0.14cm]no.west) {$\times$};
+  \node[note] at (3.775,1.57) {Finite grid certifies $C$ to any $\varepsilon>0$};
+  \node[note] at (11.225,1.57) {Plateau $T(M)$ can be arbitrarily long};
+  \node[note,text=slate700] at (7.50,0.56)
+    {\textbf{MAC} (2 senders, 1 receiver, no feedback) stays
+     \textcolor{teal700}{\textbf{computable}}: $\max_{P_{X_1}P_{X_2}} I(X_1,X_2;Y)$.};
+\end{tikzpicture}
+\end{document}

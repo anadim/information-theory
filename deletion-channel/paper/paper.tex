@@ -1,0 +1,2458 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,geometry}
+\geometry{margin=1in}
+\ifdefined\XeTeXversion
+  % Neither the bracket nor the colon aliases shared with mathtools are used.
+  \usepackage[warnings-off={mathtools-overbracket,mathtools-colon}]{unicode-math}
+\fi
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Binary Deletion Channel Capacity: Sharp All-Rate Bounds, High-Deletion Limits, and Infinite Memory of Optimal Inputs},
+  pdfauthor={},pdfcreator={LaTeX},bookmarksdepth=2,
+  pdfsubject={Operational capacity, finite information bounds and stationary inputs for one unmarked binary trace}
+}
+\title{Binary Deletion Channel Capacity: Sharp All-Rate Bounds, High-Deletion Limits, and Infinite Memory of Optimal Inputs}
+\author{}
+\date{}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{suppthm}{Theorem}
+\renewcommand{\thesuppthm}{\thetheorem A}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{extension}[proposition]{Theorem}
+\newtheorem*{metatheorem}{Meta-theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{transfer}[theorem]{Theorem}
+\newtheorem*{inputB}{Input B}
+\newtheorem*{inputF}{Input F}
+\newtheorem*{inputE}{Input E}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\lead}[1]{\par\addvspace{.55\baselineskip}\noindent\textbf{#1}\enspace\ignorespaces}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\colswidth}
+\setlength{\tabcolsep}{5pt}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\LTpre}{.6\baselineskip}
+\setlength{\LTpost}{.6\baselineskip}
+\setlength{\LTcapwidth}{.95\textwidth}
+\renewcommand{\arraystretch}{1.09}
+\raggedbottom
+\clubpenalty=6000
+\widowpenalty=6000
+\displaywidowpenalty=4000
+\allowdisplaybreaks[1]
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}\LARGE\bfseries\@title\par\end{center}}
+\makeatother
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\words}{\{0,1\}^{*}}
+\newcommand{\emp}{\varnothing}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{\operatorname{D}}
+\newcommand{\score}{\mathcal G}
+\newcommand{\eps}{\varepsilon}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+How many bits can one transmit reliably per input bit if each bit
+disappears independently with probability $d$ and the receiver sees
+only the unmarked surviving subsequence? The exact Shannon capacity
+$C(d)$ has been open since the early work on synchronization errors
+in 1961 and 1967~\cite{gallager1961,dobrushin1967}. The coding theorem
+gives a limit of block optimizations, not a single-letter formula.
+
+Small-deletion expansions, renewal and finite-state constructions,
+auxiliary channels and convex duality led to increasingly precise
+bounds. A computer-assisted enclosure~\cite{hundredth2026} brought the
+uniform midpoint error below $0.0095$ bits but left the high-deletion
+upper coefficient at $0.2218$. Whether finite memory suffices for an
+optimal stationary input remained open.
+
+We bound the midpoint error below $0.0069$ bits for every $0<d<1$:
+the worst-case radius is strictly below $0.006811407$ (outward seven-decimal ceiling $0.0068115$) and the uniform mean to
+$0.0041$. At $d=0.05$ the radius falls by factors of $35$ and $397$
+against the two earlier comparisons. We obtain
+$0.115623\le C(1/2)\le0.120063$. The published verification package
+gives $\limsup_{d\to1^-}C(d)/(1-d)\le0.18622$; an extended
+5.25-billion-row replay gives $0.18483$. An independent Lean~4 proof
+puts this limit strictly below $1/5$. Our finite-$d$ converses through
+$d=1/5$ retain the exact linear coefficient at zero deletion. We prove
+in Lean~4 that stationary optimizers exist and all have infinite Hankel
+rank at every supported raw word. Each fixed Markov order, hidden-state
+budget or run-memory and label budget incurs a uniform positive loss.
+
+Reverse-window conditional mask codes, signed spectral potentials and
+physical gap transport reduce the converse to integer inequalities.
+For the memory theorem we hide localized packets among periodic
+repetitions. Two mixtures become indistinguishable in the trace while
+their mean conditional entropies separate, forcing nonzero Hankel
+minors of every size.
+\end{abstract}
+
+\section{Introduction and related work}\label{sec:intro}
+
+Given the input $00$ and the output $0$, one cannot tell which bit
+survived. Given $01$ and the same output, one can. Thus even after the
+decoder learns the input, the information missing about the alignment
+depends on what was transmitted. The missing alignment distinguishes
+deletion from erasure, and the dependence on the input is the reason
+that maximizing output entropy alone does not solve the problem.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figs/channel-deletion.png}
+\caption{One use of the channel on a word. The surviving sites are
+$2,4,5,7$; the observation is $0101$. The arrows, deleted sites and
+input coordinates are not part of the observation.}
+\label{fig:channel}
+\end{figure}
+
+\lead{The capacity question.}
+Early work studied sequential decoding with synchronization
+errors~\cite{gallager1961}. The coding theorem~\cite{dobrushin1967}
+justifies optimization over increasing block lengths. Numerical
+evaluation was already under study in 1968~\cite{computation1968}.
+Two surveys~\cite{survey2009,overview2021} describe the subsequent
+development.
+Throughout, there is one trace, no feedback and no side channel.
+The denominator of a rate is the number of \emph{transmitted} bits.
+
+\lead{Near the noiseless channel.}
+The first sharp asymptotic bounds~\cite{small2010} identified the
+$d\log_2 d$ scale of the loss. Subsequent work gave the linear
+correction~\cite{linear2010} and the expansion through second
+order~\cite{optimal2013}. An asymptotic remainder with unspecified
+onset cannot be substituted into a numerical enclosure at, say,
+$d=0.05$. We keep the linear term unchanged and prove explicit
+quadratic inequalities on closed intervals, including an analytic
+argument for arbitrarily small positive $d$.
+
+\lead{Choosing inputs.}
+Early lower bounds used Markov inputs~\cite{transmission2001,buffer2006}
+and runs of like bits~\cite{runs2006,improved2007}. A comparison
+with a repeat channel gave a uniform lower bound
+proportional to survival~\cite{simple2006}. The central difficulty is
+that an empty run can fuse its neighbors. Accounting for this ambiguity
+recovers information lost by over-specifying the
+alignment~\cite{direct2010,achievable2013}. Trellis calculations provide
+another finite-state approach~\cite{trellis2015}. Optimizing run laws
+improved the lower bound in a study that also sharpened the
+converse~\cite{both2023}. A multi-run calculation at half deletion
+reports a lower bound of $0.11032415$~\cite{multirun2026}.
+Our lower estimates also use finite descriptions. The distinction
+between approximating an optimum and attaining it is essential here.
+
+\lead{Bounding every input.}
+Giving the receiver partial alignment information yields finite
+auxiliary channels~\cite{auxiliary2007,novel2010}. Degradation
+and random fragmentation relate different deletion
+rates~\cite{limit2011,fragmentation2015}. Adjacency events give
+information inequalities on the support of the channel~\cite{adjacency2016}.
+Convex dual bounds instead put a price on each possible
+output~\cite{duality2019,sticky2019}. For finite-state channels one
+can combine output test distributions with dynamic
+programming~\cite{finiteState2021}. Parallelizing the Blahut--Arimoto
+calculation increased the feasible auxiliary block size and gave a
+high-deletion upper coefficient of $0.3578$~\cite{parallel2026}.
+
+The computer-assisted enclosure in \emph{Binary Deletion Channel Capacity
+to Within One Hundredth of a Bit}~\cite{hundredth2026} used common
+survivor tails and conditional prediction to control the unseen input.
+Its worst and mean radii were $0.0094973442$ and $0.0065215721$
+bits, rounded up, and its upper coefficient near complete deletion was
+$0.22176541$. Two issues remain even for very long windows. Spurious
+output laws can maximize a relaxed bound, and the first thinning used
+to compare two channels can discard information. We test which gap
+counts are physically possible in expectation, and then code the two
+thinnings jointly. The structural question requires a different
+argument: no bound on the size of a good finite code establishes a
+bound on the memory of an exact optimizer.
+
+\lead{Constructing codes.}
+Correcting every pattern of a fixed number of deletions~\cite{multiple2018}
+is different from correcting independent deletions at fixed $d>0$:
+in the latter problem the number of deletions grows linearly with $n$.
+Explicit, efficiently decodable families attain rates
+$(1-d)/120$~\cite{polynomial2018} and $(1-d)/16$~\cite{repeat2022}.
+Codes for general repeat channels approach capacity~\cite{efficient2022}.
+None of these asymptotic statements specifies a payload at a given
+length and error probability, the question studied in
+finite-length bounds~\cite{finiteLength2026}.
+
+\subsection{Results and conventions}\label{sec:statements}
+
+Set $s=1-d$ and $S(d)=C(d)/s$ for $0<d<1$. If $L\le C\le U$, write
+\[
+ \widehat C=(L+U)/2,\qquad e=(U-L)/2.
+\]
+We call $e$ the radius or midpoint error bound. The unknown error
+$|\widehat C-C|$ need not equal $e$. In particular, a midpoint is not
+an achievable-rate assertion.
+
+\begin{theorem}[All-rate enclosure]\label{thm:enclosure}
+Using the finite numerical inputs specified in
+Section~\ref{sec:assembly}, including the archived point certificates,
+the computer-assisted enclosure satisfies, in bits per input bit,
+\begin{align}
+ L(d)&\le C(d)\le U(d), &0&<d<1, \label{eq:range}\\
+ \sup_{0<d<1} e(d)&=
+ \frac{739296960285404643}{108538079562500000000}
+ <0.006811407, &
+ \int_0^1 e(d)\,{\rm d}d&<0.0040995. \label{eq:radius}
+\end{align}
+In particular,
+\begin{equation}\label{eq:half}
+ 0.115623\le C(1/2)\le0.120063 .
+\end{equation}
+Every nonnegative rate strictly below $L(d)$ is achievable.
+\end{theorem}
+
+\begin{theorem}[High deletion]\label{thm:high}
+The limit $c_*=\lim_{d\uparrow1}S(d)$ exists. The published
+single-site certificates give
+\[
+ S(d)\le
+ \begin{cases}
+  0.186215697 & 118/119\le d<128/129,\\
+  0.186215656 & 128/129\le d<1 .
+ \end{cases}
+\]
+The extended two-site calculation gives $S(d)\le0.184824824$ for
+$454/455\le d<1$. In particular,
+\begin{equation}\label{eq:limit}
+ 0.130110267728\le c_*\le0.184824824<0.18483 .
+\end{equation}
+Independently, the kernel-checked inequality
+$C(d)\le0.19898959(1-d)$ on $[4/5,1]$ gives $c_*<1/5$.
+\end{theorem}
+
+The left limit in Theorem~\ref{thm:high} is in bits per expected
+survivor. The raw capacity at $d=1$ is zero. The coefficient $0.18622$
+and the extended $0.18483$ describe two different calculations; the
+extension is not used to change the comparison curves.
+
+\begin{theorem}[Finite small-deletion converses]\label{thm:small}
+Let
+\begin{equation}\label{eq:Aone}
+ a_*=\sum_{j\ge1}\frac{j\ln j}{2^{j+1}},\qquad
+ A_1=1+\frac{1-a_*}{\ln2},\qquad
+ D(d)=1+d\log_2 d-A_1d .
+\end{equation}
+Then $1.154163765109574<A_1<1.154163765109575$ and
+\begin{equation}\label{eq:bands}
+ C(d)\le D(d)+c\,d^2
+ \quad\text{for each of the following choices:}\quad
+ \begin{array}{rl}
+ c=1.730359 & 0<d\le1/4096,\\
+ c=1.741640 & 0<d\le1/10,\\
+ c=1.779    & 1/10\le d\le1/5,\\
+ c=1.764999 & 1/5\le d\le1/4 .
+ \end{array}
+\end{equation}
+The resulting linear coefficient is exact: $C(d)=D(d)+O(d^2)$
+as $d\downarrow0$.
+\end{theorem}
+
+In particular the comparison bounds with $c=1.83$ through
+$1/2048$, $1.88$ through $1/10$ and $1.84$ from $1/10$ through
+$1/5$ follow. We retain the original comparison parameters when
+reporting the radii; replacing some witnesses would change the
+midpoints as well as the widths.
+
+\begin{definition}[Raw marker]\label{def:marker}
+For a stationary binary law $\mu$, let $\mu(x)$ denote cylinder
+probability and $\mu(\emp)=1$. At a word $z\in\words$ set
+\[
+ K_z^\mu(x,y)=\mu(xzy),\qquad x,y\in\words .
+\]
+A marker is supported if $\mu(z)>0$. This terminology designates a
+word in the original input. No marker is inserted or observed.
+Rank means the supremum of the real ranks of finite submatrices.
+\end{definition}
+
+\begin{theorem}[Infinite memory at every supported word]\label{thm:memory}
+For every real $0<d<1$ some stationary input attains operational
+capacity. For every stationary attainer $\mu$, every supported $z$
+and every $m\ge1$, there are words $x_1,\ldots,x_m,y_1,\ldots,y_m$
+such that
+\begin{equation}\label{eq:minor}
+ \det[\,\mu(x_i z y_j)\,]_{i,j=1}^{m}\ne0 .
+\end{equation}
+Thus $\rank_{\R} K_z^\mu=\infty$, including at $z=\emp$. No
+ergodicity or full-support hypothesis is imposed.
+\end{theorem}
+
+\begin{corollary}[Uniform loss at fixed complexity]\label{cor:loss}
+Fix $d\in(0,1)$. For fixed $z$, $\tau>0$ and finite $r$, stationary
+inputs with $\mu(z)\ge\tau$ and $\rank K_z^\mu\le r$ have information
+rate at most $C(d)-\eps$ for some $\eps>0$. A positive uniform loss
+also holds separately for each fixed bit Markov order, each fixed
+number of hidden states, and each fixed run Markov order and number
+of labels, even with unbounded run lengths.
+\end{corollary}
+
+The loss can depend on $d$ and the stated budgets. There is no single
+positive lower bound on the loss for the union of all finite-state
+models. Indeed, the stationary block construction in
+Section~\ref{sec:operational} belongs to that union and approaches
+capacity. A null marker gives the zero matrix, and~\eqref{eq:minor}
+asserts existence of a minor, not nonvanishing of every minor.
+
+\lead{Structure of the proofs.}
+We first relate operational rates, stationary rates and mask entropy.
+Section~\ref{sec:reverse} develops the converse, including a joint
+code for both thinnings at high deletion. Section~\ref{sec:lower}
+constructs explicit inputs, proves the small-deletion bounds
+in Section~\ref{sec:small} and assembles the enclosure
+in Section~\ref{sec:assembly}. Section~\ref{sec:memory} explains the
+calibration argument of Section~\ref{sec:calibration} and the rank
+contradiction of Section~\ref{sec:contradiction}. Neither uses the
+numerical inputs. Section~\ref{sec:codes} separates finite-length
+measurements from asymptotic rates. Section~\ref{sec:formal} specifies
+what is checked in Lean~4 and what is checked by rational arithmetic.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\linewidth]{figs/deletion-bounds-linear.png}
+\caption{Capacity on a linear deletion scale. At left, each band
+joins the lower and upper bounds and its center line is the
+midpoint. At right, the ordinate is the radius, not a measured
+distance to capacity. The inset resolves the separation in the
+interior of the parameter range.}
+\label{fig:linear}
+\par\vspace{1.5\baselineskip}
+\includegraphics[width=\linewidth]{figs/deletion-bounds-logd.png}
+\caption{The same comparison on a logarithmic deletion scale.
+The two scales at right are logarithmic. The dashed curve compares
+with the earlier all-rate calculation~\cite{hundredth2026}; the
+diamonds give selected literature values. The change of scale exposes
+the small-deletion error that is nearly invisible in
+Figure~\ref{fig:linear}. Neither plot defines the bounds between samples.}
+\label{fig:log}
+\end{figure}
+
+\subsection{What the numerical improvement measures}\label{sec:comparison}
+
+Figures~\ref{fig:linear} and~\ref{fig:log} show two views of the
+same enclosure. At $d=0.05$ its radius is about $9.43\cdot10^{-5}$
+bits. The earlier all-rate radius was about $0.00331$, whereas
+the earlier pointwise literature interval had radius $0.0374$.
+These give distinct factors of approximately $35$ and $397$.
+At half deletion the corresponding factors are $3.6$ and $18$.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\caption{Old versus new at 24 deletion probabilities, in bits per
+input bit. The old columns use the right-hand cell of
+\cite{hundredth2026} at a breakpoint. The last column is
+$e_{\rm old}/e$. Each displayed lower endpoint $L$ is rounded downward and each upper
+endpoint $U$ and half-width $e$ upward at seven decimal places so every
+row is a valid directed enclosure (matching \texttt{deletion-channel/README.md}).}
+\label{tab:comparison}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+ &\multicolumn{4}{c}{New enclosure}&\multicolumn{2}{c}{Old enclosure}&\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+$d$ & $L$ & $U$ & $\widehat C$ & $e$ & $\widehat C_{\rm old}$ & $e_{\rm old}$ & Factor\\
+\midrule
+0.001 & 0.9886304 & 0.9888820 & 0.9887562 & 0.0001258 & 0.9938152 & 0.0051848 & $41.2\times$\\
+0.005 & 0.9560069 & 0.9560570 & 0.9560320 & 0.0000251 & 0.9575351 & 0.0015282 & $60.9\times$\\
+0.01 & 0.9221196 & 0.9222078 & 0.9221637 & 0.0000441 & 0.9253288 & 0.0032092 & $72.8\times$\\
+0.05 & 0.7302965 & 0.7304852 & 0.7303909 & 0.0000944 & 0.7331471 & 0.0033115 & $35.1\times$\\
+0.1 & 0.5682302 & 0.5692475 & 0.5687389 & 0.0005087 & 0.5695247 & 0.0029182 & $5.7\times$\\
+0.15 & 0.4502440 & 0.4535644 & 0.4519042 & 0.0016602 & 0.4519206 & 0.0045988 & $2.8\times$\\
+0.2 & 0.3612723 & 0.3647332 & 0.3630028 & 0.0017305 & 0.3620135 & 0.0052650 & $3.0\times$\\
+0.25 & 0.2929540 & 0.2974579 & 0.2952060 & 0.0022520 & 0.2948349 & 0.0047112 & $2.1\times$\\
+0.3 & 0.2396407 & 0.2460288 & 0.2428348 & 0.0031941 & 0.2449375 & 0.0059021 & $1.8\times$\\
+0.35 & 0.1984861 & 0.2045378 & 0.2015120 & 0.0030259 & 0.2046236 & 0.0072390 & $2.4\times$\\
+0.4 & 0.1649065 & 0.1724486 & 0.1686776 & 0.0037711 & 0.1708636 & 0.0073537 & $2.0\times$\\
+0.45 & 0.1375891 & 0.1459430 & 0.1417661 & 0.0041770 & 0.1440693 & 0.0074624 & $1.8\times$\\
+0.5 & 0.1156230 & 0.1200626 & 0.1178428 & 0.0022198 & 0.1222155 & 0.0079459 & $3.6\times$\\
+0.55 & 0.0952741 & 0.1074990 & 0.1013866 & 0.0061125 & 0.1038661 & 0.0085920 & $1.4\times$\\
+0.6 & 0.0795443 & 0.0892501 & 0.0843972 & 0.0048529 & 0.0862383 & 0.0066939 & $1.4\times$\\
+0.625 & 0.0719590 & 0.0802347 & 0.0760969 & 0.0041379 & 0.0795415 & 0.0075825 & $1.8\times$\\
+0.65 & 0.0644258 & 0.0729507 & 0.0686883 & 0.0042625 & 0.0728707 & 0.0084449 & $2.0\times$\\
+0.7 & 0.0510763 & 0.0609566 & 0.0560165 & 0.0049402 & 0.0588030 & 0.0077267 & $1.6\times$\\
+0.75 & 0.0402308 & 0.0493156 & 0.0447732 & 0.0045424 & 0.0469564 & 0.0084849 & $1.9\times$\\
+0.8 & 0.0308150 & 0.0381631 & 0.0344891 & 0.0036741 & 0.0365803 & 0.0077728 & $2.1\times$\\
+0.85 & 0.0219431 & 0.0282386 & 0.0250909 & 0.0031478 & 0.0263291 & 0.0069357 & $2.2\times$\\
+0.9 & 0.0140911 & 0.0187337 & 0.0164124 & 0.0023213 & 0.0173458 & 0.0048307 & $2.1\times$\\
+0.95 & 0.0067608 & 0.0093669 & 0.0080639 & 0.0013031 & 0.0086729 & 0.0024154 & $1.9\times$\\
+0.99 & 0.0013109 & 0.0018734 & 0.0015922 & 0.0002813 & 0.0017346 & 0.0004831 & $1.7\times$\\
+\midrule
+\multicolumn{4}{l}{Supremum over $0<d<1$} & 0.0068115 && 0.0094973 & $1.4\times$\\
+\multicolumn{4}{l}{Uniform mean over $0<d<1$} & 0.0040995 && 0.0065216 & $1.6\times$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The earlier table intersects intervals meeting at a breakpoint. A
+right-hand value in Table~\ref{tab:comparison} is also valid there
+but can be less sharp. For example, the intersected lower endpoint
+of~\cite{hundredth2026} at $1/2$ is $0.114540813797$, whereas the
+next open cell gives $0.1142697$ to seven places. This convention
+does not alter either integral. The two tables do not compare with
+the same denominator: Table~\ref{tab:literature} uses pointwise
+estimates predating the uniform approximation.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Ten literature comparisons. The earlier endpoints are
+reported values, at the precision of the source comparisons
+\cite{achievable2013,both2023,multirun2026,parallel2026,hundredth2026}.
+The high-deletion upper entries use $0.3578(1-d)$.
+The factors compare radii, not achievable rates.}
+\label{tab:literature}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$d$ & Earlier lower & Earlier upper & Earlier radius & New radius & Factor\\
+\midrule
+0.05 & 0.7291 & 0.8039 & 0.0374 & 0.0000944 & $396\times$\\
+0.1 & 0.5638 & 0.6577 & 0.04695 & 0.0005087 & $92\times$\\
+0.2 & 0.3482 & 0.4574 & 0.0546 & 0.0017305 & $32\times$\\
+0.3 & 0.2225 & 0.3314 & 0.05445 & 0.0031941 & $17\times$\\
+0.4 & 0.14981 & 0.248 & 0.049095 & 0.0037711 & $13\times$\\
+0.5 & 0.110324 & 0.1896 & 0.039638 & 0.0022198 & $18\times$\\
+0.6 & 0.071838 & 0.1438 & 0.035981 & 0.0048529 & $7\times$\\
+0.7 & 0.047726 & 0.10734 & 0.029807 & 0.0049402 & $6\times$\\
+0.8 & 0.024758 & 0.07156 & 0.023401 & 0.0036741 & $6\times$\\
+0.9 & 0.012379 & 0.03578 & 0.011701 & 0.0023213 & $5\times$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{From codes to stationary laws}\label{sec:operational}
+
+For words $x,y$ let $N_x(y)$ count increasing embeddings of $y$ in
+$x$, with $N_x(\emp)=1$. If $|x|=n$ and $|y|\le n$, the transition
+law is
+\begin{equation}\label{eq:channel}
+ W_x(y)=N_x(y)s^{|y|}d^{n-|y|}.
+\end{equation}
+The trace is $Y$ and its length is $M$. The independent keep flags
+$D_i$ have success probability $s$. Each success produces one
+\emph{mark}, meaning a surviving bit without a position. In
+particular $M\sim\Bin(n,s)$ independently of $X$, but conditioning
+on $M$ does not in general leave the marks independent.
+
+Use $H,I,h$ for entropy, information and binary entropy in nats,
+with $0\ln0=0$. Subscripts $2$ indicate bits. For a stationary law,
+$h(P)$ also denotes its entropy rate, with the argument indicating
+which meaning is intended. All capacity statements are in bits.
+A length-$n$ code has a uniform message, an encoder taking values
+in $\{0,1\}^n$ and a decoder of one trace. Operational capacity is
+the supremum of rates attainable at all sufficiently large lengths
+with average message error tending to zero. Expurgating the worse
+half of a code proves equivalence with vanishing maximal error.
+
+\subsection{Segmentation, positivity and attainment}
+
+Write $B_n=\max_\lambda I_2(X;Y)$ over length-$n$ input laws and
+$B_0=0$. The following finite estimates will also control rare events
+in the memory proof.
+
+\begin{lemma}[Block bound]\label{lem:block}
+For every $n\ge1$,
+\[
+ nC(d)\le B_n\le nC(d)+H_2(\Bin(n,s))
+                 \le nC(d)+\log_2(n+1).
+\]
+Moreover $0<C(d)\le s$ for $0<d<1$.
+\end{lemma}
+\begin{proof}
+Revealing the split of a trace between blocks can only increase
+information. The two trace entropies are subadditive and their
+conditional noises add, so $B_{m+n}\le B_m+B_n$. Thus $B_n/n$
+converges to its infimum. Fano's inequality bounds any reliable
+rate by this limit. Revealing all flags gives the upper $s$ since,
+conditional on them, at most $M$ bits can be received.
+
+For the other direction choose a law with block information $I_n$
+in bits and concatenate $b$ independent blocks. Draw each codeword
+independently in this way. Test a candidate at every possible split
+of the received word into $b$ block traces. The test requires the
+sum of the block information densities to exceed $b(I_n-\delta)$,
+rejecting impossible marginal outputs. The true split passes with
+probability tending to one by the law of large numbers. For a fixed
+split and an independent wrong word, the likelihood ratio has mean
+at most one conditional on the received text. A union bound over
+messages and at most $(n+1)^b$ splits proves achievability below
+$(I_n-\log_2(n+1))/n$. A final incomplete block can be filled with
+zeros, adding at most $n+1$ possible lengths. Sending $n$ to infinity
+identifies the limit. For the sharper count charge, use independent
+maximizing blocks: their split information is $bB_n$, and hiding
+the split costs at most $bH_2(\Bin(n,s))$. Apply the limit to $B_{bn}$.
+
+Finally repeat each of $l$ independent fair bits $l^3$ times.
+For a logical run of length $j$, round its surviving count in units
+of $sl^3$. The probability of a deviation of at least half a unit
+is at most $4dj/(sl^3)$ by the variance bound. This includes
+disappearance. On the complement of the union of these events all
+runs decode correctly, and the union has probability at most
+$4d/(sl^2)$. Fano gives $B_{l^4}>\log_2(l^4+1)$ for large $l$.
+\end{proof}
+
+\begin{proposition}[Stationary attainment]\label{prop:attainment}
+For stationary $\mu$ the rate
+\[
+ {\cal I}_d(\mu)=\lim_n \frac1n I_2(X_1^n;Y)
+               =\inf_n\frac1n I_2(X_1^n;Y)
+\]
+exists. It is upper semicontinuous in the cylinder probabilities
+and $\max_\mu{\cal I}_d(\mu)=C(d)$.
+\end{proposition}
+\begin{proof}
+Revealing the split proves the same subadditivity by stationarity.
+Each block functional is continuous on a finite simplex. Stationary
+laws form a compact space: take a diagonal subsequence of cylinder
+coordinates and retain the closed left and right consistency identities.
+An infimum of continuous functions is upper semicontinuous. To see
+that its maximum reaches $C$, concatenate independent maximizing
+$n$-blocks in both directions and randomize the phase uniformly.
+Conditioning on the phase costs at most $\log_2 n$ bits. Revealing
+counts costs at most $\log_2(n+1)$ per complete block, with at most
+two incomplete ends. The stationary rate is therefore at least
+$(B_n-\log_2(n+1))/n$. Now apply Lemma~\ref{lem:block}.
+\end{proof}
+
+\subsection{Two clocks and an exact entropy identity}
+
+Let $P$ be the stationary law in mark time: start at a retained
+origin and sample the stationary input with independent geometric
+spacings on $\{1,2,\ldots\}$ of parameter $s$. The first mark after
+an ordinary raw cut gives the same forward law because the initial
+shift is independent of the stationary input. On fixed raw text $x$
+let $g(x)=H(W_x)$ and put $e_k(x)=H(D_1\mid Y(x_{1:k}))$, the
+entropy of the first flag given the trace of the indicated prefix.
+
+\begin{lemma}[First-flag identity]\label{lem:first}
+With $e_\infty=\lim_k e_k$ one has
+\begin{align}
+ e_k(x)-e_{k-1}(x)&=I(D_1;D_k\mid Y(x_{1:k}))\ge0 \quad(k\ge2),
+                                                       \label{eq:increment}\\
+ {\cal I}_d(\mu)\ln2
+ &=s h(P)-h(d)+\E_\mu e_\infty
+   =s h(P)-\lim_n n^{-1}\E_\mu g(X_1^n).              \label{eq:first}
+\end{align}
+\end{lemma}
+\begin{proof}
+Given the last flag, the last raw letter is either absent or can
+be stripped from the trace. The earlier experiment is independent
+of this flag, proving~\eqref{eq:increment}. The limit is also the
+entropy of the first flag given the infinite trace of the fixed
+ray: one can append a fresh trace to the finite experiment, and
+conversely any fixed number of initial marks is present with
+probability tending to one. Take successively the limits in the
+raw horizon and in that number of marks.
+
+The exact finite identity is
+\begin{equation}\label{eq:mask}
+ I(X;Y)=H(Y)-nh(d)+H(D_1^n\mid X,Y).
+\end{equation}
+Previously disclosed flags specify the already consumed prefix of
+$Y$. The chain rule for the final term therefore sums first-flag
+entropies for the remaining suffixes. Stationarity and bounded
+Cesaro convergence give the last term in~\eqref{eq:first}.
+Couple $Y$ to the first $\lfloor ns\rfloor$ infinite marks.
+In either direction the count and unmatched suffix cost at most
+$\ln(n+1)+(\ln2)\E|M-\lfloor ns\rfloor|=o(n)$. This proves the
+output term without identifying a trace conditional on its length
+with an ordinary stationary block of marks.
+\end{proof}
+
+\subsection{The direction of transport}
+
+\begin{lemma}[Normalized monotonicity]\label{lem:transport}
+If $0\le a\le b<1$, then $S(b)\le S(a)$, with $S(0)=1$.
+Consequently $c_*=\inf_{d<1}S(d)$ exists and
+$(1-d)c_*\le C(d)$.
+\end{lemma}
+\begin{proof}
+First retain each site with probability $(1-b)/(1-a)$ and then
+delete with probability $a$. Reveal only the intermediate length
+$J$, independent of the input. Conditional data processing bounds
+the original information in bits by $\E B_J(a)$, at most
+$\E[J]C(a)+\log_2(n+1)$ by Lemma~\ref{lem:block}. Divide by $n$
+and take the limit. Nonnegativity and the survival upper bound
+give existence of the ordinary left limit at one.
+\end{proof}
+
+An upper bound at $a$ moves to the right, a lower bound at $b$
+to the left, after dividing each by its own survival probability.
+Linear interpolation of capacities is not justified. A different
+valid operation is to route each bit independently to channels
+$a,b$ with probabilities $\xi=(b-d)/(b-a),1-\xi$, then restore
+the original survivor order. The marginal experiment is deletion
+at $d$. Reveal the independent input routes, split the output by
+its surviving route labels, and pay for the label string. Each
+subchannel costs at most its expected input length times its
+capacity plus $O(\log n)$ bits. Given the total count the labels
+have entropy at most $ns h_2(t)$ on average, where
+$t=\xi(1-a)/(1-d)$. Hence for certified coefficients $S_a,S_b$,
+\begin{equation}\label{eq:route}
+ S(d)\le t S_a+(1-t)S_b+h_2(t)\qquad(a<d<b).
+\end{equation}
+The last term pays for the lost interleaving.
+
+\section{Conditional mask codes and the high-deletion limit}\label{sec:reverse}
+
+The mask term in~\eqref{eq:mask} is an entropy of paths through an
+alignment problem. A code for these paths need not recover the true
+posterior. It must give positive probability to every possible path,
+and its probabilities must sum to at most one \emph{for each given
+input and output}. In contrast, a price for an output word can have
+either sign. We determine its normalization cost separately.
+
+\subsection{The local calculation}
+
+Fix an inner deletion probability $p\le d$, put $t=1-p$, and retain
+the original text first with probability $s/t$. Call the intermediate
+word $Z$ and its length $L$. Thin $Z$ with keep probability $t$,
+using flags $D$ and obtaining $Y$. The composite retention is $s$.
+Since $L$ is independent of $X$,
+\begin{equation}\label{eq:twomasks}
+ I(X;Y)\le I(Z;Y\mid L)
+       =H(Y\mid L)+H(D\mid Z,Y,L)-\E L\,h(p).
+\end{equation}
+The first inequality can lose information. We will eliminate it in
+Section~\ref{sec:extended}. For now the benefit is that the second
+experiment can be analyzed at the more tractable $p$.
+
+Read future raw and mark strings nearest letter first, padding with
+zeros after the word. Equivalently, continue the text by zeros with
+fresh coins. Use a finite complete prefix code $\mathcal W$ for the
+raw future, closed in the following sense: for each $w\in\mathcal W$
+and $b\in\{0,1\}$ there is a factorization
+\[
+ bw=w'e,\qquad w'\in\mathcal W.
+\]
+The register outside $w$ consists of the first $k$ marks after $w$.
+For a letter $c$ and a register $u$ write
+\[
+ B_c u=cu_{1:k-1},\qquad T_cf(u)=p f(u)+t f(B_cu),\qquad
+ T_{c_1\cdots c_j}=T_{c_j}\cdots T_{c_1}.
+\]
+Here $T_\emp$ is the identity. Thus $T_w f(u)$ averages $f$ on
+the register obtained by placing the surviving letters of $w$
+\emph{in front of} $u$. The reverse order of composition is important.
+
+Let $R_{w,b}(v)\in(0,1)$ be a table on $k-1$ marks. Price second
+flags from the left. The previously priced flags and $Z,Y$ determine
+the unread trace pointer. If the unread head does not equal $b$, code
+deletion with probability one. If it equals $b$, use keep probability
+$R_{w,b}(v)$ where $v$ follows that head. Use a positive weight
+$G(bv)$ on output windows, for example
+\begin{equation}\label{eq:energy}
+ G(bv)=q(b\mid v)\exp\{\lambda(\ln2)\ind{bv\text{ constant}}+
+                         \psi(bv)\}.
+\end{equation}
+Here $q$ is a backward predictor and $\psi$ is a signed function.
+One may use $k$ rather than $k-1$ followers in $G$, without changing
+the selector. Denote this number of followers by $h_0$.
+
+Given the $k$ marks $z$ strictly after the site, the expected
+conditional code loss less flag entropy and less the log weight on
+a keep is
+\begin{equation}\label{eq:local}
+ \begin{split}
+ g_{w,b}(z)={}&p\ln p+t\ln t
+       -t\ln\!\big(R_{w,b}(z_{1:k-1})G(bz_{1:h_0})\big)\\
+       &-p\,\ind{z_1=b}\ln\!\big(1-R_{w,b}(z_{2:k})\big).
+ \end{split}
+\end{equation}
+The two selectors see different contexts: if a letter was dropped,
+the unread head belongs to the future. For instance, on raw text
+$00$ with one observed zero, a keep at the first site consumes this
+zero whereas a drop leaves it available. Using the same pointer
+after both actions would not define the desired conditional code.
+
+\begin{proposition}[Raw window inequality]\label{prop:row}
+Let $V_w(u)$ be real numbers and let $E_{w,b}(u)$ be charges whose
+expected sum over all sites is bounded below by $-O(1)$, allowing
+an average over the two text orientations. Suppose
+\begin{equation}\label{eq:bellman}
+ \mathcal R_{w,b}(u):=(T_w g_{w,b})(u)+(T_e V_{w'})(u)-V_w(u)
+                        +E_{w,b}(u)\le P_0
+\end{equation}
+on every row. Write $Q_G(Y)$ for the product of $G$ over the
+positions of $Y$. With the same orientation average,
+\begin{equation}\label{eq:bill}
+ I(X;Y)\le \E L\,P_0+H(Y\mid L)+\E\ln Q_G(Y)+O(1).
+\end{equation}
+The implicit constant is independent of the input law and length.
+\end{proposition}
+\begin{proof}
+The flag probabilities define a normalized tree including at
+inconsistent histories, where any normalized continuation suffices.
+No true path has probability zero. Gibbs' inequality bounds the
+conditional entropy in~\eqref{eq:twomasks} by the expected log loss.
+To average the loss, fix $Z$ and the exterior marks $u$. Inner
+flags in $w$ are still independent. The future of the site thus
+has the law used in $T_w$, and the new exterior after prepending
+$b$ is obtained by pushing just the exit text $e$. The two
+conditional expectations can be taken separately even though the
+registers overlap. On summing over the word, the last and first
+potential values cost at most $2\max|V|$. Uncondition before using
+the sign of the total charge. Restoring the output weights
+gives~\eqref{eq:bill}.
+\end{proof}
+
+Variable-depth leaves allow a long homogeneous stretch to be followed
+much farther than a rapidly changing text. A finite check tests prefix
+freedom and Kraft sum one, then resolves both prepends at every
+leaf. Complement symmetry can halve the storage: the retained half
+has Kraft mass $1/2$, and complementing a row must complement the
+action, register and successor as well as the raw word.
+
+\subsection{Physical gap constraints}\label{sec:gaps}
+
+Here is a way to obtain signed charges that cannot hurt on a physical
+trace. A gap begins at a designated retained anchor and ends at the
+first subsequent retained occurrence of a specified color. The
+intervening marks must all have the opposite color. For example a
+return to $b$ gives $b\bar b^j b$ with $j\ge0$. We may prescribe
+finite contexts on either side, or continue to a second anchor whose
+color is either $b$ or $\bar b$.
+
+\begin{lemma}[Binomial gap test]\label{lem:gap}
+Let $c_j$ vanish for $j>m$. If for an inverse odds cutoff $R>0$
+\begin{equation}\label{eq:pascal}
+ F_R(N)=\sum_{j=0}^{m}\binom Nj R^{-j}c_j\ge0
+                       \quad(N=0,1,\ldots),
+\end{equation}
+then the expected sum of the corresponding gap prices is nonnegative
+at keep-to-drop odds at most $1/R$, up to bounded edge losses.
+For successive gaps the tensor product of these binomial transforms
+has the same property.
+\end{lemma}
+\begin{proof}
+Fix the original text and sum over candidate raw anchor positions.
+Require the anchor keeps and the deletion of every intervening site
+of the right anchor's color. The exterior contexts depend only on
+outside flags. The $N$ other sites are free: at retention $v$ their
+count is $\Bin(N,v)$. Dividing the mean price by $(1-v)^N$
+gives~\eqref{eq:pascal} with $R^{-1}$ replaced by $v/(1-v)$.
+For $v/(1-v)\le1/R$, evaluate $F_R$ at a random integer
+$J\sim\Bin(N,Rv/(1-v))$. The identity
+$\E\binom Jj=\binom Nj(Rv/(1-v))^j$ proves the sign. Disjoint open
+gaps have independent free counts. Fixing the other counts also
+allows a three-gap array to be tested one slice at a time along a
+chosen free axis. No trace length has been conditioned on.
+\end{proof}
+
+\lead{Finite test for all integers.}
+If $R=a/b$ with positive integers $a,b$, the forward differences
+of $a^m F_R$ at zero are $c_j b^j a^{m-j}$. Advance the vector by
+adding the next entry to each entry simultaneously, appending a zero.
+Check its first component at $0,\ldots,N_0-1$ and every component
+at $N_0$. Nonnegative differences stay nonnegative, proving the
+infinite assertion. A convenient stopping index is
+$\max(3m,\lfloor2mR+1/2\rfloor)$. It is the final sign check,
+not the choice of index, that proves the assertion. For two gaps
+apply the test in each coordinate, including the two mixed regions
+where just one coordinate is beyond its cutoff.
+
+\lead{Short columns and panels.}
+For three prices $x,y,z$ on counts $j,j+1,j+2$, the mean at the
+cutoff vanishes if $N<j$. Otherwise its sign is that of
+\[
+ z a(a-1)+R(j+2)y a+R^2(j+1)(j+2)x,\qquad a=N-j.
+\]
+For $z>0$ check the integer minimum, where the forward difference
+first becomes nonnegative. For offsets $(0,0),(1,0),(0,1),(2,0),
+(1,1),(0,2)$ from $(j,l)$ in two gaps let the respective prices be
+$f,g,w,x,y,z$. With $A=R(j+1), B=R(l+1)$ and the two surplus
+counts $a,b$, the test is nonnegativity of
+\[
+ f+\frac{ga}{A}+\frac{wb}{B}+
+ \frac{xa(a-1)}{A(A+R)}+\frac{yab}{AB}+\frac{zb(b-1)}{B(B+R)}.
+\]
+Checking the seven nonempty principal minors of its symmetric
+matrix in $(1,a,b)$ is sufficient.
+
+A related term in $E_{w,b}$ is evaluated \emph{outside} the leaf.
+Seek the first retained anchor of a fixed color after $w$ and fix a
+context after it. On counts $0,1,2$ of the other color pay a
+nonnegative multiple of
+\begin{equation}\label{eq:panel}
+ \bigl(j(j+1),-2rj,2r^2\bigr),\qquad j\in\N .
+\end{equation}
+At odds $1/r$ the transformed price is $(N-j)(N-j-1)$.
+This is nonnegative on the integers although not everywhere on the
+real line. At a larger inverse cutoff $H\ge r$ the first entry can
+be reduced to
+\[
+ \max_{m\ge0,\ m\in\mathbb Z}
+       \{2j(r/H)m-(r/H)^2m(m-1)\}.
+\]
+The successive difference changes sign at $jH/r$; evaluation at
+$m=N$ proves sufficiency. For the unstrengthened panel on $Z$ it
+suffices that $r\le p/t$. To use the larger \emph{final} inverse
+odds, expose the first-stage coins of the original text only through
+the stopping leaf following a retained site. Beyond that stopping
+point composite coins are fresh. The proof of the sign now uses
+the original text, not $Z$ or $L$. This is consistent with
+Proposition~\ref{prop:row}, whose potential calculation and sign
+test are separate expectations.
+
+\lead{Which deletion probability?}
+Prices on the intermediate text are summed over matching prefixes
+of $bw$. Their gaps must be tested at the first thinning. Opposite
+prices on a word and its reversal cancel on averaging both orientations,
+since the experiment commutes with reversal. Stationarity by itself
+does not give this cancellation. If intermediate gaps require inverse
+odds at least $H_1$ and final gaps at least $H_2$, the eligible range is
+\begin{equation}\label{eq:onset}
+ d\ge\max\left\{1-\frac{t}{1+H_1},\ \frac{H_2}{1+H_2}\right\}.
+\end{equation}
+Here zero signifies no corresponding odds constraint. Any strengthened
+panel must also be valid on this range.
+
+\subsection{A single spectral normalization}
+
+Apply~\eqref{eq:bill} to the input and its reversal. The two
+information quantities are identical. Matching complete mark windows
+replaces $G$ by the geometric mean of the forward and reverse
+weights. For a sum $\phi$ of eligible \emph{final} mark prices use
+the edge weights
+\begin{equation}\label{eq:mark}
+ A_b(u)=\sqrt{G(bu_{1:h_0})\,G(\rev(bu_{1:h_0}))}\,
+               \exp\{\phi(b,u)\}.
+\end{equation}
+For a price with a left context, start the gap that many positions
+after the edge. The shift changes the sum only by $O(1)$. Finite
+support gives a finite prefix tree resolving all charges for either
+prepend and at least $h_0$ letters. A fixed depth equal to the
+largest dependence range always suffices. Write $u_b$ for the
+successor on prepending $b$ to the leaf $u$.
+
+\begin{theorem}[Joint pressure bound]\label{thm:pressure}
+Under Proposition~\ref{prop:row}, suppose all gap tests hold and
+a strictly positive vector $v$ satisfies
+\begin{equation}\label{eq:pressure}
+ \sum_b A_b(u)v(u_b)\le\Lambda v(u)
+                         \quad\text{at every leaf }u.
+\end{equation}
+Then
+\begin{equation}\label{eq:maininvoice}
+ S(d)\le\frac{P_0/t+\ln\Lambda}{\ln2}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use $A_b(u)v(u_b)/(\Lambda v(u))$ as a backward
+subprobability assignment, starting at the padded right boundary.
+Condition on $L,M$. The product over the $M$ letters is a
+subprobability on length-$M$ strings. Its vector ratios telescope,
+so cross entropy bounds $H(Y\mid L,M)$ plus the expected sum of
+log edge weights by $\E M\ln\Lambda+O(1)$. Restore the length
+entropy $H(M\mid L)\le\ln(n+1)$. Only now discard $\phi$ by its
+unconditional mean sign. Equation~\eqref{eq:bill} and
+$(\E L,\E M)=(ns/t,ns)$ give the result on division by $ns\ln2$.
+\end{proof}
+
+There is no requirement that $\Lambda\ge1$. For example, a signed
+energy may charge implausible successions of run lengths in such
+a way that the pressure decreases. The raw maximum must then use
+exactly that energy. One cannot add the improvements of two
+separately normalized predictors or remove a price from
+\eqref{eq:mark} after finding $v$.
+
+\subsection{Two refinements of the raw calculation}\label{sec:pairs}
+
+\lead{Committing to a pair.}
+Consider $abw$ and first prepend $b$, then $a$. Before any
+improvement the row is
+\[
+ \mathcal R_{w,b}+T_e\mathcal R_{w',a},\qquad bw=w'e.
+\]
+The middle potential cancels in expectation. It matters that the
+second action is fixed before averaging the exit flags. For $a=b$,
+let $l,r$ denote the actual left and right selectors, $z$ the marks
+after the pair and $u=z_{1:k-1}$. The two ways of emitting one $b$
+start and end at identical pointers. Their code masses are
+\[
+ x=(1-l(u))r(u),\qquad
+ y=l(u)\begin{cases}
+ 1-r(z_{2:k})& z_1=b,\\
+ 1& z_1\ne b.
+ \end{cases}
+\]
+Replace both by $(x+y)/2$. This preserves total code mass, changes
+no subsequent conditional experiment and saves in expectation
+\begin{equation}\label{eq:refund}
+ pt\, T_w\ln\frac{(x+y)^2}{4xy}.
+\end{equation}
+Indeed both physical paths have probability $pt$. For unequal bits
+there is no such pair. Subtract~\eqref{eq:refund} once, take the
+maximum over leaves, ordered pairs and registers, then divide by
+two. This gives $P_0$ for disjoint pairs. A leftover letter costs
+$O(1)$. Average the two parities if a charge on $abw$ is imposed
+only at starts: double the start price so every complete occurrence
+is counted once on average. Ordinary charges on individual letters
+still enter at both sites. Overlapping pairs cannot all collect
+the saving.
+
+\lead{Balancing with a raw code.}
+In the middle range an alternative to taking the larger of two
+actions uses $I(Z;Y\mid L)\le H(Z\mid L,D)=H(Z\mid L)$.
+Use bits temporarily. Put $\theta=1/480$, $\alpha=1-\theta$.
+Weight this entropy bound by $\theta$ and the conditional mask
+bound by $\alpha$. The raw description reads $Z$ backwards given
+$L,D$, so it knows the future raw text and its marks. Let $E_b(w,u)$
+upper-bound the integrated site cost in bits, maximizing over any
+register suffix not retained by the potential. Write
+\[
+ L_b=\alpha E_b(w,u)+(T_eV_{w'})(u),\qquad
+ B=\max_{w,u}\left\{\theta\log_2\sum_{b=0}^1 2^{L_b/\theta}
+                                      -V_w(u)\right\}.
+\]
+The raw probabilities proportional to $2^{L_b/\theta}$ equalize the
+two values $L_b$ plus $\theta$ times raw log loss. Summing the
+potential differences gives $B$ per intermediate site. Only the
+mask branch pays the output pressure, so the normalized bound is
+$B/t+\alpha\log_2\Lambda$. Taking the maximum over missing register
+bits before pushing a continuation depending on those same bits
+would require a separate inequality; here the continuation uses
+only the short register.
+
+\subsection{Joint coding of the two masks}\label{sec:extended}
+
+The first thinning used in~\eqref{eq:twomasks} becomes severe as
+$d\uparrow1$. The first mask is independent of the input, but
+conditional on the input \emph{and the trace} it is predictable.
+We next charge both outcomes of each such prediction.
+
+\lead{A queue with a known trace pointer.}
+
+Fix a target $d_0=1-\alpha t$ with $0<\alpha<1$ and set
+$R=(1-\alpha)/\alpha$. Write $A$ for the first flags and $D$ for
+the list of second flags at first keeps. Instead of disclosing $L$,
+start from
+\begin{equation}\label{eq:joint}
+ I(X;Y)=H(Y)+H(A,D\mid X,Y)-nh(\alpha)-n\alpha h(t).
+\end{equation}
+This follows because $Y$ is deterministic given $X,A,D$, and $A$
+determines the length of $D$.
+
+Fix a block length $b$ at most the shortest leaf length. Start
+with a queue containing a complete prefix leaf. To commit its first
+$b$ letters $x$, read more first flags until the queue is $v=xw$
+with $w$ a leaf. Let $m$ be the length of the prefix leaf of $v$.
+Prepend closure ensures that the old queue is a prefix of $v$.
+Before pricing the second flags of $x$, code every first attempt
+at current queue $v_{0:j}$, next candidate $c$ and unread mark
+prefix $u$ with probabilities
+\begin{equation}\label{eq:stake}
+ \alpha(1+\beta),\qquad (1-\alpha)(1-\beta/R),\qquad
+ -1<\beta=\beta(v_{0:j},c,u)<R.
+\end{equation}
+Indices here start at zero and the right endpoint is excluded.
+The probabilities sum to one. Price the second flags of $x$ as
+before and remove $x$, leaving precisely $w$. At the beginning
+and at incomplete ends use the original coin laws. An initial
+offset is chosen independently of the flags.
+
+\begin{proposition}[First-mask correction]\label{prop:firstmask}
+Let $\beta_j(u)=\beta(v_{0:j},v_j,u)$ and let $v^{-j}$ omit
+letter $j$. Add to the second-mask block row, before maximization,
+\begin{equation}\label{eq:firstmask}
+ Q_{w,x}(z)=\sum_{j=m}^{|v|-1}\left[
+ T_v\big(-\ln(1+\beta_j)\big)(z)
+ +T_{v^{-j}}\big(-R\ln(1-\beta_j/R)\big)(z)\right].
+\end{equation}
+Both pushes use the same exterior $z$ beyond $w$. With $P_0$
+equal to the resulting maximum divided by $b$, and with all sign
+tests imposed at $d_0$, inequality~\eqref{eq:maininvoice} holds
+on $[d_0,1)$.
+\end{proposition}
+\begin{proof}
+The procedure defines a single conditional tree for $(A,D)$.
+The unread pointer is known from the second flags already priced;
+no future first success has been disclosed. A pair exchange in
+Section~\ref{sec:pairs} preserves that pointer.
+
+Subtract the honest first-coin loss. To average the cost of a drop,
+fix the input, all other first flags and independent second coins
+at \emph{all} original sites, using dummy coins at drops. The fact
+that the attempt is scheduled, the pending letters and the consumed
+output length do not depend on this first flag. Earlier code
+probabilities can depend on it through the trace; this does not
+alter the schedule. Match a drop to a keep at that site. In the
+unconditional experiment their mass ratio is $R$. The dropped
+path sees the trace of the pending text with that candidate omitted
+\emph{before} second thinning. The two costs in~\eqref{eq:firstmask}
+therefore account for the keep and its matched drop. The newly
+prepared keeps of a completed queue have exactly the indices
+$m,\ldots,|v|-1$. Conditional on the intermediate text, second
+flags inside $v$ are independent of the exterior, giving the two
+pushes. After matching, an arbitrarily long terminal stretch of
+drops is charged to at most one incomplete queue of boundedly many
+keeps, with bounded costs.
+
+Now use the potential telescope and the joint pressure test, paying
+only $H(M)$ for the length. Since $\E L=n\alpha$ and $\E M=n\alpha t$,
+this proves the estimate at $d_0$. Apply Lemma~\ref{lem:transport}
+at higher deletion rates. The odds used in~\eqref{eq:stake} are
+not changed during this transport.
+\end{proof}
+
+\subsection{Exact evaluation and numerical witnesses}\label{sec:highdata}
+
+We specify the integer comparisons and the concluding scalar
+arithmetic separately. A numerical witness consists of the prefix
+partition, selectors, potentials, signed prices, predictor, optional
+first-mask rule and the positive vector for~\eqref{eq:pressure}.
+It is the maximum over \emph{all} rows, not an estimate of the
+frequency of a row, that enters the bound.
+
+\lead{Directed arithmetic.}
+For $1\le x\le2$ put $z=(x-1)/(x+1)$. Then
+\begin{equation}\label{eq:logtest}
+ 0\le\ln x-2\sum_{i=0}^{m-1}\frac{z^{2i+1}}{2i+1}
+ \le\frac{2z^{2m+1}}{(2m+1)(1-z^2)} .
+\end{equation}
+Reduce general positive ratios by powers of two and reciprocals.
+At scale $2^{96}$, $m=32$ and 33 extra ticks cover the tail and
+all downward term roundings. At higher precision increase $m$ until
+the displayed tail is below one tick. For $|x|\le1/2$ a Taylor
+polynomial of degree 24 for $\exp x$ has error at most
+$2/(2^{25}25!)$; increase the degree as needed, then square to undo
+range reduction. Integer square roots and rational ratios give
+outward bounds on the geometric means. The vector $v$ may be
+proposed by iteration, but the pressure upper bound is always the
+largest \emph{checked} row ratio.
+
+For $p=D_0/L_0$ each register update of upper costs is
+\[
+ (a,b)\longmapsto
+ \left\lceil\frac{D_0 a+(L_0-D_0)b}{L_0}\right\rceil .
+\]
+Adding a common integer before all updates and removing it afterwards
+is exact. One can instead clear the denominator $L_0^{|w|+1}$
+and sum the corresponding subsequences. For a pair the log saving
+must be rounded \emph{down}. In particular, if
+$v_0=(x-y)^2/((x-y)^2+8xy)$, then the logarithm in
+\eqref{eq:refund} is $2\operatorname{atanh}v_0\ge2v_0+2v_0^3/3$.
+Alternatively interpolate lower logarithms on $[1,2]$ by chords
+of mesh $2^{-17}$. The curvature contribution is at most
+$2^{46-34}/8=512$ ticks at scale $2^{46}$. In subtracting the
+logs at $x,y$, allow 576 ticks each for curvature, floors and
+mantissa truncation. Take the larger of this lower saving and zero.
+First-flag losses, including the negative signed terms, are rounded
+up, not toward zero.
+
+\lead{Single-site calculation.}
+Take $p=6/7$, $k=13$. There are $61\,602$ complementary leaf
+representatives of depths 13 through 89, $10\,579$ selector
+values and $147\,492$ resolved price prefixes. The two orientations
+of each leaf, two actions and $2^{13}$ registers give
+$2\,018\,574\,336$ inequalities. The raw peak is
+$1\,299\,522\,161\,815/2^{46}$ nats. The first inverse odds
+require at least 16, hence $1-t/17=118/119$. With $47\,786$
+mark states, the two final cutoffs require respectively
+$6\,341\,550$ and $6\,575\,886$ gap sign tests.
+
+\lead{Paired calculation.}
+Use $p=6/7$, $\alpha=1/65$, so the first inverse odds are 64
+and $d_0=454/455$. With $80\,104$ leaf representatives the count
+is $2\cdot80\,104\cdot4\cdot2^{13}=5\,249\,695\,744$.
+One first-mask rule counts the candidate color among six unread
+bits, subtracts six times its frequency in the queue rounded to
+nearest (ties up), and multiplies by the appropriate entry of
+$(24,18,12,6,3,0)/2048$ on queue-length bins cut at
+$24,32,40,50,64$. A second rule uses the entire six-bit word
+relative to the candidate color, the same rounded frequency,
+queue-length cuts at $18,21,24,28,32,36,40,50$ and trailing
+candidate-color run bins $0,1,2$--$3,\ge4$. It has signed
+entries in units of $2^{-24}$ and vanishes from length 64 on.
+These are different predictors, each with its own raw and spectral
+test. They use the queue for the entire pair.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Integer summaries of independent high-deletion replays.
+$P_0=P/(b\,2^{46})$ in nats per intermediate site. The pressure
+numerators $F$ below the table are upper bounds in units of $2^{-112}$.
+Each line is one complete comparison.}
+\label{tab:pressures}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Rule & Onset & $b$ & $P$ & $F$ & Upper on $S$\\
+\midrule
+Single & $118/119$ & 1 & $1299522161815$ & $F_1$ & 0.186215696157900\\
+Single & $128/129$ & 1 & $1299522161815$ & $F_2$ & 0.186215655240887\\
+Pair, count & $454/455$ & 2 & $2569811927054$ & $F_3$ & 0.184824823411187\\
+Pair, word & $454/455$ & 2 & $2567561247682$ & $F_4$ & 0.183800744176649\\
+\bottomrule
+\end{tabular*}
+\[
+\begin{aligned}
+ F_1&=5191277400684990132022275589315901,\\
+ F_2&=5191277253452515381057117171040813,\\
+ F_3&=5193821132742172168123595026506003,\\
+ F_4&=5190716709709771901003406552900943.
+\end{aligned}
+\]
+\end{table}
+
+For example the third line of Table~\ref{tab:pressures} gives
+\[
+ \frac{7\cdot2569811927054/(2\cdot2^{46})+
+              \ln(F_3/2^{112})}{\ln2}
+       <0.184824824 .
+\]
+The coarser integer grid of the distributed count calculation gives
+$0.184824823534$, also below this ceiling. The fourth line uses
+a different six-bit prediction table; it is not the source of
+the third line's raw peak. The count calculation alone proves the
+extended upper in Theorem~\ref{thm:high}. The first two lines give
+its published bounds. The tabulated maxima are finite computational
+inputs, not consequences of the scalar calculation or of the
+independent kernel theorem in Section~\ref{sec:formal}.
+
+\section{Achievable rates and the all-rate enclosure}\label{sec:lower}
+
+We work in bits for the two lower-bound constructions, first in
+bit time and then in run time. For nonnegative masses write
+\[
+ \mathcal H(u)=\Big(\sum_j u_j\Big)\log_2\Big(\sum_j u_j\Big)
+                 -\sum_j u_j\log_2 u_j,\qquad F(a,b)=\mathcal H(a,b).
+\]
+This functional is homogeneous and increasing in each coordinate:
+its derivative in a positive coordinate is the logarithm of the
+total mass divided by that coordinate. Thus we may drop nonnegative
+terms from a subkernel \emph{without renormalizing}. For a lower
+bound both output entropy and residual mask entropy must be
+evaluated on the very same source.
+
+\subsection{Fair bits and the linear coefficient}\label{sec:fair}
+
+\begin{lemma}[Within-run ambiguity]\label{lem:fair}
+For any integer $J\ge2$,
+\begin{equation}\label{eq:fair}
+ C(d)\ge s-h_2(d)+
+ \sum_{l=2}^{J}2^{-l-1}\sum_{j=1}^{l-1}
+       \binom lj s^j d^{l-j}\log_2\binom lj .
+\end{equation}
+In particular $C(d)\ge D(d)-O(d^2)$ at zero.
+\end{lemma}
+\begin{proof}
+For independent fair bits the output is uniform conditional on
+length. Reveal the number of keeps in each input run. This determines
+the trace but leaves all $\binom lj$ placement choices equiprobable
+inside a run. The density of complete runs of length $l$ is
+$2^{-l-1}$, by specifying the two changes at the boundaries and
+$l-1$ nonchanges. Use~\eqref{eq:mask}, omit the two boundary runs
+and then let block length tend to infinity. We can now let $J$
+tend to infinity by monotonicity. Even just the one-drop terms give
+\[
+ d\sum_{l\ge2}2^{-l-1}l s^{l-1}\log_2 l
+ \ge \frac{a_*}{\ln2}d
+     -d^2\sum_{l\ge2}2^{-l-1}l(l-1)\log_2 l .
+\]
+Expansion of $s-h_2(d)$ proves the claim with~\eqref{eq:Aone}.
+\end{proof}
+
+The sum accounts for only part of the alignment ambiguity. For
+instance, when an intervening run disappears, equal-color marks
+can move between two distinct input runs without changing the trace.
+The next two constructions recover some of this additional entropy.
+
+\subsection{An adaptive binary source at half deletion}\label{sec:half}
+
+The state, apart from a fair orientation, is the age of the current
+run capped at 16 and the five most recently completed lengths,
+newest first. Length $l$ in coordinate $i$ is encoded as
+$\min(l-1,c_i-1)$, where $(c_i)=(4,3,2,2,2)$. A stay advances
+the age to its cap. A flip shifts the completed length into the
+context, caps all coordinates again and resets the age to one.
+The transition input is one stay probability for each of the
+$16\cdot4\cdot3\cdot2^3=1\,536$ folded states. Its complement is
+the flip probability. Write $A,B$ for the two substochastic matrices
+(stay, flip), and $\pi$ for the
+stationary row vector of $A+B$. It can be computed at run starts,
+weighting each age by its survival probability and summing a
+geometric tail at the cap. Check the final bit-time equations
+$\pi(A+B)=\pi$, $\pi\mathbf1=1$.
+
+\lead{Output term.}
+Encode the marks as the first bit and the successive changes. One
+bit has no effect on the entropy rate. At a starting mark reveal
+the folded state. Earlier changes then supply no further information
+about the future. Conditioning on the state and $m-1$ subsequent
+changes gives a lower bound on the next-change entropy rate, as for
+functions of Markov chains~\cite{birch1962}. For a suffix probability
+vector $v$ indexed by the starting state, prepend a change indicator
+by solving
+\begin{equation}\label{eq:parity}
+ w_0=sAv+d(Aw_0+Bw_1),\qquad
+ w_1=sBv+d(Aw_1+Bw_0).
+\end{equation}
+Indeed a deleted flip toggles the parity still required, whereas
+an immediate survival ends the search. Starting from zero, any
+finite number of iterations gives lower probabilities. Starting the
+suffix recursion with $\mathbf1$, form $m$ successive levels of
+this binary tree. For each starting state sum $F$ over final
+siblings with common first $m-1$ changes, then average using $\pi$.
+Mixing the starting states before evaluating $F$ would reverse the
+use of the conditioning argument.
+
+\lead{First-flag term.}
+Use $e_{k,2}=e_k/\ln2$. Fold the first input bit to zero. For a
+raw prefix $x$ of length $k$ the term of $e_{k,2}$ at a nonempty
+trace $y$ is
+\begin{equation}\label{eq:embed}
+ s^{|y|}d^{k-|y|} F\big(N_{x_{2:k}}(y),
+           \ind{y_1=0}N_{x_{2:k}}(y_{2:|y|})\big).
+\end{equation}
+The empty trace forces deletion. Embedding counts obey
+$N_{xb}(yc)=N_x(yc)+\ind{b=c}N_x(y)$; this counts all embeddings
+and not just their earliest possible endpoints.
+
+Let $H_j=H_2(\Bin(j,s))$, $\Delta_j=2H_j-H_{j-1}-H_{j+1}$.
+For the increment~\eqref{eq:increment} at the $j$th additional
+zero, suppose $o$ ones precede it. The contribution from traces
+consisting entirely of zeros is $d^o\Delta_j$. Every one must be
+deleted and the only remaining observation is a count. Indeed
+\[
+ H_2(D_1\mid D_1+\cdots+D_j)=h_2(s)+H_{j-1}-H_j.
+\]
+At an endpoint one the corresponding increment on these traces
+vanishes. In particular $\Delta_j\ge0$. Let $M_k(x)$ be the sum
+of these monochromatic contributions through site $k$. The
+transition from a zero to the next zero, killing a path if any
+intervening one survives, is
+\[
+ G_0=A+dB(I-dA)^{-1}B .
+\]
+For any finite prefix partition $\mathcal T$ determined by the
+\emph{raw} text alone, the disjoint contributions therefore give
+\begin{equation}\label{eq:tree}
+ \E e_{\infty,2}\ge
+ \sum_{j=1}^{J}\Delta_j\pi G_0^j\mathbf1
+ +\sum_{x\in\mathcal T}\Pr(x)
+               [e_{|x|,2}(x)-M_{|x|}(x)]_+ .
+\end{equation}
+The second sum uses only other increments, nonnegative at every
+fixed word. This subtraction prevents paying twice for the same
+uncertainty. A stopping rule based on the observed trace would
+not justify~\eqref{eq:tree}.
+
+\begin{inputF}[Half-deletion source]
+The finite inputs at $d=1/2$ are the archived stay probabilities
+and a partition of the folded raw rays into $655\,178$ cylinders
+of depth at most 43. Use $m=15$, 36 iterations per step
+of~\eqref{eq:parity} and $J=192$. Sum~\eqref{eq:embed} by extending a trace prefix only
+if it still has an embedding omitting the leading input bit.
+Once that count vanishes it cannot recover. The lower output entropy
+per mark exceeds $0.763296023814755$; the first sum
+in~\eqref{eq:tree} exceeds $0.714206733575$, and the full first-flag
+lower bound exceeds $0.733974990615357$.
+\end{inputF}
+
+Since $s=1/2$ and $h_2(d)=1$, substitution in~\eqref{eq:first} gives
+\begin{equation}\label{eq:halflower}
+ C(1/2)\ge
+ \frac{708766943150470925677866926229252271099636912643818693}
+ {6129982163463555433433388108601236734474956488734408704}
+ >0.115623002522 .
+\end{equation}
+Here the fraction uses the unrounded sums, not the three displayed
+decimals. A sampled correction to a different source would not
+be admissible.
+
+\subsection{A finite Markov law on complete runs}\label{sec:runclock}
+
+At high deletion many raw sites correspond to one mark. A computation
+in units of runs avoids a horizon of order $1/s$ in raw letters.
+Let $l_i$ be possible positive run lengths, indexed from zero. Given
+the preceding group $g$, choose length $l_i$ with probability
+$T_{gi}$ and set the new group to $b(i)=\min(i,2)$. Alternate colors.
+Let $\pi$ now denote the equilibrium group distribution,
+$p_i=(\pi T)_i$ and $\bar l=\sum_i p_i l_i$. To make the source
+stationary in bit time, length-bias the run at the origin, choose
+a uniform offset in it and choose a fair color. Shifting the origin
+by one advances this offset or uses the equilibrium transition at
+the run end. The frequency of starts per input bit is $1/\bar l$.
+
+Given the lengths $L_i$, the survivor counts $N_i$ have independent
+laws $e_l(k)=\Pr(\Bin(l,s)=k)$. Define nonnegative matrices and
+series
+\begin{equation}\label{eq:runs}
+ \begin{aligned}
+ A_k(g,h)&=\sum_{i:b(i)=h}T_{gi}e_{l_i}(k),&
+ E&=A_0,& A(z)&=\sum_{k\ge0}A_k z^k,\\
+ c&=(I-E)\mathbf1,& v&=\pi(A(1)-E)(I-E^2)^{-1},\\
+ R(z)&=(A(z)-E)(I-EA(z))^{-1}=\sum_{k\ge1} R_k z^k,
+ &&& W_l&=R_l c .
+ \end{aligned}
+\end{equation}
+The inverses exist for $|z|\le1$ because every row has positive
+probability of a nonempty run.
+
+\begin{proposition}[Run-time rate]\label{prop:run}
+Let $T_0$ be the pooled raw length of subsequent same-color runs
+before the first nonempty opposite run. Write $H(l)=H_2(e_l)$.
+Define, in bits per raw run,
+\begin{align}
+ O&=\sum_{g=0}^2\sum_{k\ge1}v_g\,
+      \mathcal H\big(((R_k W_l)_g)_{l\ge1}\big),\label{eq:outputruns}\\
+ D_0&=\E[H(L_1+T_0)-H(T_0)].\label{eq:debit}
+\end{align}
+Then $C(d)\ge (O-D_0+J)/\bar l$, where $J$ can be zero or the
+nonnegative correction of Section~\ref{sec:diagonal}.
+\end{proposition}
+\begin{proof}
+At a candidate start, the last nonempty raw run had the opposite
+color precisely when it is followed by an even number of empty
+runs. The joint mass of this event and the preceding group is $v$.
+A positive count starts the new output run; each pair consisting
+of an empty opposite run and an arbitrary same-color run extends it.
+This is the series $R(z)$. Multiplication by $c$ requires a terminal
+positive opposite count. Thus $v_g(R_kW_l)_g$ is the joint mass
+per raw run of a start with preceding group $g$ and successive
+output lengths $k,l$. The intermediate positive count is required
+once, not twice.
+
+For any stationary binary process with finite runs, the entropy rate
+is the start frequency times the conditional entropy of the next
+length given the earlier complete runs and the starting color, under
+the law at a start. In fact, at age $a$ one predicts whether the
+length is $a$ given it is at least $a$. The mass reaching that age
+is the start frequency times the corresponding tail. Summing the
+binary entropies is the chain rule for the integer length. In the
+mark process reveal the group just before the preceding output
+start. Conditional on this group, that start and its length, earlier
+output runs give no further information. Conditioning can only
+decrease entropy, proving the output lower~\eqref{eq:outputruns}.
+
+For noise, use independent run counts instead of single-site flags.
+The joined output is determined by the counts; subtract their
+entropy given that output and the input. Disclosing earlier counts
+strips their letters even across an apparent merger. The first
+count's conditional entropy increases with the number of raw runs
+included in the experiment, by the endpoint argument
+of~\eqref{eq:increment}. Truncation is legitimate: at fixed horizon
+only boundedly many end runs are lost, and then we may let the horizon
+grow. On monochromatic traces the intervening opposite runs are
+empty, and the sole observation is the sum of independent counts.
+The remaining noise due to the first count is
+$I_2(N_1;N_1+N_{T_0})=H(L_1+T_0)-H(T_0)$ at fixed lengths, with
+$N_{T_0}$ an independent pooled count. The successive decreases
+telescope up to the first opposite hit. Other traces can only
+reduce the noise further. This proves~\eqref{eq:debit} and the
+assertion with $J=0$.
+\end{proof}
+
+\subsection{Recovering propagation across a missing pair}\label{sec:diagonal}
+
+For $r=m+2$, $m\ge2$, keep the endpoint increment on traces with
+exactly $m$ runs, starting and ending in the raw endpoint colors.
+These increments are disjoint from the preceding monochrome calculation.
+Write their positive counts as $k_1,\ldots,k_m$. Using just the two
+indicators $N_1=k_1$, $N_r=k_m$ can only decrease the conditional
+mutual information. For fixed lengths put $f(l,k)=\binom lk$ and
+divide the cell by
+\[
+ w=e_{L_1}(k_1)e_{L_2}(0)e_{L_3}(0)
+                          \prod_{i=2}^m e_{L_{i+2}}(k_i).
+\]
+Cells with $w=0$ are omitted. Define
+\begin{align*}
+ A_*&=\frac{f(L_1+L_3,k_1)}{f(L_1,k_1)}-1,&
+ U_i&=\frac{f(L_i+L_{i+2},k_i)}{f(L_{i+2},k_i)}-1,\\
+ V_i&=\frac{f(L_i,k_i)}{f(L_{i+2},k_i)},&
+ B_j&=\sum_{i=2}^j U_i\prod_{a=2}^{i-1} V_a,\qquad B_1=0 .
+\end{align*}
+With false first in each coordinate the normalized two-by-two table is
+\begin{equation}\label{eq:diagonal}
+ \begin{pmatrix}0&A_*\\ B_m-B_{m-1}&1+B_{m-1}\end{pmatrix}.
+\end{equation}
+To see the partition, the two excess raw positions in run time
+allow just one shift by two. Either run 3 contributes to the first
+output run, both 2 and 3 vanish, or at an index $i\ge2$ the count
+uses a positive part from run $i$, skips run $i+1$, and uses its
+remainder from run $i+2$. Earlier counts then come from their
+unshifted runs and later counts from their shifted runs. The
+binomial convolution identity, excluding the zero part from run
+$i$, gives $U_i$. Only $i=m$ can shorten the last count.
+
+Set $\Psi(a,u)=F(1+a,u)-F(1,u)$. Direct expansion of the marginal
+and joint entropies in~\eqref{eq:diagonal} gives the contribution
+\[
+ w\{\Psi(A_*,B_m)-\Psi(A_*,B_{m-1})\}.
+\]
+Sum from $m=2$ through 14. Conditional on the lengths, draw the
+counts $k_i$ for $i\ge2$ from $e_{L_{i+2}}$, stopping at the
+first zero. The preceding differences telescope. Equivalently,
+with $Z_{15}=0$, update backwards for $i=14,\ldots,2$ by
+\[
+ Z_i=\begin{cases}0&k_i=0,\\ U_i+V_i Z_{i+1}&k_i>0.\end{cases}
+\]
+The resulting correction is
+\begin{equation}\label{eq:credit}
+ J=\E\left[e_{L_2}(0)e_{L_3}(0)
+      \sum_{k_1>0}e_{L_1}(k_1)\Psi(A_*,Z_2)\right].
+\end{equation}
+This proves Proposition~\ref{prop:run} with the correction. In a
+finite calculation discard counts above 36, and replace a value by
+a lottery of equal mean on adjacent knots
+$(1+j/8)2^k-1$, $0\le j<8$, $0\le k<22$, capping larger values.
+Since $\partial_u\Psi(a,u)=\log_2(1+a/(1+u))$ is nonnegative
+and decreasing, the replacement lowers its expectation. The same
+order holds through all the nonnegative affine updates. Rounding
+positive-knot probabilities down and placing the remainder at zero
+is also conservative.
+
+\subsection{An explicit limiting source}\label{sec:poisson}
+
+The following nine lengths specify a family of ordinary binary
+inputs. At retention $s$ choose $l_i=\lceil a_i/(100s)\rceil$,
+normalizing each of the three weight columns in
+Table~\ref{tab:poisson} separately to form the corresponding row
+of $T$. Use $b(i)=\min(i,2)$ as before.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Run-time law for the lower limit. The mean survivor count
+in type $i$ tends to $a_i/100$. The last three columns are integer
+weights given the preceding group.}
+\label{tab:poisson}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$i$ & $a_i$ & Group 0 & Group 1 & Group 2\\
+\midrule
+0 & 190  & 42025072255 & 32956162189 & 34886763138\\
+1 & 625  & 13137331976 & 19036637542 & 17683960646\\
+2 & 1190 & 7912020267  & 9355405482  & 9122508581\\
+3 & 1945 & 3924921466  & 4758512333  & 4667688725\\
+4 & 2950 & 1269328191  & 1898582721  & 1715975408\\
+5 & 4225 & 345387007   & 554385295   & 497508387\\
+6 & 5665 & 84105978    & 125367763   & 114706083\\
+7 & 7250 & 17475887    & 28996948    & 25368571\\
+8 & 9215 & 3833710     & 5426464     & 4997196\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Lower bound in Theorem~\ref{thm:high}]
+We have $s\bar l\to\bar a=\E(a_i/100)$, and each count law
+converges to $\Pois(a_i/100)$. The finite terms of
+\eqref{eq:outputruns} and~\eqref{eq:credit} converge term by term;
+use $f(a,k)=a^k$ in the ratios as factorials and common powers
+cancel. In~\eqref{eq:debit} the probability of at least $j$ failed
+opposite opportunities is at most $\exp(-j\min_i a_i/100)$.
+The debit is bounded by the first count entropy, uniformly bounded
+by a geometric code at bounded mean. For finitely many pooled
+lengths, $\E 2^N\le\exp(\E N)$ for each binomial count, giving
+uniformly vanishing entropy tails by the same code. Thus truncation
+before passage to the limit is justified.
+
+For clarity, the finite lower evaluation uses the first 190 positive
+coefficients and 17 terms of $(I-E^2)^{-1}$. They are computed by
+\[
+ R_k=\left(A_k+\sum_{i=1}^{k-1} R_i E A_{k-i}\right)(I-E^2)^{-1}.
+\]
+Stop accumulating the pooled intensity at 35. This increases the
+debit since further convolution decreases information in the sum.
+After a run of group $g$, stop with probability $c_g$ or add type
+$j$ with probability $(ET)_{gj}$, moving to $b(j)$. Use
+\eqref{eq:credit} with the knots specified above.
+
+For mean $u$ start the Poisson row with
+$(1-u/2^{160})^{2^{160}}\le e^{-u}$ and use successive count
+ratios, rounding down at 384 fractional bits. Keep 112 bits for
+count entropy, 72 for the nonnegative matrix products and 38 for
+the knot probabilities. The residual count mass $\xi$ is at most
+$2^{-74}$ and the mean at most 160 in the entropy calculation.
+For an upper bound the residual subentropy is at most
+\[
+ \xi\log_2(1/\xi)+\xi+\sqrt{\xi(160^2+160)}
+\]
+by coding a count $j$ in $j+1$ bits and applying Cauchy--Schwarz.
+For a lower bound use the homogeneous entropy of the retained masses.
+Directed evaluation gives
+\begin{align*}
+ O&>3.520639776501608,& D_0&<2.782654748284387,\\
+ J&>0.064557598531057,& \bar a&<6.168172894866656.
+\end{align*}
+Here $O,J$ denote retained lower contributions, and $D_0$ the
+upper debit. Consequently $c_*\ge(O-D_0+J)/\bar a>
+0.130110267728$. This passage uses finite binary channels throughout;
+it does not assign a positive rate to the channel at $d=1$.
+\end{proof}
+
+\subsection{Finite converses near zero deletion}\label{sec:small}
+
+Return to nats and put $r=d/s$. The task is to offset the linear
+part of the flag cost without losing a term of order $d^2\ln(1/d)$.
+Two different steps are needed. A conditional code replaces the
+unknown cut in the trace of a raw prefix. A signed polynomial then
+replaces a cost on consecutive raw sites by an observable function
+of consecutive marks. Its sign is required only on integer spans.
+
+\subsubsection{A conditional code on the subsequence tree}
+
+For a fixed $k$-bit prefix form the tree of distinct subsequences
+ordered by prefix, including the empty string. At $y$ let $a_y,b_y$
+be its numbers of embeddings dropping and keeping the first site.
+Write $j=k-|y|$, $p_y=b_y/(a_y+b_y)$. The probability of this
+emission is $s^kr^j(a_y+b_y)$. The first flag has conditional keep
+probability $p_y$. The emission itself is not known when the trace
+of the rest of the input has been concatenated.
+
+\begin{lemma}[Pooling]\label{lem:pool}
+Suppose $p_y\le p_{yc}$ on every tree edge. Form connected blocks
+with weighted means $q$ of $p_y$, using weights
+$r_f^{k-|y|}(a_y+b_y)$ at a fixed positive fitting odds $r_f$.
+Starting at the leaves, merge a highest-mean child block whenever
+its mean exceeds that of the current block, promoting its children.
+Let $q_y$ be the final mean at $y$. At any actual odds $r$ a
+first-flag code given the entire unread trace has loss at most
+$s^k K_k$ in expectation, where
+\begin{equation}\label{eq:pool}
+ K_k=\sum_y r^{k-|y|}\{-a_y\ln(1-q_y)-b_y\ln q_y\}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use $q_z$ at the longest tree prefix $z$ of the unread trace.
+If the actual emission was $y$, then $z$ extends $y$. Means do not
+increase along the final block tree. If the two blocks differ,
+the entire lower block consists of descendants of $y$, so
+$p_y\le q_z\le q_y$. Otherwise $q_z=q_y$. Given $y$ and the
+raw text, the continuation uses fresh flags. The conditional
+cross entropy at $q_z$ is therefore no larger than at $q_y$,
+by monotonicity to the right of its minimum at $p_y$. A pure block
+charges zero on the only possible outcome. Summing proves the claim.
+\end{proof}
+
+All tree checks are finite. Enumerate embeddings by the recurrence
+following~\eqref{eq:embed}; for each prefix check
+$a_y b_{yc}\ge b_y a_{yc}$ and total embedding count $2^k$.
+Use complement symmetry for prefixes beginning in one. The pooling
+test is by cross multiplication on integer masses. Fitting only
+once and retaining these probabilities is what makes
+\eqref{eq:pool} polynomial in the \emph{actual} odds.
+
+\subsubsection{Opening an integer span}
+
+For a function $f$ on $k\ge2$ letters let $G_j f$ on $k+j$ marks
+sum $f$ over the choices of $j$ omitted interior marks, retaining
+both ends. For a finite list of positive integers $\mathcal A$ set
+\begin{equation}\label{eq:opening}
+ L_{\mathcal A}(i)=\prod_{a\in\mathcal A}(1-i/a)
+     =\sum_j c_j\binom ij,\qquad
+ \mathcal O_{\mathcal A}f=\sum_j c_j r^j G_j f .
+\end{equation}
+The coefficients are the forward differences at zero.
+
+\begin{lemma}[Integer-span sign]\label{lem:span}
+If $f\ge0$ take adjacent root pairs $(a,a+1)$; if $f\le0$
+take such pairs and one additional root at one. Then
+\begin{equation}\label{eq:open}
+ \E_P\mathcal O_{\mathcal A} f\ \ge\
+                     s^{k-1}\E_\mu f(X_1^k).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on the first raw site being retained. A specified
+$k$-tuple starting there and spanning $k+i$ raw sites has
+coefficient $s^{k-1}d^i L_{\mathcal A}(i)$. Indeed, among the $i$
+extra sites choose $j$ to be retained and subsequently omitted.
+The factor $r^j$ restores their deletion probability. Absolute
+summability follows from the geometric tail times a fixed
+polynomial. At $i=0$ the polynomial is one. At positive integers
+each paired product is nonnegative, and the extra root makes the
+second prescription nonpositive. Every nonconsecutive contribution
+is therefore nonnegative.
+\end{proof}
+
+For a list of depths use the first $K_k$ directly. At each following
+depth $k$ with predecessor $h$ use
+\[
+ F_k=K_k-(1+r)^{k-h}K_h,
+\]
+evaluating the shorter function on the prefix. Split $F_k$ by
+sign and use Lemma~\ref{lem:span} on both pieces. Write $W$ for
+the sum of the resulting mark functions. Since $s(1+r)=1$, the
+consecutive terms telescope exactly. With the same rounded $K_h$
+in both occurrences this gives $\E_\mu e_\infty/s\le\E_P W$.
+The final code bounds the entropy given the infinite trace; it is
+not the lower quantity $e_k$ in Lemma~\ref{lem:first}.
+
+When $W$ has span $N$, average the forward and reversed experiment
+and use weights $\exp((W+W^{\rm rev})/2)$ on the binary shift of
+order $N-1$. As in Theorem~\ref{thm:pressure}, a positive vector
+with row ratio at most $\Lambda$ gives
+\begin{equation}\label{eq:point}
+ C(d)\le(s\ln\Lambda-h(d))/\ln2 .
+\end{equation}
+Complementary histories can be identified, giving $2^{N-2}$ states.
+For example, at $d=1/8$ use depths $7,8,10,12,13,14,15$ and
+the following starts of adjacent pairs, respectively:
+\[
+ (1,3,5,7,10,13),\ (2,4,6,9,12),\ (2,4,7,10),\
+ (2,5,8),\ (2,5,8),\ (2,6),\ (3,6).
+\]
+Use the extra root on negative differences only. At span 20 the
+row bound is $182010115813938727905954211532/2^{96}$, giving
+$C(1/8)\le0.506377270367$. This is a point computation, not an
+interpolation rule.
+
+\subsubsection{Closed intervals with a fixed-law inequality}\label{sec:closed}
+
+By~\eqref{eq:first} the necessary bound on the mark side for a
+quadratic coefficient $c$ is
+\begin{equation}\label{eq:budget}
+ h(P)-\ln2+\E_P W\le P_c(r),\qquad
+ P_c(r)=a_*r+c(\ln2)\frac{r^2}{1+r}-r+\ln(1+r).
+\end{equation}
+Indeed substitution and multiplication by $s$ give exactly
+$(D(d)+cd^2)\ln2$ after restoring the entropy terms. Bounding the
+series for $a_*$ through 111 with tail majorant
+$\sum_{j>111}j^2/2^{j+1}$, and using~\eqref{eq:logtest}, gives
+the open interval for $A_1$ in Theorem~\ref{thm:small}.
+
+Write the odds interval as $r=(a+x)/b$, $-1\le x\le1$.
+Fit the probabilities at $a/b$. To avoid a change of sign inside
+the interval write $F_k=B_k+(F_k-B_k)$, where $B_k$ is the
+maximum of zero and the constant coefficient of $F_k$ in $x$
+plus the sum of the absolute values of the other coefficients.
+Open $B_k$ with paired roots and the remainder with the extra root.
+All operations now give a polynomial $W=\sum_i w_i x^i$ on each
+mark window. Where reversal is used, symmetrize this polynomial
+before taking absolute values.
+
+\begin{lemma}[Chord allowance]\label{lem:chord}
+Put $u=(a-1)/b$ and choose $B$ at least
+$(c\ln2-(1+u)/2)/(1+u)^3$. Suppose $3c\ln2>1+r$ on the
+interval. At each endpoint form the edge value
+\begin{equation}\label{eq:allow}
+ \Psi=W-P_c+\max(0,B/b^2-w_2)+\sum_{j\ge3}|w_j| .
+\end{equation}
+If at both endpoints the shift with weights $\exp\Psi$ admits
+a positive vector of maximum row ratio at most 2, then
+\eqref{eq:budget} holds throughout the interval.
+\end{lemma}
+\begin{proof}
+The second derivative $P_c''(r)=(2c\ln2-1-r)/(1+r)^3$ is
+decreasing and at most $2B$. Its chord exceeds the budget by at
+most $B(1-x^2)/b^2$. The quadratic in $W$ contributes
+$-w_2(1-x^2)$ above its chord. Each higher monomial differs from
+its chord by at most one, by parity. Hence $W-P_c$ lies below
+the chord of the two charged endpoints. Each endpoint test implies
+$h(P)-\ln2+\E_P\Psi\le0$ for \emph{every} stationary mark law.
+Apply both tests to the \emph{same} law at the interior odds and
+take the chord combination. Neither the law of an optimizer nor
+the vector used for normalization is interpolated.
+\end{proof}
+
+\lead{Refining a short raw prefix.}
+On the first 28 intervals below, the basic depth is 13. For selected
+nonconstant prefixes use depth 16 on all eight extensions. The
+selection can be generated on indices $0,\ldots,12$ as follows.
+For $1\le j\le13$ and $1\le i\le\min(j,12)$, delete index $j$
+from the full index list if present and index $i$ from the list
+$1,\ldots,12$. Match the first eleven entries in increasing order
+from the two lists. Put zero at 0 and one at $i$, and copy the
+letter from the earlier to the later index of each match. Use
+these words and their complements. On the remaining nonconstant
+prefixes put the difference equal to zero, \emph{retaining} the
+shorter cost.
+
+For a constant prefix of length $m=13$ use a run estimate. Put
+$F_0(j)=j\ln j$, $F_0(0)=0$, $R(j)=F_0(j)-F_0(j-1)$. If the
+initial raw run has finite length $l\ge m$ and $K$ drops, the
+conditional drop probability given $K$ is $K/l$, and
+$\E h(K/l)\le dR(l)$ because $h(x)/x$ decreases. From the initial
+mark run length $N'$ predict a drop with probability
+\[
+ d^2+(1-d^2)(1-N'/l)_+ .
+\]
+Since $N'\ge l-K$, the extra loss on keeps is at most
+$-\ln(1-d^2)\le1.1d^2$. Extra loss on a drop requires that the
+first opposite bit also be deleted and costs at most
+$2d^2\ln(1/d)$ in expectation. Independently,
+$e_\infty\le d(1+\ln(1/d))$. With the first site retained the
+initial mark run length $L$ dominates $J=1+\Bin(l-1,s)$.
+The bounds $R(j+1)-R(j)\le2/j$ and
+$\E(1/J)=(1-d^l)/(ls)$ give $\E[R(l)-R(J)]\le2r$.
+
+Thus for lower deletion endpoint $d_-$ replace the constant-prefix
+entry of $K_m$ by
+\[
+ r(1+r)^{m-1}\{R(m)+r(3.1+2\ln(1/d_-))\},
+\]
+and add the affine mark price $rT(L)$, where $T(j)=0$ through
+$m$, $T(j)=R(j)-R(m)$ for $m<j\le51$, and
+$T(j)=1+\ln(1/d_-)-R(m)$ from 52 onwards. To check the cap,
+apply the preceding estimate to the increasing function $R$
+truncated at $1+\ln(1/d_-)$; the loss under shortening only
+decreases. The bound by $h(d)$ covers a constant ray. Reversing
+the direction of counting a constant run does not change its tail
+probabilities by stationarity. The shift can therefore store the
+ending age through 52, and the affine term needs no chord allowance.
+
+\lead{Finite checks.}
+The first 37 intervals in odds are
+\[
+ \left[\frac{i}{72\cdot2^j},\frac{i+1}{72\cdot2^j}\right],
+ \qquad j=8,7,\ldots,0,\quad i=4,5,6,7,
+\]
+bisecting the interval $(j,i)=(1,4)$. They cover
+$1/4609\le d\le1/10$. For $j\ge2$ use depths $(13,16)$ with
+starts $(1)$ at depth 13 for $j\ge5$ and $(1,3)$ otherwise, and
+no paired roots at depth 16. For the remaining nine intervals use
+depths $(7,10,12,14)$ with starts
+\[
+\begin{array}{ll}
+ (1,3,5,7,9),\ (2,4,6),\ (2,4),\ (2)
+    & j=1\ \text{or}\ i=4,\\
+ (1,3,5,7,10),\ (2,4,7),\ (2,5),\ (3)
+    & j=0,\ i>4 .
+\end{array}
+\]
+Take $B=3/4$ and $c=1.741640$. The last sixteen intervals use
+$b=144$ and the data of Table~\ref{tab:roots}, with the sharper
+$B$ of Lemma~\ref{lem:chord} rounded upward. They use the reversal
+average. All sixteen final intervals follow the exact root schedules checked by \texttt{verify/bounds.py}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Starts of adjacent root pairs for the sixteen final odds
+intervals. Semicolons separate successive depths. At every depth
+after the first, the negative part has an additional root at one.
+Ranges in the first column advance by two.}
+\label{tab:roots}
+\begin{tabular}{@{}rP{.83\linewidth}@{}}
+\toprule
+$a$ & Starts\\
+\midrule
+\multicolumn{2}{@{}l}{Depths $6,8,10,12,13$; $c=1.779$}\\
+17 & $1,3,5,7,9,12;\quad2,4,6,9;\quad2,4,7;\quad2,5;\quad2,5$\\
+19 & $1,3,5,7,9,13;\quad2,4,6,9;\quad2,4,7;\quad2,5;\quad2,6$\\
+\midrule
+\multicolumn{2}{@{}l}{Depths $6,8,10,12$; $c=1.779$}\\
+21 & $1,3,5,7,11;\quad2,4,6,10;\quad2,4,8;\quad2,6$\\
+23 & $1,3,5,7,11;\quad2,4,7,10;\quad2,5,8;\quad3,6$\\
+25 & $1,3,5,8,11;\quad2,4,7,10;\quad2,5,8;\quad3,6$\\
+27 & $1,3,5,8,11;\quad2,4,7,11;\quad2,5,9;\quad3,7$\\
+29--33 & $1,3,5,8,12;\quad2,4,7,11;\quad2,5,9;\quad3,7$\\
+35 & $1,3,5,8,12;\quad2,4,7,12;\quad2,5,10;\quad3,8$\\
+\midrule
+\multicolumn{2}{@{}l}{Depths $5,6,7,8,9,10,11$; $c=1.764999$}\\
+37 & $1,3,5,7,10,15;\ 2,4,6,9,14;\ 2,4,7,12;\ 2,4,7,12;\ 2,5,10;\ 2,5,10;\ 3,8$\\
+39 & $1,3,5,7,11,15;\ 2,4,6,10,14;\ 2,4,7,12;\ 2,4,8,12;\ 2,5,10;\ 2,6,10;\ 3,8$\\
+41 & $1,3,5,8,11,15;\ 2,4,7,10,14;\ 2,4,7,12;\ 2,5,8,12;\ 2,5,10;\ 3,6,10;\ 3,6,11$\\
+43 & $1,3,5,8,11,16;\ 2,4,7,10,15;\ 2,4,8,12;\ 2,5,8,13;\ 2,6,10;\ 3,6,11;\ 4,8$\\
+45--47 & $1,3,5,8,11,16;\ 2,4,7,10,15;\ 2,5,8,13;\ 2,5,8,13;\ 3,6,11;\ 3,6,11;\ 4,9$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For reproducibility, use integer log scale $T=2^{96}$ throughout
+the endpoint calculation. Round each loss up by~\eqref{eq:logtest},
+reuse it in every polynomial, and subtract a downward budget in
+\eqref{eq:allow}. Compute the forward differences in~\eqref{eq:opening}
+as rational numbers; if implementing $G_j$ by successive single
+omissions divide by $j!$. For the exponential divide the argument
+by 16, apply the degree-24 bound of Section~\ref{sec:highdata}
+and square up four times. For a negative argument take the
+reciprocal of a lower positive approximation. On the complementary
+shift with these upper edge integers $A_{ij}$, start with all
+$v_i=T$. Form $y_i=\sum_j A_{ij}v_j$. Accept only if
+$v_i>0$ and $y_i\le2Tv_i$ for all $i$; otherwise replace $v_i$
+by $\lfloor Ty_i/\max y\rfloor$. The 106 endpoint tests succeed
+within 128 passes each. In particular the tests do not presume
+that iteration converges. Lemma~\ref{lem:chord} now covers all
+three closed ranges, except for the approach to zero.
+
+\subsubsection{All remaining dyadic intervals}\label{sec:tiny}
+
+Let $2^{-q-1}\le d\le2^{-q}$ with $q\ge12$, put $n=4q$,
+$r_0=1/4095$, and set
+\[
+ a=1.0013,\quad b=0.807,\quad \rho=0.5006,\quad
+ g=0.0015,\quad \eta=0.001 .
+\]
+We give the argument down to zero because a finite interval mesh
+alone cannot preserve the linear constant there.
+
+\lead{The one-deletion term.}
+Group~\eqref{eq:increment} by the emitted string and the number
+$j$ of drops. Let $S_{kj}$ be the sum, over the resulting strings,
+of the total embedding count times the mutual information of the
+two endpoint flags in their empirical two-by-two table. The
+increment is $s^k\sum_j r^j S_{kj}$. The first term is
+\[
+ A_k=S_{k1}=(R(k)-R(k-1))\ind{\text{the word is constant}},
+\]
+since a single drop can move without changing the trace only
+within a run. Apply roots $1,2$ to this term, whose Newton
+coefficients are $1,-1,1$, and use no roots on the remaining
+nonnegative terms. With $L$ the initial mark run length this gives
+\begin{align}
+ \E_\mu e_n/s &\le r\E_P R(\min(L,n))+r^2\E_P V,
+                                                    \label{eq:tinyV}\\
+ V&=\sum_{k=2}^n\left\{-G_1 A_k+rG_2 A_k+
+                  \sum_{j=2}^{k-1}r^{j-2}S_{kj}\right\}.\notag
+\end{align}
+Here $S_{kj}$ on the right is evaluated on marks. Each of the
+positive and negative sums in $V$ is bounded in absolute value
+by $1.05 n(1+\ln n)$. In fact the negative part is at most
+$nR(n)$, the second omission at most $rn^2 R(n)/2$. Lift each
+of the remaining terms to depth $n$ by multiplication by
+$(1+r)^{n-k}$, which adds only nonnegative coefficients. Forgetting
+the emitted word at a given count bounds coefficient $j$ of
+$s^{-n}e_n$ by
+$\binom nj h(j/n)\le\binom{n-1}{j-1}(1+\ln n)$. Summing from
+$j=2$ and dividing by $r^2$ costs at most
+$n(1+\ln n)(1+r)^{n-2}$. The stated bound follows at $q=12$
+and the multiplicative corrections decrease thereafter.
+
+\lead{A renewal predictor with an entropy surplus.}
+Define $G(j)=\sum_{i=1}^j R(\min(i,n))$ and
+\[
+ \lambda=a_*r+br^2,\qquad w_j=2^{-j}\exp(rG(j)-\lambda j).
+\]
+These weights sum to at most one. Indeed $G(j)\le j\ln j$
+and $\sum_{j\ge1} j2^{-j}=2$, so the linear terms of the
+exponential sum contribute at most $-2br^2$. For
+$z_j=G(j)-(a_*+br)j$ the remaining terms are at most
+$2r^2\sum_{j\ge1}\rho^j z_j^2/4$, since
+$\exp(r(1+\ln n))\le2\rho$. For $j=1,2$ use $G(j)=j\ln j$;
+for $j\ge3$ use $\ln3\le G(j)/j\le\ln j$. With
+$0.893<a_*+br<0.894$ the finite check is
+\[
+ \frac14\sum_{j=1}^{99}\rho^j j^2
+ \max\{0.894-\ln j,\ln j-0.893\}^2
+       +\frac58\rho^{100}100^4<0.807 .
+\]
+For the tail use $z_j^2\le j^4$ and ratio less than $3/5$.
+
+At age $i$ stop the run with probability $1/v_i$ where
+$v_i=\sum_{j\ge i}w_j/w_i$. The successive weight ratios are
+between $e^{-\lambda}/2$ and $\exp(r(1+\ln n))/2$. Both binary
+transition probabilities are between $(2-a)/2$ and $a/2$.
+The log probability of the transition to age $i'$ is at least
+\[
+ -\ln2-\lambda+rR(\min(i',n))+\ln v_{i'}-\ln v_i .
+\]
+For continuation this is an identity; for a switch use
+$w_1v_1\le1$. The forecast is constant at ages beyond the cap.
+Let $\delta$ be the mean conditional relative entropy from the
+actual next-mark law given the full past to this forecast.
+Telescoping bounded log ratios and using stationarity of the run
+tails gives
+\begin{align}
+ h(P)-\ln2+r\E_P R(\min(L,n))&\le\lambda-\delta,
+                                                    \label{eq:slack}\\
+ \E_P B&\le \frac{k\delta+\sup_i\ln\E_i e^{uB}}u
+                    \qquad(u>0).                    \label{eq:variational}
+\end{align}
+The second line holds for any function $B$ of the next $k$ marks,
+where $\E_i$ starts the forecast at a given color and age.
+It follows by tilting its conditional $k$-step law by $\exp(uB)$
+and using the relative entropy chain rule from that same past.
+
+\lead{A signed estimate of the second-order term.}
+Let $\E_0$ denote the fair independent mark law. We need
+\begin{equation}\label{eq:forest}
+ \E_0 S_{kj}\le
+ 2^{j+1-k}\binom{k-2}{j-1}\binom{k-1}{j-1}/j .
+\end{equation}
+For clarity, in an endpoint table with entries $x,y,z,u$ in row
+order, $yz-xu$ counts strictly separated pairs of embeddings.
+In a pair with opposite first and last flags, cancel pairs that
+have an equal-count interior cut by exchanging their tails at
+the first such cut. This is a bijection with the pairs counted
+by $xu$, which must meet since the initial lead has to change
+sign before the final tie. For total $M$ and nonzero margins,
+the chi-squared bound on $M$ times mutual information is
+$M(yz-xu)^2$ divided by the product of the four margins. The
+row product and the column product are each at least $yz-xu$
+and at least $M-1$. The bound is therefore at most $2(yz-xu)$;
+degenerate margins have zero information.
+
+Ignoring colors, there are $\binom{k-2}{j-1}^2$ pairs of interior
+omission lists with the two endpoint choices fixed. Reflection
+at the first interior tie exchanges the subsequent increments,
+counting the discarded pairs by
+$\binom{k-2}{j-2}\binom{k-2}{j}$. The difference equals the
+binomial product in~\eqref{eq:forest} divided by $j$. For a
+separated pair each matched letter position points strictly
+forward, with at most one incoming and one outgoing edge. These
+paths impose $k-j$ independent fair equalities. Multiplication
+by $2^{j-k}$ proves~\eqref{eq:forest}.
+
+For $j=2$ through $k=26$ use the actual endpoint tables instead:
+for each separated pair propagate the two free initial letters
+along its paths, fold by complement and remove duplicate words.
+Group all double omissions of each remaining word by the emitted
+text. The sum of $yz-xu$ over zero-headed words is
+$(k-1)(k-2)$, a check that every contributing table has been
+included. Evaluate the information by~\eqref{eq:logtest}. Write
+$B_{kj}$ for the right side of~\eqref{eq:forest}. Uniform
+positive upper and negative magnitude lower estimates under the
+forecast are respectively
+\begin{align*}
+ P_+={}&\sum_{k=3}^{26} a^k\E_0 S_{k2}
+ +\tfrac52 a^{27} B_{27,2}
+ +\sum_{k=4}^{80}a^k\sum_{j=3}^{k-1}r_0^{j-2} B_{kj}\\
+ &+\frac{2a}{r_0}\frac{0.55^{80}}{0.45}
+ +\frac{r_0 a^4}{(1-a/2)^3}<1.092051055,\\
+ P_-={}&\sum_{k=2}^{20}(2-a)^{k+1}(k-1)2^{1-k}
+                  (R(k)-R(k-1))>1.202165386 .
+\end{align*}
+Indeed the forecast distorts a word of length $k$ between the
+factors $(2-a)^k$ and $a^k$. For the two-drop tail the ratio is
+less than $3/5$. For $k>80$ majorize the binomial products by
+the square of the binomial sum at $\sqrt{2r_0}$, using
+$a(1+\sqrt{2r_0})^2<1.1$. The remaining terms use
+$\E_0G_j A_k=\binom{k+j-2}j 2^{1-k}(R(k)-R(k-1))$.
+Taking $u=2(n+2)$ gives $|ur^2V|\le g$; hence
+$e^x\le1+x+\eta|x|$ on the required range. Equation~\eqref{eq:variational}
+now gives
+\begin{equation}\label{eq:charged}
+ \E_P r^2 V\le\delta/2+J_0 r^2,\qquad
+ J_0=(1+\eta)P_+-(1-\eta)P_-<-0.10782011 .
+\end{equation}
+
+\lead{The unobserved tail.}
+At a fixed raw ray draw two independent posterior masks given its
+infinite trace. Exchange their prefixes at the first positive
+equal-count cut by $n$, if any. Both masks still spell the same
+output, both counts at $n$ are unchanged, and this involution
+preserves the conditional law: condition on the two counts and the
+two tails, when compatible finite prefixes of a given count have
+equal prior weights. The new first flag agrees with the independent
+copy except possibly on nonmeeting. If $p_x$ denotes the probability
+of nonmeeting averaged over the trace, disclosure of a disagreement
+bit costs at most $h(p_x)$ here: on nonmeeting the first flags
+necessarily differ. The independent copy is conditionally independent
+of the original count. Giving that count recovers the finite trace,
+whose continuation is fresh. Thus $e_\infty-e_n\le h(p_x)$.
+
+Let $U_{nj}$ count lagging masks on the first $n$ sites with $j$
+drops admitting a strictly leading prefix match. The lagging mask
+drops the first site and the leading one keeps it with at most
+$j-1$ drops in total. Averaging out the posterior restores each
+fresh mask marginal. The directed path argument just used gives
+\[
+ p_x\le2s^n\sum_j r^j U_{nj},\qquad
+ \E_0 U_{nj}\le 2^{j-n}\binom{n-1}{j-1}
+                                      \sum_{i<j}\binom{n-1}i .
+\]
+Use $h(p)\le n(\ln2)p+2^{-n}$, obtained by the binary log-sum
+inequality, and the trivial $e_\infty\le h(d)$. The nonnegative
+function
+\[
+ B=\min\left\{s^{-n}h(d),\
+          2n(\ln2)\sum_j r^j U_{nj}+s^{-n}2^{-n}\right\}
+\]
+therefore has $\E_P B\ge\E_\mu(e_\infty-e_n)/s$ by retaining
+just consecutive sites in~\eqref{eq:open}. Bounding the last
+binomial sum by $n^{j-1}$ gives
+\[
+ \E_0 B\le[4n(\ln2)r\exp(2n^2r)+s^{-n}]\,2^{-n}
+                 <3\cdot2^{-n}.
+\]
+Here $2nB\le1/2$ and the actual likelihood factor
+$\exp(nr(1+\ln n))<5/4$. Apply~\eqref{eq:variational} with
+$u=2n$ and $e^x\le1+2x$ for $0\le x\le1/2$ to obtain
+$\E_P B\le\delta/2+8\cdot2^{-n}$. All the estimates depending
+on $q$ hold at 12 by direct substitution: maximal odds more
+than halve at each step, and each of $n,n+2,1+\ln n,1+q\ln2$
+grows by at most $13/12$, with $(13/12)^4<2$.
+
+\begin{proof}[Completion of Theorem~\ref{thm:small}]
+The two charges of $\delta/2$ cancel precisely the surplus
+in~\eqref{eq:slack}. Since $8\cdot2^{-n}/r^2\le32\cdot2^{-24}$,
+the coefficient in~\eqref{eq:budget} is sufficient if
+\[
+ c\ge\frac{(b+J_0+32\cdot2^{-24})(1+r_0)+1/2+r_0/6}{\ln2}.
+\]
+This follows by expanding $(1+r)(r-\ln(1+r))\le r^2/2+r^3/6$.
+The displayed right side is strictly below $1.730359$.
+The dyadic interval overlaps the finite calculation since
+$1/4609<1/4096$. Lemma~\ref{lem:fair} supplies the matching linear
+lower bound. These quadratic coefficients are uniform bounds, not
+estimates of the exact second-order coefficient.
+\end{proof}
+
+\subsection{Assembly of the all-rate enclosure}\label{sec:assembly}
+
+At a single deletion probability one may intersect all available
+intervals. To bound the error on an \emph{open} interval one must
+also check what is lost on leaving either endpoint. We give the
+inputs and the interval calculation separately. All rates in this
+calculation are in bits.
+
+\begin{inputB}[Base cells]
+The archived base table for this enclosure partitions $[0,1]$
+into $5\,229$ cells. In a row with endpoints $a,b$ the two rational
+coefficients $\ell_0,u_0$ in the lower and upper ratio columns
+satisfy $\ell_0\le S(d)\le u_0$ for $a<d<b$. They are one-sided
+transports of the indicated lower and upper certificates. At a
+shared endpoint we use the row on the right.
+\end{inputB}
+
+\begin{inputE}[Endpoint certificates]
+Table~\ref{tab:points} gives the additional inequalities
+$l_q\le C(q)$ and $C(q)\le u_q$, where present. The lower at
+$1/2$ follows from~\eqref{eq:halflower}; the upper there is the
+archived physical-gap bound, rounded up before any further entropy
+deduction. The last two uppers follow from
+Table~\ref{tab:pressures}. The remaining entries use the individual
+input and converse calculations, not a fit to the 24 comparisons.
+\end{inputE}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Point inputs for the comparison. The two panels form one
+list. Entries are integers in units of $10^{-12}$ bits per raw
+site; a dash supplies no constraint. Divide by $1-q$ before
+transporting either column.}
+\label{tab:points}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrr@{\qquad}rrr@{}}
+\toprule
+$q$ & $10^{12}l_q$ & $10^{12}u_q$ & $q$ & $10^{12}l_q$ & $10^{12}u_q$\\
+\cmidrule(r){1-3}\cmidrule(l){4-6}
+1/40 & 839136111305 & -- & 11/20 & -- & 107498985239\\
+1/20 & 730296546485 & 730485164909 & 3/5 & -- & 89250048708\\
+557/8192 & 665316096891 & -- & 5/8 & -- & 80234617619\\
+3/40 & 642248006407 & -- & 13/20 & -- & 72950626685\\
+1/10 & 568230286641 & 569247480332 & 7/10 & -- & 60956590997\\
+1/8 & 504918518029 & 506832515459 & 29/40 & 45263755254 & --\\
+3/20 & 450244084518 & 453564321611 & 3/4 & 40230871125 & 49315539718\\
+7/40 & 402738831271 & 408673044987 & 31/40 & 35293361357 & --\\
+1/5 & 361272359440 & 364733153724 & 4/5 & 30815092050 & 38163085995\\
+9/40 & 324930552833 & 329716149648 & 33/40 & 26174416207 & --\\
+1/4 & 292954030655 & 297457811152 & 17/20 & 21943174343 & 28238572946\\
+11/40 & 264703964457 & 273189098287 & 6/7 & -- & 26762424995\\
+3/10 & 239640782953 & 246028732243 & 7/8 & 17901730796 & --\\
+13/40 & 218203430398 & 223825745175 & 9/10 & 14091117057 & --\\
+7/20 & 198486188222 & 204537717790 & 37/40 & 10293227371 & --\\
+3/8 & 180816985791 & 187394244581 & 19/20 & 6760805069 & --\\
+2/5 & 164906592498 & 172448584003 & 39/40 & 3299651205 & --\\
+17/40 & 150550930137 & -- & 99/100 & 1310999848 & --\\
+9/20 & 137589183954 & 145942935094 & 118/119 & -- & 1564837783\\
+19/40 & 125405767090 & -- & 128/129 & -- & 1443532212\\
+1/2 & 115623002522 & 120062582281 & & &\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:enclosure}]
+Split the base cells at the additional points, giving $5\,238$
+intervals. On the interior of each resulting $[a,b]$ put
+\begin{equation}\label{eq:cell}
+ \ell=\max\left\{\ell_0,0.130110267728,\max_{q\ge b}\frac{l_q}{1-q}\right\},
+ \qquad
+ u=\min\left\{u_0,\min_{q\le a}\frac{u_q}{1-q}\right\},
+\end{equation}
+omitting empty lists. At a point of division use $a=b=d$ in
+the tests on $q$. By Lemma~\ref{lem:transport} and the lower
+limit in Theorem~\ref{thm:high}, $L(d)=s\ell$ is a lower bound
+and $su$ an upper bound. For $U(d)$ take the minimum of $su$
+and the applicable comparison curves $D(d)+c d^2$, with $c=1.88$
+through $1/10$ and $c=1.84$ from $1/10$ through $1/5$.
+Theorem~\ref{thm:small} licenses both. In particular, using the
+point itself in both tests gives
+\[
+ L(1/2)=0.115623002522,\qquad U(1/2)=0.120062582281 .
+\]
+Just to its right the lower certificate at $1/2$ no longer applies.
+
+Without a curved upper the supremum and integral of the radius on
+one open cell are respectively
+\begin{equation}\label{eq:cellarea}
+ \frac{(1-a)(u-\ell)}2,\qquad
+ \frac{(b-a)(2-a-b)(u-\ell)}4 .
+\end{equation}
+For a curved upper divide the cell into eight equal parts. On
+each part bound $D(d)+cd^2$ above by its chord and below by its
+tangent at the midpoint $m$. Indeed its second derivative is
+$1/(d\ln2)+2c>0$; at zero take $d\log_2 d=0$. The tangent is
+\[
+ 1-m/\ln2-cm^2+d\big(\log_2m+1/\ln2-A_1+2cm\big).
+\]
+Use~\eqref{eq:logtest} with 32 terms at scale $2^{96}$, round
+the base-two logs out to multiples of $10^{-17}$ and use the
+interval in~\eqref{eq:Aone} for $A_1$. Take the minimum with
+$su$ \emph{after} making each affine bound. Split again at an
+interior crossing with that line. Subtract $s\ell$, halve, and
+use endpoint maxima and trapezoid areas on the resulting pieces.
+The point tests can only improve the corresponding right limits.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Interval calculation for $j/10\le d<(j+1)/10$. The
+supremum column is rounded up in units of $10^{-10}$, the two
+integral columns outwards in units of $10^{-13}$. Counts precede
+the eightfold subdivision.}
+\label{tab:areas}
+\begin{tabular*}{.88\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$j$ & Cells & $10^{10}\sup e$ & \multicolumn{2}{c}{$10^{13}\int e(d)\,{\rm d}d$}\\
+\cmidrule(l){4-5}
+ & & & Lower & Upper\\
+\midrule
+0 & 1794 & 22641779 & 708863615 & 708864045\\
+1 & 896 & 59873036 & 3552309679 & 3552309767\\
+2 & 797 & 60376022 & 4832583962 & 4832583963\\
+3 & 696 & 68114064 & 5574427235 & 5574427236\\
+4 & 487 & 67929285 & 6015287085 & 6015287086\\
+5 & 307 & 66618167 & 5664251303 & 5664251304\\
+6 & 200 & 58365995 & 5046770519 & 5046770520\\
+7 & 33 & 56529642 & 5010927272 & 5010927273\\
+8 & 21 & 41247338 & 3287242667 & 3287242668\\
+9 & 7 & 25046972 & 1302236222 & 1302236223\\
+\midrule
+ & 5238 & 68114064 & 40994899559 & 40994900085\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:areas} gives the integral bound. The largest
+unrounded value in~\eqref{eq:cellarea} occurs on the cell
+\[
+ (a,b)=\left(\frac{341}{1000},\frac{1403}{4096}\right),\qquad
+ (\ell,u)=\left(\frac{67369457}{218750000},
+                 \frac{53730223000}{163489358701}\right).
+\]
+Taking $d\downarrow a$ within this cell gives the fraction
+in~\eqref{eq:radius}. Thus this is a supremum over the whole
+interval, not a maximum over the displayed query points.
+Achievability follows from the operational characterization in
+Section~\ref{sec:operational}.
+\end{proof}
+
+\section{Infinite memory of every optimal input}\label{sec:memory}
+
+This section proves Theorem~\ref{thm:memory} and Corollary~\ref{cor:loss}
+for every real interior deletion probability $0<d<1$ (survival rate $q=1-d$),
+with no ergodicity, primitivity, or full-support assumption on the attaining
+stationary law $\mu$ and no dependence on the numerical certificates of
+Sections~\ref{sec:reverse}--\ref{sec:lower}. The entire argument is
+mechanized in Lean~4 under \code{DeletionCapacity.Structural}
+(\code{Part1Theorem.lean}: \code{part1\_operational}, \code{marker\_minors},
+\code{marker\_gap}, and \code{run\_gap}).
+
+\subsection{Constrained extreme-point selection, analytic inputs, and the gap bill}\label{sec:calibration}
+
+Let $\mu$ be any stationary input law attaining $C(d)$
+(Proposition~\ref{prop:attainment}), and let $z\in\words$ be any finite
+raw word with $\mu(z)>0$. Write $K_z^\mu(x,y)=\mu(xzy)$ for the raw-marker
+Hankel matrix over all finite rectangular restrictions. Suppose for
+contradiction that $\rank_{\R} K_z^\mu \le r < \infty$.
+
+\lead{Constrained extreme-point selection preserving rank (\code{FrameClosure.lean}: \code{RankLE.cesaro\_optimal}).}
+Because minors are nonlinear in $\mu$, passing directly to an arbitrary
+ergodic component does not automatically preserve a rank bound. Instead,
+choose an invertible maximal minor of $K_z^\mu$ of size at most $r$
+(\code{FiniteRankBridge.lean}) and fix its finite interpolation weights,
+producing a marker frame $F$ whose fixed linear row identities remain
+valid even if the rank drops. Consider the compact convex set
+$\mathcal F_q(F)$ of all stationary laws $\nu$ attaining $C(d)$ and
+obeying the fixed linear row identities of $F$ (\code{compact\_face}).
+Maximize the continuous linear functional $\nu\mapsto\nu(z)$ over
+$\mathcal F_q(F)$ and pick an extreme point $\nu$ of the compact
+maximizing slice (\code{MarkerFrame.select}). Then $\nu(z)\ge\mu(z)>0$,
+$\rank_{\R} K_z^\nu \le r$, and $\nu$ is Ces\`aro-independent
+(\code{MarkerFrame.extreme\_cesaro}): for any past word $x$, any weak$^*$
+limit $v$ of the gap-averaged shifted rows $y\mapsto \frac1N\sum_{m<N}\nu(x\,\cdot^m\,y)$
+is a stationary sublaw satisfying $0\le v\le\nu$, total mass $\nu(x)$,
+and the fixed linear row identities of $F$. The two normalized stationary
+laws $\nu_{\pm} = \nu \pm (v - \nu(x)\nu)$ are nonnegative, obey $F$, and
+are dominated by $2\nu$, hence are optimal by \code{Optimal.of\_dom} and
+maximize $\cdot\mapsto\cdot(z)$ because their midpoint $\nu$ does;
+extremality of $\nu$ forces $v=\nu(x)\nu$ without conditioning on null
+cylinders.
+
+\lead{Channel-level analytic definitions and unconditional inputs (\code{CutCost.lean}, \code{AnalyticInputs.lean}).}
+For a word $x\in\words$, let $W_q(x)$ be its deletion trace law and
+$N_q(x)=H_2(W_q(x))$ its output entropy. Write
+$\mathrm{cut}_q(i, x_1 x_2) = N_q(x_1) + N_q(x_2) - N_q(x_1 x_2)$
+(for $|x_1|=i$), $\mathrm{fee}(a)=\log_2(1+a)$,
+$\mathrm{bill}_q(P) = \sum_x P(x)\,N_q(x)$, and let
+$\mathrm{gapTV}_q(P,Q)$ be the total variation distance between the
+deletion-output mixtures induced by $P$ and $Q$. Let $\mathrm{score}_q(\nu, x)$
+denote the mean under $W_q(x)$ of $-\log_2 \nu_{\mathrm{out}}(y)$ minus
+$N_q(x)$, where $\nu_{\mathrm{out}}$ is the survivor-output cylinder law
+(strictly positive on every finite word, \code{SurvivorSupport.lean}).
+A normalized nonnegative consistent exterior cylinder table $R(l,r)$ is
+$B$-dominated ($B\ge1$) if $R(l,\emp)\le B\nu(l)$ and
+$R(\emp,r)\le B\nu(r)$ for all words $l,r$; we write
+\code{Fits}~$\nu\,R\,\eta\,P$ ($0<\eta\le1$) when
+$\eta R(l,r) \le \nu(l x r)$ for \emph{every} word $x$ in the support of
+$P$ and all exteriors $l,r$. For every $d\in(0,1)$ and every optimal
+stationary law $\nu$, there exists a uniform constant $K=K(d)>0$
+satisfying all three properties simultaneously:
+\begin{enumerate}
+\item \emph{Dominated cut bound (\code{CutBound}).} Whenever $P$ on
+  $\{0,1\}^{i+j}$ has front or back marginal $w$-dominated by $\nu$
+  ($w P_{\mathrm{side}} \le \nu_{\mathrm{side}}$, $0<w\le1$),
+  $\sum_x P(x)\,\mathrm{cut}_q(i, x) \le K + \mathrm{fee}(\log_2(1/w))$.
+\item \emph{Score upper and second-moment bounds (\code{ScoreTail}).}
+  Every word $x\in\words$ satisfies $\mathrm{score}_q(\nu, x) \le |x|\,C(d) + K$,
+  and every $n\ge0$ satisfies
+  $\E_\nu[(\mathrm{score}_q(\nu, X^n) - n C(d))^2] \le K$.
+\item \emph{Gap-bill inequality (\code{GapBill}).} For any two filling
+  laws $P, Q$ on $\{0,1\}^t$ and any $B$-dominated consistent exterior
+  table $R$ satisfying both \code{Fits}~$\nu\,R\,\eta\,P$ and
+  \code{Fits}~$\nu\,R\,\eta\,Q$,
+  \[
+    \bigl|\mathrm{bill}_q(Q) - \mathrm{bill}_q(P)\bigr|
+    \;\le\; K + 2\,\mathrm{fee}(\log_2 B)
+      + 2\,\mathrm{gapTV}_q(P, Q)\bigl(K(t+1) + \log_2(1/\eta)\bigr).
+  \]
+\end{enumerate}
+
+\lead{Uniform bill ceiling on close aligned families (\code{FrameClosure.lean}: \code{MarkerFrame.bounded\_bill}).}
+For an empty arc or an arc $w$ ending in $z$, write the slot $z w$,
+conditional mass $p_w = \nu(zw)/\nu(z)$, multiplicative operator $T(w)$
+on the $r$-dimensional frame space, and normalized action
+$D(w) = p_w^{-1} T(w)$ (uniformly bounded in operator norm by $K_F$).
+Fix constants $0<\gamma\le1$, $b\ge1$, $D\ge0$. Suppose at window length
+$t$ there exist an arc $v$, a nonnegative scalar $u\ge0$, and $a\ge1$
+satisfying $u p_v \ge \gamma$ and $K_F \|u T(v)\| \le b$ (without
+requiring $u$ itself to be uniformly bounded or $v$ to be viable), such
+that every support slot $zw$ of $P$ and $Q$ admits a weight
+$s_w\in[0,a]$ with $K_F \|u T(v) - s_w T(w)\| \le \gamma/2$. Subtracting
+the reference allowance from the scaled slot measure and normalizing
+(\code{CommonExterior.lean}) yields a single consistent exterior table
+$R$ for that window with $c_0 = \nu(z)\gamma/2$,
+$B = \max(1, b/c_0)$, and $\eta = c_0 / a$ satisfying both
+\code{Fits}~$\nu\,R\,\eta\,P$ and \code{Fits}~$\nu\,R\,\eta\,Q$.
+Whenever $\mathrm{gapTV}_q(P,Q)(t+1)\le D$ and
+$\mathrm{gapTV}_q(P,Q)\log_2 a \le D$, \code{GapBill} yields a single
+uniform $O(1)$ ceiling $M = M(\nu, F, \gamma, b, D)$ independent of $t$
+and $a$ such that
+\begin{equation}\label{eq:billceiling}
+  \bigl|\mathrm{bill}_q(Q) - \mathrm{bill}_q(P)\bigr| \le M.
+\end{equation}
+This comparison acts directly against $\nu$ through $R$ and constructs no
+new stationary process.
+
+\subsection{Packet-hiding contradiction and uniform gaps}\label{sec:contradiction}
+
+\begin{proof}[Proof of Theorem~\ref{thm:memory} and Corollary~\ref{cor:loss}]
+Let $\nu$ be the Ces\`aro-independent optimal law with $\nu(z)>0$ and
+$\rank_{\R} K_z^\nu \le r$ supplied by \code{RankLE.cesaro\_optimal}, and
+let $F$ be a marker frame for $\nu$ (reselected after any rank drop).
+Ces\`aro independence supplies a finite menu of connecting bridges with
+positive join factor $c_B\in(0,1]$ (\code{FiniteRankBridge.lean}), while
+positive capacity $C(d)>0$ together with linking and repeatability yields
+two repeatable, both-color, equal-period, non-rotation-equivalent viable
+loops and a packet zone (\code{Part1Closure.lean}, \code{PacketHiding.lean}).
+
+Choose an even parity-amplification depth $m$ beating the zone-size
+exponent, set $k = 4m+1$, $\gamma = c_B^k$, and choose readiness exponent
+$L>0$, $b = K_F\,\mathrm{bound}(k)$, and $D = \max(1, L/\ln 2)$ before
+fixing any blocklength. This fixes the uniform ceiling $M$ in
+\eqref{eq:billceiling}. Covering the compact ball of normalized frame
+actions by finitely many small cells and pigeonholing
+(\code{MarkerFrame.align}) yields a fixed header $h$, density $\theta>0$,
+and \emph{arbitrarily large} (frequent) aligned indices $n$ admitting an
+eligible aligned packet family of size at least $\theta b_n$.
+
+For each of the finitely many header/pattern designs,
+\code{Packet.Zone.contrast} (\code{PacketHiding.lean}) yields positive
+bill slope $c>0$ and intercept $C$ so that, for all sufficiently large
+$n$ admitting an eligible set of size $\ge\theta b_n$, there exist
+equal-length filling laws $P_n, Q_n$ on $\{0,1\}^{t_n}$ supported on the
+aligned packet configurations satisfying
+\[
+  \mathrm{gapTV}_q(P_n, Q_n)\,(t_n + 1) \le 1
+  \qquad\text{and}\qquad
+  \mathrm{bill}_q(Q_n) - \mathrm{bill}_q(P_n) \ge c\,n - C > M.
+\]
+Intersecting this finite family of eventual thresholds with the frequent
+sequence of aligned indices (\code{ha.and\_eventually hall} in
+\code{Part1Closure.lean}) picks an aligned index $n$ simultaneously
+above every eventual threshold. Fixing the pattern via
+\code{MarkerFrame.build\_tail} and \code{MarkerFrame.freeze} gives the
+close-family condition with exponential weight bound $a_n = \exp(L t_n)$,
+so \code{close\_weights} bounds
+$\mathrm{gapTV}_q(P_n, Q_n)\log_2 a_n \le D$ from
+$\mathrm{gapTV}_q(P_n, Q_n)(t_n+1)\le 1$. Applying
+\code{MarkerFrame.bounded\_bill} yields
+$M < \mathrm{bill}_q(Q_n) - \mathrm{bill}_q(P_n) \le M$
+(\code{MarkerFrame.violate}), a contradiction. Thus no attaining
+stationary law has finite raw-marker Hankel rank at any supported word
+$z$, establishing \eqref{eq:minor} for every $m\ge1$ (\code{InfiniteRank.minor},
+including $z=\emp$).
+
+The exclusions in Corollary~\ref{cor:loss} follow immediately:
+\begin{itemize}
+\item A stationary binary Markov chain of order $k$ satisfies
+  $\rank_{\R} K_\emp^\mu \le 2^k$ (\code{PredictiveRank.lean}).
+\item A stationary edge-emitting hidden Markov source on $S$ finite hidden
+  states satisfies $\rank_{\R} K_\emp^\mu \le S$, with no primitivity or
+  irreducibility assumption.
+\item A run-length Markov source of order $k$ with $S$ finite auxiliary
+  labels (\code{RunLengthMarkov.lean}, allowing unbounded run lengths)
+  splits the intensity of each exact flanked colored run history
+  $\mathrm{flank}(b, h)$ over $\mathrm{Fin}\,S$ labels at its final cut
+  and advances jointly via a kernel depending only on the last $k$ run
+  lengths, the next bit color, and the single current label. At any
+  flanked run context $z = \mathrm{flank}(b, c)$ with $|c| \ge k$,
+  \code{RunLengthMarkov.marker\_rank\_le} proves
+  $\rank_{\R} K_z^\mu \le S$ without assuming finite ordinary predictive
+  rank at $z=\emp$.
+\end{itemize}
+
+For the uniform positive gaps (\code{marker\_gap} and \code{run\_gap}):
+\begin{itemize}
+\item For fixed $z$, $\tau>0$, and $r\in\N$, the set
+  $\{\mu : \mu(z)\ge\tau,\ \rank_{\R} K_z^\mu \le r\}$ is weak$^*$-closed
+  (each $(r+1)\times(r+1)$ minor is a continuous polynomial in finitely
+  many cylinder probabilities). By compactness of stationary laws and
+  upper semicontinuity of $\mu\mapsto I(\mu; d)$, any sequence approaching
+  $C(d)$ has a convergent subsequence whose limit attains $C(d)$ inside
+  the class, contradicting Theorem~\ref{thm:memory}.
+\item For fixed run-memory order $k$ and label budget $S$ (with no bound
+  on run length, \code{Part1Closure.lean}: \code{run\_gap\_of\_inputs}),
+  we do \emph{not} assume the run-length Markov class is closed. Let
+  $(\mu_j)$ be any sequence admitting \code{RunLengthMarkov}~$(\mu_j, k, S)$
+  with $I(\mu_j; d)\to C(d)$, and pass to a weak$^*$-convergent
+  subsequence $(\mu_{j_m})\to\mu^\star$ attaining $C(d)>0$. Because zero
+  bit-switch intensity forces order-one constant-bit blocks of entropy at
+  most $1$ bit (rate $0 < C(d)$), $\mu^\star$ assigns positive
+  probability to some exact flanked run context $z = \mathrm{flank}(b, c)$
+  of length $|c| = k$. By Theorem~\ref{thm:memory} (\code{marker\_minors}),
+  $K_z^{\mu^\star}$ has a nonzero $(S+1)\times(S+1)$ minor; by continuity
+  of cylinder probabilities (\code{InfiniteRank.persists}), that same
+  minor is nonzero for $\mu_{j_m}$ for all sufficiently large $m$,
+  contradicting \code{RunLengthMarkov.marker\_rank\_le}
+  ($\rank_{\R} K_z^{\mu_{j_m}} \le S$).
+\end{itemize}
+\end{proof}
+
+\lead{Window hierarchy and causal Bellman duality.}
+The Lean~4 development also formalizes the finite-horizon window
+hierarchy (\code{WindowHierarchy.lean}, \code{CausalBellman.lean},
+\code{SplitObstruction.lean}, and \code{RawMinorization.lean}). Writing
+$a_j, b_j$ for the successive conditional entropy increments of the first
+$j$ output marks without and with the full input revealed, the supremum
+$A_j = \sup_\mu (1-d)(a_j - b_j)$ satisfies $A_j \downarrow C(d)$ with
+$0 \le A_j - C(d) \le \log_2(1+j)/j$. The penalized two-horizon statistic
+$\theta_m$ sandwiches $A_m - A_{2m}$ between $(1-d)\theta_m^2$ and
+$(1-d)(2\theta_m - \theta_m^2)$, so exponential convergence of $A_m$ to
+$C(d)$ is equivalent to exponential decay of $\theta_m$. Whether that
+exponential decay holds remains an open question.
+
+\section{Finite-length codes at half deletion}\label{sec:codes}
+
+Shannon capacity $C(d)$ is an asymptotic quantity governing the maximum
+rate as the block length $n\to\infty$. At finite block length $n$ and a
+prescribed target block-error probability, achievable payloads must be
+compared against finite-length converse ceilings~\cite{finiteLength2026}
+rather than directly against $n C(d)$.
+
+Table~\ref{tab:finitelength} summarizes explicit code benchmarks at
+$d=1/2$ and target block-error rate (BLER) $10^{-3}$. The explicit codes
+satisfy the $10^{-3}$ BLER target on held-out Monte Carlo trials; these
+are empirical error measurements rather than analytical theorems. By
+contrast, the finite-length converse ceilings upper-bound every length-$n$
+code with average block-error probability at most $10^{-3}$, and the last
+column scales our asymptotic capacity enclosure $[L(1/2), U(1/2)]$ by $n$
+strictly for orientation.
+
+\begin{table}[ht]
+\centering
+\caption{Finite-length code benchmarks at $d=1/2$ and target BLER $10^{-3}$, separated from the asymptotic capacity range $n[L(1/2), U(1/2)]$.}
+\label{tab:finitelength}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+Length $n$ & Payload bits & Rate & Converse ceiling & Share of ceiling & $n[L(1/2), U(1/2)]$\\
+\midrule
+$1{,}000$ & $80$ & $0.0800$ & $119$ & $67\%$ & $115.6\text{--}120.1$\\
+$10{,}000$ & $915$ & $0.0915$ & $1{,}187$ & $77\%$ & $1{,}156.2\text{--}1{,}200.7$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\section{Formalization and independent verification}\label{sec:formal}
+
+Because this work combines structural theorems, analytical reductions, and
+large finite certificates, we strictly separate what is checked by the
+Lean~4 kernel from what is verified by exact integer and rational
+arithmetic.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of kernel-checked Lean~4 theorems in \code{DeletionCapacity}. All 53,479 declarations across 628 modules depend only on \code{[propext, Classical.choice, Quot.sound]} with zero \code{sorry} and no custom axioms.}
+\label{tab:lean}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}P{.42\linewidth}P{.54\linewidth}@{}}
+\toprule
+Lean~4 theorem & Certified statement\\
+\midrule
+\code{Structural.part1\_operational} & Stationary capacity attainment and infinite raw-marker Hankel rank at every supported word for every $0<d<1$ (no ergodicity or full-support premise).\\
+\code{Structural.marker\_gap}, \code{run\_gap} & Uniform positive rate loss for every fixed marker rank bound and every fixed run-length Markov order and label budget.\\
+\code{Upper.BelowFifth.sharpened} & $C(d) \le 0.19898959(1-d)$ for all $d\in[4/5,1)$.\\
+\code{Upper.BelowFifth.limsup\_lt} & $\limsup_{d\to1^-} C(d)/(1-d) < 1/5$.\\
+\code{Upper.ThreeQuarters.sharpened} & $C(d) \le 0.208220991(1-d)$ for all $d\in[3/4,1)$.\\
+\code{Upper.SmallDSharp05.sharpened}, \code{SmallDSharp10} & Certified small-deletion upper anchors at $d=1/20$ and $d=1/10$.\\
+\code{Upper.Bounds.all\_d} & Six-anchor upper envelope on $(0,1)$ at $d\in\{1/20,1/10,1/2,13/20,3/4,4/5\}$.\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\lead{Lean~4 kernel verification.}
+The self-contained Lean~4 package (\code{deletion-channel/lean4/},
+Lean~\code{v4.35.0-rc3} with pinned Mathlib) formalizes operational
+capacity from scratch without position markers, proves Dobrushin's
+equivalence \code{operational\_eq\_infoRate} and stationary attainment
+\code{stationary\_attainment}, and verifies every theorem in
+Table~\ref{tab:lean}. Running \code{MasterAudit.lean} inspects all
+$53{,}479$ declarations across $628$ local and vendored modules and
+confirms that every declaration depends solely on the three standard
+axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound},
+with no \code{sorry}, no \code{native\_decide}, and no custom axioms.
+The six-anchor Lean envelope \code{Bounds.all\_d} is substantially looser
+than the numerical enclosure of Theorem~\ref{thm:enclosure} (for example,
+certifying $C(1/2)\le 0.24$ in Lean versus $0.1200626$ numerically).
+
+\lead{Exact integer and rational verification.}
+The reverse-window upper certificates and small-deletion interval bands
+underlying Theorems~\ref{thm:enclosure}, \ref{thm:high}, and~\ref{thm:small}
+are checked independently by the standard-library Python verifier
+\code{verify/bounds.py} (while the sharper lower-bound point certificates
+and multi-billion-row shards beyond the shipped $d=0.70$ anchor are
+archived externally outside standard Git repository limits), using zero floating-point operations together with the C++20/OpenMP regenerators
+\code{middle.cpp} and \code{guarded.cpp}. On a clean checkout,
+\code{python3 -B -I -O verify/bounds.py --only p070} replays the full
+$d=0.70$ anchor ($6{,}146{,}048$ rows, $13{,}810$ gap tests, $966$
+pressure states) in seconds, and \code{--only bands} replays the
+small-deletion rational interval covers and dyadic tail. The complete
+multi-billion-row high-deletion sweep ($2{,}018{,}574{,}336$ inequalities
+for $0.186215697(1-d)$ and $5{,}249{,}695{,}744$ inequalities for
+$0.184825(1-d)$) uses externally archived row shards exceeding standard
+Git repository limits.
+
+\bibliographystyle{unsrt}
+\bibliography{paper}
+\end{document}

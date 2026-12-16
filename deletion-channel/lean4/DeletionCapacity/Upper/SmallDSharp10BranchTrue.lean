@@ -1,0 +1,13 @@
+import DeletionCapacity.Upper.SmallDSharp10Spectrum
+
+set_option maxHeartbeats 0
+set_option maxRecDepth 100000
+set_option exponentiation.threshold 2000000
+noncomputable section
+namespace DeletionCapacity.Upper.SmallDSharp10
+open BdcUpper BDCFormal
+
+theorem branch_true : Spectral.words 10 (fun u => validRow (true::u)) = true := by
+  decide +kernel
+
+end DeletionCapacity.Upper.SmallDSharp10

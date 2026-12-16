@@ -1,0 +1,192 @@
+\RequirePackage{fix-cm}
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage[scale=0.88]{FiraMono}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{slate700}{HTML}{334155}
+\definecolor{slate600}{HTML}{475569}
+\definecolor{slate500}{HTML}{64748B}
+\definecolor{slate300}{HTML}{CBD5E1}
+\definecolor{slate200}{HTML}{E2E8F0}
+\definecolor{slate50}{HTML}{F8FAFC}
+\definecolor{indigo950}{HTML}{1E1B4B}
+\definecolor{indigo700}{HTML}{4338CA}
+\definecolor{indigo600}{HTML}{4F46E5}
+\definecolor{indigo300}{HTML}{A5B4FC}
+\definecolor{indigo50}{HTML}{EEF2FF}
+\definecolor{teal700}{HTML}{0F766E}
+\definecolor{teal600}{HTML}{0D9488}
+\definecolor{rose700}{HTML}{BE123C}
+\definecolor{rose600}{HTML}{E11D48}
+\definecolor{rose200}{HTML}{FECDD3}
+\definecolor{rose50}{HTML}{FFF1F2}
+\definecolor{amber800}{HTML}{92400E}
+\definecolor{amber700}{HTML}{B45309}
+\definecolor{amber50}{HTML}{FFFBEB}
+
+\tikzset{
+  every node/.style={font=\fontsize{10.5}{13}\selectfont, text=slate700,
+                     inner sep=8pt, outer sep=0pt},
+  heading/.style={font=\fontsize{11}{14}\selectfont\bfseries, text=ink},
+  why/.style={font=\fontsize{10}{12}\selectfont\bfseries, text=indigo700},
+  labeltext/.style={font=\fontsize{10}{12}\selectfont},
+  lefttext/.style={anchor=west, xshift=-8pt},
+  card/.style={rounded corners=7pt, line width=1.05pt,
+    preaction={fill=ink, fill opacity=0.045,
+               transform canvas={yshift=-1.4pt}}},
+  game/.style={card, draw=indigo700, fill=indigo50!65},
+  exact/.style={card, draw=amber700, fill=amber50!75},
+  badge/.style={circle, draw=white, line width=1.8pt, minimum size=17pt,
+                inner sep=0pt, font=\fontsize{10.5}{12}\selectfont\bfseries,
+                text=white, fill=indigo600},
+  pill/.style={rounded corners=5pt, inner xsep=8pt, inner ysep=3pt,
+               font=\fontsize{10}{12}\selectfont\bfseries, text=white},
+  case/.style={pill, minimum width=25pt, minimum height=12.5pt,
+               inner xsep=3pt, inner ysep=1pt, rounded corners=4pt,
+               font=\fontsize{9}{11}\selectfont\bfseries},
+  arrow/.style={-{Stealth[length=6.2pt,width=4.8pt]}, line width=1.4pt,
+                shorten <=2.5pt, shorten >=2.5pt, draw=indigo700},
+  mini/.style={arrow, line width=0.95pt, shorten <=1.6pt, shorten >=1.6pt,
+               -{Stealth[length=4.5pt,width=3.6pt]}},
+  chip/.style={fill=white, draw=indigo300, rounded corners=3pt,
+               line width=0.8pt, inner sep=0pt, minimum height=17pt,
+               font=\fontsize{10}{12}\selectfont\bfseries, text=indigo950}
+}
+\newcommand{\outcome}[5]{%
+  \node[case, fill=#3] at (#1,#2) {#4};
+  \node[labeltext, lefttext, text=#3] at ({#1+0.59},#2) {#5};
+}
+\newcommand{\yes}[3]{\outcome{#1}{#2}{teal700}{YES}{#3}}
+\newcommand{\no}[3]{\outcome{#1}{#2}{rose700}{NO}{#3}}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \path[draw=slate200, fill=white, line width=0.85pt, rounded corners=10pt]
+    (0,0) rectangle (15.60,12.95);
+
+  \node[lefttext, text=ink, font=\fontsize{14}{17}\selectfont\bfseries]
+    at (0.50,12.30) {Two routes to uncomputability};
+  \yes{10.32}{12.30}{$M$ halts}
+  \no{13.10}{12.30}{$M$ loops}
+  \node[lefttext, text=slate600] at (0.50,11.74)
+    {Can we approximate capacity? Can we decide whether a bound is tight?};
+
+  \node[pill, fill=indigo600, anchor=west] (routeA) at (0.50,11.08) {ROUTE A};
+  \node[heading, text=indigo700, anchor=west] at (routeA.east)
+    {Additive capacity gap \enspace$\cdot$\enspace Broadcast and noisy channels};
+
+  % An unbounded computation becomes a finite game, not a simulation.
+  \draw[card, draw=slate300, fill=slate50] (0.50,6.80) rectangle (4.20,10.45);
+  \node[badge, fill=slate600] at (0.93,10.49) {1};
+  \node[heading] at (2.35,9.89) {Halting problem};
+  \node at (2.35,9.39) {Program $M$};
+  \begin{scope}[shift={(2.35,8.59)}]
+    \fill[white] (-1.32,-0.28) rectangle (1.32,0.28);
+    \fill[indigo600] (-0.264,-0.28) rectangle (0.264,0.28);
+    \draw[slate500, line width=0.7pt] (-1.32,-0.28) rectangle (1.32,0.28);
+    \foreach \x in {-0.792,-0.264,0.264,0.792}
+      \draw[slate500] (\x,-0.28) -- (\x,0.28);
+    \foreach \i/\digit/\colour in {-2/1/ink,-1/0/ink,0/1/white,1/1/ink,2/$\cdots$/ink}
+      \node[font=\fontsize{11}{13}\selectfont\ttfamily\bfseries, text=\colour]
+        at ({0.528*\i},0) {\digit};
+    \fill[indigo600] (0,-0.34) -- (-0.14,-0.54) -- (0.14,-0.54) -- cycle;
+  \end{scope}
+  \yes{1.54}{7.70}{\textbf{halts}}
+  \no{1.54}{7.18}{\textbf{loops}}
+  \draw[arrow] (4.20,8.62) -- (4.95,8.62);
+
+  \draw[game] (4.95,6.80) rectangle (9.65,10.45);
+  \node[badge] at (5.38,10.49) {2};
+  \node[heading] at (7.30,9.89) {Tailored 2-player game};
+  \node[why] at (7.30,9.39) {No need to wait for $M$};
+  \node at (7.30,8.89) {Finite $\mathbb F_2$-linear quiz};
+  \node[chip, draw=indigo600, inner xsep=8pt, minimum height=15pt]
+    (ref) at (7.30,8.32) {Referee};
+  \foreach \i/\x in {1/5.75,2/8.85}{
+    \node[circle, minimum size=15pt, inner sep=0pt, fill=indigo600, text=white,
+          font=\fontsize{10}{12}\selectfont] (p\i) at (\x,8.32) {$P_{\i}$};
+    \draw[mini] (ref) -- (p\i);
+  }
+  \yes{5.75}{7.70}{permutations win}
+  \no{5.75}{7.18}{score $\le 1/2$}
+  \draw[arrow] (9.65,8.62) -- (10.40,8.62);
+
+  \draw[game] (10.40,6.80) rectangle (15.10,10.45);
+  \node[badge] at (10.83,10.49) {3};
+  \node[heading] at (12.75,9.89) {$n$ parallel checks};
+  \node[why] at (12.75,9.39) {Gap survives correlation};
+  \node[labeltext] at (12.75,8.89) {Finite classical codebooks};
+  \foreach \x/\slot in {11.35/1,12.05/2,12.75/3,13.45/\cdots,14.15/n}
+    \node[chip, minimum width=14pt, minimum height=13pt]
+      at (\x,8.27) {$\slot$};
+  \draw[indigo600, line width=0.8pt] (11.35,8.51) to[bend left=12] (13.45,8.51)
+                                     (12.05,8.51) to[bend left=12] (14.15,8.51);
+  \yes{11.16}{7.70}{$v_n \ge u^n$ (some $n$)}
+  \no{11.16}{7.18}{$v_n \le (u/4)^n$ (all $n$)}
+
+  \draw[arrow, rounded corners=5pt]
+    (12.75,6.80) -- (12.75,6.48) -- (3.925,6.48) -- (3.925,5.95);
+  \node[why, fill=white, inner ysep=1pt] at (8.34,6.48)
+    {Embed the test in a fixed channel table};
+
+  \draw[game] (0.50,3.16) rectangle (7.35,5.95);
+  \node[badge] at (0.93,5.91) {4};
+  \node[heading] at (3.925,5.50) {Hidden-game channel};
+  \node[why] at (3.925,5.00) {Wins unlock masked payloads};
+  \node[chip, draw=slate300, minimum width=0.95cm] (win) at (1.25,4.32) {Win};
+  \node[chip, draw=indigo600, minimum width=1.50cm] (hash) at (2.92,4.32) {Hash $F_i$};
+  \node[chip, draw=teal700, text=teal700, minimum width=3.00cm]
+    (out) at (5.57,4.32) {$(q_i,F_i,c_i{\oplus}F_i(a_i))$};
+  \draw[mini] (win) -- (hash);
+  \draw[mini] (hash) -- (out);
+  \node at (3.925,3.58) {Rational $W$ \enspace$\cdot$\enspace $B=L+\log_2 u$};
+  \draw[arrow, draw=rose700] (7.35,4.55) -- (8.25,4.55);
+
+  \draw[card, draw=rose700, fill=rose50!70] (8.25,3.16) rectangle (15.10,5.95);
+  \node[badge, fill=rose600] at (8.68,5.91) {5};
+  \node[heading] at (11.675,5.50) {Uncomputable capacity gap};
+  \fill[teal600] (8.83,3.95) rectangle (9.36,5.06);
+  \fill[rose600] (10.52,3.95) rectangle (11.05,4.37);
+  \fill[rose200!55] (9.36,4.37) rectangle (10.52,5.06);
+  \draw[rose700, dashed] (9.36,5.06) -- (10.52,5.06)
+                         (9.36,4.37) -- (10.52,4.37);
+  \draw[slate500, line width=0.7pt] (8.68,3.95) -- (11.20,3.95);
+  \node[why, text=rose700] at (9.94,4.72) {1 bit};
+  \node[labeltext] at (9.94,3.57) {$\times\,m \Rightarrow m$ bits};
+  \yes{11.72}{4.97}{$C_\Sigma(W)\ge B$}
+  \no{11.72}{4.45}{$C_\Sigma(W)< B-1$}
+  \node[labeltext] at (13.03,3.99) {Group $m>2\varepsilon$ uses};
+  \node[pill, fill=rose600, inner ysep=2pt] at (13.03,3.53) {No fixed-$\varepsilon$ solver};
+
+  % Independent exact-equality reduction; no additive gap is claimed here.
+  \node[pill, fill=amber700, anchor=west] (routeB) at (0.50,2.46) {ROUTE B};
+  \node[heading, text=amber800, anchor=west] at (routeB.east)
+    {Exact thresholds \enspace$\cdot$\enspace Noiseless coding};
+  \draw[amber700, dashed, line width=0.7pt] (9.60,2.46) -- (11.67,2.46);
+  \node[pill, fill=amber50, text=amber800, draw=amber700, dashed, anchor=east]
+    at (15.10,2.46) {NO KNOWN GAP};
+
+  \draw[exact] (0.50,0.40) rectangle (4.72,2.04);
+  \node[heading] at (2.61,1.70) {Matroid recognition};
+  \node[labeltext] at (2.61,1.22) {Almost-entropic rank?};
+  \node[why, text=rose700] at (2.61,0.74) {Known undecidable};
+  \draw[arrow, draw=amber700] (4.72,1.22) -- (5.42,1.22);
+
+  \draw[exact] (5.42,0.40) rectangle (9.78,2.04);
+  \node[heading] at (7.60,1.70) {Circuit graph};
+  \node[labeltext] at (7.60,1.22) {Storage $\leftrightarrow$ broadcast};
+  \node[why, text=amber800] at (7.60,0.74) {$\beta{=}k\Leftrightarrow$ almost entropic};
+  \draw[arrow, draw=amber700] (9.78,1.22) -- (10.48,1.22);
+
+  \draw[exact] (10.48,0.40) rectangle (15.10,2.04);
+  \node[heading] at (12.79,1.70) {Noiseless thresholds};
+  \node[labeltext, text=amber800] at (12.79,1.22)
+    {Index $\beta{=}k$? \quad Net $C{=}1$?};
+  \node[labeltext, text=amber800] at (12.79,0.74)
+    {2UC $C_2{=}v$? \quad MD $S{=}a{+}k$?};
+\end{tikzpicture}
+\end{document}

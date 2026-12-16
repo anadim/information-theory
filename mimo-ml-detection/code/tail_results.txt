@@ -1,0 +1,14 @@
+N,rho,case,trials,ML_word_disagreements
+10,100,ordinary,32,0
+10,100,pairs,32,0
+12,144,ordinary,32,0
+12,144,pairs,32,0
+16,256,ordinary,32,0
+16,256,pairs,32,0
+N,rho,case,trials,ML_word_disagreements
+10,100,ordinary,32,0
+10,100,pairs,32,0
+12,144,ordinary,32,0
+12,144,pairs,32,0
+16,256,ordinary,32,0
+16,256,pairs,32,0

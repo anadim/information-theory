@@ -1,0 +1,2675 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,longtable,geometry}
+\geometry{margin=1in}
+\ifdefined\XeTeXversion
+  % Neither the bracket nor the colon aliases shared with mathtools are used.
+  \usepackage[warnings-off={mathtools-overbracket,mathtools-colon}]{unicode-math}
+\fi
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Optimal Bit- and Block-Error Detection for Gaussian MIMO at Every SNR in Sub-Cubic Time},
+  pdfauthor={},pdfcreator={LaTeX},bookmarksdepth=2,
+  pdfsubject={Uniform relative error rates and arithmetic complexity for square binary Gaussian channels}
+}
+\title{Optimal Bit- and Block-Error Detection for Gaussian MIMO at Every SNR in Sub-Cubic Time}
+\author{}
+\date{}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\lead}[1]{\par\addvspace{.55\baselineskip}\noindent\textbf{#1}\enspace\ignorespaces}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\colswidth}
+\setlength{\tabcolsep}{5pt}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\LTpre}{.6\baselineskip}
+\setlength{\LTpost}{.6\baselineskip}
+\setlength{\LTcapwidth}{.95\textwidth}
+\renewcommand{\arraystretch}{1.09}
+\raggedbottom
+\clubpenalty=6000
+\widowpenalty=6000
+\displaywidowpenalty=4000
+\allowdisplaybreaks[1]
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}\LARGE\bfseries\@title\par\end{center}}
+\makeatother
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\bit}{\mathrm{bit}}
+\newcommand{\ml}{\mathrm{ML}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\F}{\mathrm{F}}
+\newcommand{\Hdist}{d_{\mathrm H}}
+\newcommand{\lp}{\ln_+}
+\DeclareMathOperator{\sgn}{sign}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sech}{sech}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\rank}{rank}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+How much computation does it take to recover $n$ signs from
+$y=\sqrt{\rho/n}\,Hx^\star+w$, with a known Gaussian matrix and Gaussian
+noise? The question goes back four decades to multiuser detection in
+1986 and to the multiple-antenna channel theory of
+1998--1999~\cite{multiaccess1986,antennas1998,capacity1999}. Exact
+maximum likelihood (ML) is NP-hard in the worst case~\cite{hardness1989}.
+It minimizes the chance of any error, whereas posterior majority
+minimizes the expected fraction of wrong bits.
+
+Sphere decoding can take exponential time. Linear and semidefinite
+detectors, approximate message passing and replica formulas give
+performance guarantees at fixed parameters. A cubic-time algorithm
+reaches the leading block-recovery threshold $2\ln n$~\cite{recovery2026}.
+None of these results controls both errors relatively at every
+signal-to-noise ratio (SNR). At superlinear SNR even a strict one-bit
+local minimum can cost a superexponential factor in bit risk.
+
+We construct one deterministic, bounded-work detector whose two ensemble
+error rates, each divided by its own optimum, converge to one uniformly
+over $\rho>0$. At $\rho=2\ln n-\ln\ln n+c$ its exact recovery probability
+converges to $\exp(-e^{-c/2}/(2\sqrt{\pi}))$. Worst-case arithmetic work
+is $O_\varepsilon(n^{11/4+\varepsilon})$ for every $\varepsilon>0$,
+or $O(n^{7/2}\log^2 n)$ with dense products. Expected work is
+$O(n^2\log n)$.
+
+We select soft bit estimates on held-out observations, correct signs in
+parallel and enumerate near ties at the transition. A spectral list
+recovers weak directions at linear SNR. Beyond it, pinning three signs
+reduces the problem to rescaled feasibility with an $(n-1)$-row Newton
+system, or a signed linear lift at extreme SNR. The exact one-bit
+genie risk $\E Q(\sqrt{\rho\chi_n^2/n})$ sets the accuracy required
+of every stage.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+At an SNR of $\ln n$, a good receiver makes a vanishing fraction of
+errors and almost never recovers the whole word. At an SNR of $n^2$,
+even a proof of correctness outside an event of probability $e^{-10n}$
+does not guarantee a good bit-error rate. Both examples concern the
+same channel. The difference is the size of the error probability
+against which we must measure the receiver.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{channel-mimo.png}
+\caption{The real binary multiple-input multiple-output (MIMO) channel.
+The dimension marked $N$ is $n$ throughout. The receiver observes
+$H,y,\rho$, not the transmitted signs or the noise.}
+\label{fig:channel}
+\end{figure}
+
+\subsection{Two losses, one decision}
+Let $x^\star$ be uniform on $\{-1,1\}^n$, let $H\in\R^{n\times n}$ and
+$w\in\R^n$ have independent standard normal entries, and take all three
+objects independent. We use the following equivalent observations:
+\begin{equation}\label{eq:channel}
+ y=\sqrt{\rho/n}\,Hx^\star+w,\qquad
+ A=H/\sqrt n,\quad v=y/\sqrt\rho=Ax^\star+w/\sqrt\rho,\quad t=\rho/n .
+\end{equation}
+The SNR $\rho$ is positive and in linear units. Write
+$f(x)=\|v-Ax\|^2$. Given $H,y,\rho$, the posterior probability of $x$
+is proportional to $\exp(-\rho f(x)/2)$. For a decision $D$ write
+\[
+ B_D=\frac1n\E\Hdist(D,x^\star),\qquad P_D=\PP(D\ne x^\star),
+\]
+where $\Hdist$ counts differing signs. Both averages include the matrix,
+word and noise. The posterior-majority word $\widehat x_{\bit}$ takes
+the sign of each posterior mean; the joint ML word $\widehat x_{\ml}$
+minimizes $f$. The first rule minimizes $B_D$ and the second minimizes
+$P_D$, by conditioning on the observations~\cite{multiuser1998}.
+
+For example, posterior masses $(.35,.34,.01,.30)$ in the order
+$(++,+-,-+,--)$ give the answers $+-$ and $++$, respectively.
+This occurs on an open set of channels and observations: any strictly
+positive two-sign table has log mass equal to a constant plus
+$h^\top x+J_0x_1x_2$. Choose $A^\top A$ positive definite with
+off-diagonal entry $-J_0/\rho$ and solve $\rho A^\top v=h$.
+The strict preferences persist under perturbation. Thus a proof of
+agreement with ML alone would start from the wrong bit benchmark.
+
+\begin{theorem}[Uniform detection]\label{thm:uniform}
+There is a deterministic detector $\widehat x$ with a finite work cap
+depending only on $n$ such that
+\begin{equation}\label{eq:uniform}
+ \lim_{n\to\infty}\sup_{\rho>0}
+ \max\left\{\frac{B_{\alg}}{B_{\bit}}-1,\,
+             \frac{P_{\alg}}{P_{\ml}}-1\right\}=0 .
+\end{equation}
+Here $\alg$ denotes $\widehat x$. Its exact-real arithmetic costs are
+given in Table~\ref{tab:work}. The mean bound is uniform in $\rho$.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Work on a square channel. Only the last row averages over inputs.}
+\label{tab:work}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+Arithmetic implementation and range & Operations\\
+\midrule
+Worst case, matrix product exponent $\omega$ &
+ $O_\varepsilon(n^{\omega+1/2+\varepsilon})$\\
+Worst case, $\omega\le 9/4$ & $O_\varepsilon(n^{11/4+\varepsilon})$\\
+Worst case, conventional dense products & $O(n^{7/2}\log^2 n)$\\
+Worst case through $\rho=n^{9/10}$ & $O(n^2\log\log n)$\\
+Mean, either implementation, all $\rho>0$ & $O(n^2\log n)$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+For every tolerance, the dimension from which the two relative errors
+are below that tolerance is independent of the SNR. The statement is
+neither pointwise in $H$ nor a ratio of random error counts. We count
+real arithmetic, comparisons, square roots and scalar elementary
+functions at unit cost. The exponent concerns any fixed
+$\varepsilon>0$; choosing $\varepsilon<1/4$ gives sub-cubic work.
+No claim about word length, numerical conditioning or finite-precision
+complexity is implicit.
+
+\subsection{The accuracy scale and the transition}
+Let $Q(z)=\PP(Z\ge z)$ for $Z$ standard normal, and define
+\begin{equation}\label{eq:genie}
+ g_n(\rho)=\E Q\left(\sqrt{\rho\chi_n^2/n}\right),\qquad
+ r_n=2\ln n-\ln\ln n,\qquad
+ \lambda(c)=\frac{e^{-c/2}}{2\sqrt\pi}.
+\end{equation}
+The random variable $\chi_n^2$ is the sum of squares of $n$ independent
+standard normals. A receiver told all but one bit makes an error on
+that bit with probability exactly $g_n$. At growing SNR this lower
+bound gives the whole first-order bit risk.
+
+\begin{theorem}[Error laws]\label{thm:laws}
+For every sequence $\rho\to\infty$,
+\begin{equation}\label{eq:equiv}
+ B_{\alg}\sim B_{\bit}\sim B_{\ml}\sim g_n(\rho)
+ \sim \frac{(1+\rho/n)^{-n/2}}{\sqrt{2\pi\rho/(1+\rho/n)}} .
+\end{equation}
+If $\rho-r_n\to c\in\R$, the error counts of $\widehat x$ and
+$\widehat x_{\ml}$ converge in distribution to a Poisson variable of
+mean $\lambda(c)$. In particular,
+\begin{equation}\label{eq:curve}
+ \PP(\widehat x=x^\star),\ \PP(\widehat x_{\ml}=x^\star)
+ \ \longrightarrow\ \exp\left(-\frac{e^{-c/2}}{2\sqrt\pi}\right).
+\end{equation}
+If $\rho-r_n\to-\infty$, both block-error probabilities tend to one.
+If $\rho-r_n\to+\infty$, both are asymptotic to $n g_n(\rho)$ and
+tend to zero.
+\end{theorem}
+
+At bounded SNR the limit of $B_{\bit}$ instead involves an effective
+scalar noise variance; see Proposition~\ref{prop:fixed}. In the
+opposite direction there is a stronger comparison than convergence of
+the two ratios. Define
+\[
+ \mathcal E_n(\rho)=
+ \frac{\PP(\widehat x\ne\widehat x_{\ml})}{g_n(\rho)}
+ +\frac{B_{\alg}}{B_{\bit}}-1 .
+\]
+
+\begin{corollary}[Linear and superlinear SNR]\label{cor:tail}
+For any fixed $c_0>0$, uniformly for $\rho\ge c_0 n$,
+$\mathcal E_n(\rho)\le e^{-\Omega_{c_0}(n)}$. In particular this holds
+at every fixed linear multiple of $n$. Along $\rho/n\to\infty$ the
+exponent constant can be taken absolute.
+\end{corollary}
+
+\subsection{How the detector changes with the data}
+Use natural logarithms unless indicated. The following integers and
+threshold specify the routing:
+\begin{equation}\label{eq:scales}
+ L=\lceil\log_2 n\rceil,\quad K=1+\lceil\log_2 L\rceil,\quad
+ J=\max\{4,\lceil(\ln n)^{1/10}\rceil\},\quad
+ R_n=\max\{n^{9/10},n/J\}.
+\end{equation}
+Table~\ref{tab:route} gives the order of decisions. There is no
+choice of a program based on a limiting value of $t$. The first four
+rows return a word immediately. In the last three rows the same
+cheap tests precede all matrix factorizations.
+
+\begin{table}[htbp]
+\centering
+\caption{Routing for large $n$. The last three rows apply only after
+rejection and exhaustion of the capped tree.}
+\label{tab:route}
+\small
+\begin{tabular}{@{}P{.285\textwidth}P{.425\textwidth}P{.225\textwidth}@{}}
+\toprule
+SNR range & Decision or list & Main comparison\\
+\midrule
+$0<\rho\le L/8$ &
+Choose among soft estimates and a corrected word on held-out rows &
+Posterior majority\\
+$L/8<\rho<4L/3$ &
+Parallel corrections on all rows & Genie bit risk\\
+$4L/3\le\rho<6L$ &
+Correct, then free at most $L$ nearly tied signs & ML word\\
+$6L\le\rho<R_n$ &
+Correct until at most one exceptional site remains & Genie vector\\
+\midrule
+$\rho\ge R_n$, $t<J^{1/64}$ &
+Search in weak singular directions, then refine & ML word\\
+$t\ge J^{1/64}$, $\log_2\rho\le n^6$ &
+Pin three signs, halve a distance budget, sweep buckets & Truth in list\\
+$\log_2\rho>n^6$ &
+Pin three signs, sweep a line and round a signed lift & Truth in list\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proof uses three different notions of success. At constant SNR,
+a good bit estimate need not be close to ML. At the block transition
+we find the ML word even when it is wrong. In the far tail we first
+seek the transmitted word, not the ML word. With overwhelming
+probability on the scale of $g_n$, all words beating the truth there
+are single-bit changes. One final comparison over distances one and
+two converts list inclusion into ML agreement.
+
+\section{Related work}\label{sec:related}
+\lead{Exact search and linear reception.}
+The classical multiuser problem asks how to demodulate mutually
+interfering data streams~\cite{multiaccess1986,multiuser1998}.
+The multiple-antenna capacity results~\cite{antennas1998,capacity1999}
+explain the value of spatial mixing; they do not give a binary
+detector. Hardness of optimum multiuser detection~\cite{hardness1989}
+concerns unrestricted instances. In the binary least-squares
+formulation, even one nonzero row with integer entries and zero target
+contains the equal-partition decision problem. Here the work bound is
+worst case but accuracy is under the distribution in~\eqref{eq:channel}.
+
+Zero forcing inverts the channel, amplifying the noise in weak
+directions. Linear minimum mean-square error (LMMSE) estimation
+regularizes the inverse; neither operation computes sign marginals.
+Lattice enumeration~\cite{lattice1985} and sphere
+decoding~\cite{sphere2005} can find an exact nearest word by exploiting
+the observed residual. The search has exponential worst cases and can
+have exponential expected cost as dimension grows at fixed SNR,
+including low SNR~\cite{sphereCost2005}. Our tree may use only $8n$
+visits. The proof on exhaustion does not assume the tree has made any
+progress.
+
+\lead{Convex relaxation.}
+Full diversity of semidefinite detection~\cite{diversity2008} identifies
+a high-SNR exponent at fixed dimension. It does not control a ratio
+whose two terms depend on dimension. The box relaxation admits sharp
+bit analysis~\cite{box2015} and a Poisson limit for its number of
+errors~\cite{boxLimit2020}. In the present square normalization its
+leading block threshold is $4\ln n$, not $2\ln n$. Our relaxation is
+used only after the block transition. It need not recover a rank-one
+matrix or even return a positive semidefinite one.
+
+\lead{Inference at fixed parameters.}
+Approximate message passing (AMP)~\cite{messages2009} and its state
+evolution~\cite{evolution2011} reduce fixed-depth performance to scalar
+estimation. Replica formulas for Gaussian sensing~\cite{prediction2016},
+adaptive interpolation~\cite{interpolation2019} and the optimality
+theory for discrete random linear estimation~\cite{optimality2020}
+connect this calculation to minimum mean-square error. There are
+also bounds for general first-order procedures at fixed iteration
+counts~\cite{firstOrder2020}, individual detection results for large
+MIMO~\cite{individual2018} and high-SNR comparisons of joint decoding
+with a matched-filter bound~\cite{bound2019}. A limit for normalized
+loss at fixed noise does not bound the probability of even one error
+when the noise changes with $n$. We use the fixed-parameter theory
+only in that order of limits.
+
+\lead{From a threshold to relative risk.}
+The exact-recovery result of~\cite{recovery2026} gives rounded LMMSE
+followed by steepest single-bit descent in $O(n^3)$ arithmetic
+operations. Its success tends to one for $\rho\ge2\ln n$, uniformly
+over transmitted words. It also gives a one-bit converse below
+$r_n$ by a diverging offset. This leaves the bounded offsets, the
+relative size of the two errors away from the transition and a
+sub-cubic work bound. Section~\ref{sec:transition} derives the
+limiting curve directly. Section~\ref{sec:local} exhibits a specific
+local rule whose risk illustrates why vanishing block error is not
+enough.
+
+\lead{Arithmetic inputs.}
+Fast multiplication via arithmetic progressions~\cite{progressions1990}
+and later asymmetric constructions~\cite{asymmetry2024} already give
+exponents below $5/2$. We use the $9/4$ bound over every field,
+in particular over the reals~\cite{tensor2026}; see
+also the constructive polynomial packing argument~\cite{packing2026}.
+We state the reduction for an arbitrary product exponent. It also
+uses deterministic approximate diagonalization~\cite{diagonalization2025},
+not a unit-cost spectral oracle.
+
+\section{One-bit tests and the limits of local decisions}\label{sec:local}
+\subsection{A lower bound at the right scale}
+Write $\|\cdot\|$ for Euclidean norm or the induced operator norm,
+$\|\cdot\|_{\F}$ for the square root of the sum of squared entries and
+$\|\cdot\|_*$ for the sum of singular values. We take $\sgn(0)=1$,
+break other ties in a fixed order and use $C,c$ for positive absolute
+constants that can change between displays. Equalities between distinct
+word costs have probability zero. In proofs we can multiply column $i$
+by $x_i^\star$ and express signs relative to the truth, which then
+becomes $\one$. The resulting columns are again independent Gaussians.
+
+For a training sample of $m$ rows set
+\[
+ A_m=H_{[m]}/\sqrt m,\quad s=\rho m/n,\quad
+ v_m=y_{[m]}/\sqrt s=A_m x^\star+w_{[m]}/\sqrt s .
+\]
+The subscript $[m]$ means the first $m$ rows. Within a training
+calculation write $A,v,w$ for the corresponding $m$-row arrays;
+$s/m=t$ is unchanged. Define
+\begin{equation}\label{eq:score}
+ G=A^\top A,\quad D=\diag(G_{11},\ldots,G_{nn}),\quad
+ \xi=A^\top w/\sqrt s,\quad b_i=G_{ii}+\xi_i
+\end{equation}
+in truth coordinates. If all signs but $i$ are supplied, the sign
+test is wrong exactly when $b_i<0$. Conditional on $A_i$, the $i$th
+column, $\xi_i$ is normal of variance $G_{ii}/s$. This proves
+\begin{equation}\label{eq:order}
+ P_{\ml}\ge B_{\ml}\ge B_{\bit}\ge g_n(\rho)
+\end{equation}
+on the full sample, and the corresponding result with $g_m(s)$ on
+the training sample.
+
+\begin{lemma}[Genie comparison]\label{lem:genie}
+Let $x^g$ denote the vector of the separate one-bit genie answers.
+For any word $x$ estimated from the $m$ rows,
+\begin{equation}\label{eq:margin}
+ \frac1n\E\Hdist(x,x^\star)-g_m(s)
+ =\frac1n\sum_i\E\left[|\tanh(s b_i)|\,\one_{\{x_i\ne x^g_i\}}\right].
+\end{equation}
+For $m\ge2$ and $s>0$ one has
+\begin{align}
+ g_m(s)&=\frac{(1+t)^{-m/2}}{\pi}
+ \int_0^\infty \frac{(1+t u^2/(1+t))^{-m/2}}{1+u^2}\,du ,
+ \label{eq:integral}\\
+ c m^{-1/2}(1+t)^{-m/2}&\le g_m(s)\le \tfrac12(1+t)^{-m/2}.
+ \label{eq:lower}
+\end{align}
+If $s,m\to\infty$, the integral divided by $\pi$ is asymptotic to
+$(2\pi s/(1+t))^{-1/2}$.
+\end{lemma}
+
+\begin{proof}
+Condition on the observations and all signs but $i$ before aligning
+the truth. The absolute log odds are $2s|b_i|$. Contradicting the
+majority costs the absolute posterior mean, proving~\eqref{eq:margin}.
+For $z\ge0$ integrate a pair of independent normals in polar coordinates
+over the half-plane where the first coordinate exceeds $z$. This gives
+$Q(z)=\pi^{-1}\int_0^{\pi/2}\exp(-z^2/(2\sin^2\theta))\,d\theta$.
+Averaging and setting $u=\cot\theta$ gives~\eqref{eq:integral}.
+Integrate just over $[0,m^{-1/2}]$ for the lower bound and drop the
+power in the integrand for the upper bound. For the equivalent set
+$u=z/\sqrt{s/(1+t)}$. The new integrand, apart from the Jacobian,
+tends to $e^{-z^2/2}$ and is bounded by $(1+z^2/2)^{-1}$.
+\end{proof}
+
+In particular $g_n\sim Q(\sqrt\rho)$ if $\rho\to\infty$ and
+$\rho=o(\sqrt n)$. At $\rho=c\sqrt n$ with $c>0$ the ratio to this
+simpler expression tends to $e^{c^2/4}$. At $\rho=n^2$ the exponent
+in~\eqref{eq:lower} is $-\tfrac n2\ln(1+n)$. Confusing these scales
+would change the required accuracy of the algorithm.
+
+\subsection{A cancelling pair can trap a local rule}
+Here and below a one-bit minimum means that no individual flip reduces
+$f$. When the residual is $r=v-Ax$, the cost of flipping $i$ increases
+by $4(\|A_i\|^2+x_i A_i^\top r)$. A very small residual may therefore
+prevent every single flip, even if two flips remove most of it.
+
+\begin{proposition}[Separation for rounded zero forcing]\label{prop:trap}
+Start at $\sgn(A^{-1}v)$ and allow only improving single-bit moves,
+or simultaneous best responses. For all sufficiently large $t=\rho/n$
+and $n$, the resulting bit risk is at least $e^{-Cn}/(n\sqrt t)$.
+Consequently along $t\to\infty$ its ratio to the optimal bit risk
+grows faster than $e^{an}$ for every fixed $a>0$.
+\end{proposition}
+
+\begin{proof}
+Align the truth. The matrix $U=[H,w]/\sqrt n$ has a uniform null
+direction $(h,z)\in\R^n\times\R$ on the unit sphere, with its sign
+chosen at random. Require
+\[
+ \frac1{3\sqrt t}\le z\le\frac1{2\sqrt t},\qquad
+ \left\|\frac h{\|h\|}-\frac{e_1+e_2}{\sqrt2}\right\|\le\frac1{200}.
+\]
+The density of $z$ is proportional to $(1-z^2)^{(n-2)/2}$ and the
+remaining direction is uniform independently. The interval and the
+fixed angular cap thus have joint probability at least
+$e^{-Cn}/\sqrt t$ (integrate the same spherical density over a fixed
+subinterval of the cap). The zero-forcing estimate before rounding is
+$\one-h/(\sqrt t\,z)$, wrong precisely on the first pair after rounding.
+
+Conditional on the null direction, $\|U\|\le3$ and
+$\min_i\|A_i\|>1/3$ with probability tending to one on this event.
+Indeed the singular values are independent of that direction. For any
+fixed unit vector in its perpendicular space the squared image norm
+has law $\chi_{n+1}^2/n$: the remaining right frame is uniform, so
+the law is that of a diagonal entry of $UU^\top$. The projections of
+the first $n$ coordinate vectors onto this space all have norm above
+$0.6$. Apply a union bound and the Gaussian operator norm bound
+of~\cite{concentration2018}. Since $U(h,z)=0$,
+\[
+ \|2(A_1+A_2)+w/\sqrt\rho\|
+ \le 2\sqrt2\,\|U\|
+ \left\|(h,z)-((e_1+e_2)/\sqrt2,0)\right\|+\|U\|/\sqrt t<1/3
+\]
+for large $t$. The rounded word is a strict one-bit minimum. The
+claimed ratio follows from~\eqref{eq:equiv} and~\eqref{eq:lower};
+the proof of those risk estimates does not use this example.
+\end{proof}
+
+The example specifies the initialization. It is not a lower bound on
+all algorithms that use local moves. It explains why the detector
+below sometimes searches for an entire direction of error.
+
+\section{Soft estimates and a held-out comparison}\label{sec:soft}
+\subsection{The scalar problem at fixed SNR}
+Let $X$ be a uniform sign independent of $Z\sim\mathcal N(0,1)$ and
+put $m_X(u)=\E[(X-\E[X\mid\sqrt u X+Z])^2]$. In this section a
+variance, not its square root, indexes the recursion.
+
+\begin{proposition}[Fixed-parameter bit risk]\label{prop:fixed}
+For $\rho_n\to\rho_0\in(0,\infty)$,
+\[
+ B_{\bit}(n,\rho_n)\longrightarrow Q(1/\sqrt{a_*}),\qquad
+ a_*=\rho_0^{-1}+m_X(1/a_*).
+\]
+There is exactly one positive solution $a_*$. The detector defined in
+this section has the same limit.
+\end{proposition}
+
+\begin{proof}[Proof of the formula for the optimum]
+The scalar posterior mean at observation $X+\sqrt a\,Z$ is
+$\tanh((X+\sqrt a\,Z)/a)$. The scalar MMSE derivative
+identity~\cite[Proposition 9]{scalar2011} gives
+\begin{align*}
+ -u^2m_X'(u)
+ &=u^2\E\sech^4(u+\sqrt u\,Z)\\
+ &\le\frac{u^{3/2}e^{-u/2}}{\sqrt{2\pi}}
+       \int_{\R}\sech^3 z\,dz
+ \le \frac{\pi\,3^{3/2}e^{-3/2}}{2\sqrt{2\pi}}<0.73 .
+\end{align*}
+Indeed, expand the normal density, drop $e^{-z^2/(2u)}$, and use
+evenness to replace $e^z$ by $\cosh z$. The integral is $\pi/2$ by
+the substitution $\tanh z$. Thus $a\mapsto\Delta+m_X(1/a)$ contracts
+the interval $[\Delta,\Delta+1]$, where $\Delta=1/\rho_0$. The
+derivative of the scalar estimation potential in the error variable
+$E\in[0,1]$ is
+\[
+ \frac{E-m_X(1/(\Delta+E))}{2(\Delta+E)^2}.
+\]
+It changes sign once, from negative to positive, for every $\Delta>0$.
+
+We specify the two fixed-parameter inputs used here.
+For an iid Gaussian design of variance $1/m$ with $m/n\to1$, fixed
+noise variance $\Delta$ and independent uniform signs, state
+evolution~\cite[Theorem 1]{evolution2011} gives the limiting empirical
+law of the AMP field and truth at each fixed iteration $j$ as
+$(X+\sqrt{\alpha_j}Z,X)$, where
+\begin{equation}\label{eq:state}
+ \alpha_0=\Delta+1,\qquad
+ \alpha_{j+1}=\Delta+m_X(1/\alpha_j).
+\end{equation}
+The denoisers are $\tanh(\cdot/\alpha_j)$ with the derivative correction
+in~\eqref{eq:amp} below. For the square design and a bounded discrete
+prior with a unique stationary point at every positive noise level,
+the minimum normalized mean-square error is the limiting error of
+these iterates, with dimension taken to infinity
+first~\cite[Corollary 3.5 and Theorem 3.7]{optimality2020}.
+The contraction verifies the uniqueness condition and excludes a gap
+between the iterative and minimizing fixed points.
+
+For any soft estimate $z$ and posterior mean $\bar x$, its excess
+normalized mean-square error is $\E\|z-\bar x\|^2/n$ by orthogonality.
+A sign disagreement costs $|\bar x_i|\le|z_i-\bar x_i|$ in conditional
+excess bit risk. Thus the excess bit risk after taking signs is at
+most the square root of the excess mean-square error. At fixed $j$
+the field has no limiting mass at zero, so the sign risk tends to
+$Q(1/\sqrt{\alpha_j})$. Take $j\to\infty$ to obtain the assertion
+at $\rho_0$. The limit is continuous by contraction. Adding independent
+noise to $v$ degrades the channel, so each finite-dimensional optimal
+risk is nonincreasing in $\rho$. Squeezing between two fixed SNRs
+proves the formula along $\rho_n\to\rho_0$.
+\end{proof}
+
+\subsection{A deterministic pool of candidates}
+We give the rule for $n\ge256$; for smaller $n$ one may use the
+fixed-width marginal list of Section~\ref{sec:experiments}. For
+$\rho\le L/8$ set $h=\lceil n^{2/3}\rceil$ and $m=n-h$; otherwise
+use $h=0$, $m=n$. All candidate generation in this section uses
+only the $m$-row data of Section~\ref{sec:local}.
+
+Start at $z^0=0$, $r^0=v$, $a_0=1/s+n/m$. A soft step is
+\begin{equation}\label{eq:amp}
+ \begin{aligned}
+ u^j&=z^j+A^\top r^j,&
+ z^{j+1}&=\tanh(u^j/a_j),\\
+ c_j&=\frac1m\sum_{i=1}^n(1-(z_i^{j+1})^2),&
+ a_{j+1}&=1/s+c_j,\\
+ r^{j+1}&=v-Az^{j+1}+(c_j/a_j)r^j .
+ \end{aligned}
+\end{equation}
+Retain $\sgn u^j$ at each of $6K+8$ steps. A second path takes
+$8K+16$ steps, blending each new triple $(z,r,a)$ with the old one
+with weight $0.65$ on the new triple, again retaining the field signs.
+Let the lowest-residual word in this pool be a warm start. Add the
+parallel candidate of Section~\ref{sec:parallel} to the pool.
+When $h=0$ use that parallel candidate, not a marginal comparison by
+full-sample residual. The extra damped path is not needed for the
+asymptotic bound.
+
+When $h>0$, write $H_{\rm val},y_{\rm val}$ for the last $h$ rows.
+Return the pool member $x$ minimizing
+\begin{equation}\label{eq:select}
+ h^{-1}\|y_{\rm val}-\sqrt{\rho/n}\,H_{\rm val}x\|^2
+ +\frac{2(1+\rho)}{\sqrt h}\,\one_{\{x\ne x_{\rm damp}\}},
+\end{equation}
+where $x_{\rm damp}$ is the last retained word of the damped path.
+The small preference in~\eqref{eq:select} is optional. It is bounded
+deterministically and requires no distributional assertion about that
+path.
+
+\begin{lemma}[Selection cost]\label{lem:select}
+For $M$ candidates obtained without the last $h$ rows, the expected
+fraction of errors of~\eqref{eq:select} exceeds the expected minimum
+fraction in the pool by at most
+\[
+ C(1+\rho^{-1})\left(\sqrt{\frac{\ln(2M)}h}
+                           +\frac{\ln(2M)}h\right).
+\]
+\end{lemma}
+
+\begin{proof}
+Condition on the truth and the training data. For a fixed pool member
+with error fraction $d$, the unpenalized score has distribution
+$(1+4\rho d)\chi_h^2/h$. For $u\ge0$ the probability of a deviation
+of $\chi_h^2/h$ from one greater than $2\sqrt{u/h}+2u/h$ is at
+most $2e^{-u}$ by its exponential moments. Take $u=\ln(2M)+z$
+and integrate the union bound in $z$. The selected mean score is
+at most the minimum mean score plus twice the maximum fluctuation
+and the size of the preference. Divide by $4\rho$. The scores do
+not have to be independent.
+\end{proof}
+
+\begin{proof}[Completion of Proposition~\ref{prop:fixed}]
+At positive limiting SNR the held-out branch is eventually used.
+Couple the undamped path to the recursion with deterministic variances
+\eqref{eq:state} and the same matrix, truth and standard normal noise.
+For any fixed depth the normalized Euclidean differences of iterates
+and residuals tend to zero in probability. To see this inductively,
+$a_0\to\alpha_0$, $\|A\|$ is bounded with probability tending to one,
+and the initial scaled noises differ by $o_{\PP}(\sqrt m)$.
+On compact positive variance intervals $\tanh(u/a)$ is uniformly
+Lipschitz in both arguments: $|u/a|\sech^2(u/a)$ is bounded.
+The reference residual divided by $\sqrt m$ is bounded in norm in
+probability at each fixed step. State evolution and the scalar
+posterior variance give $c_j\to m_X(1/\alpha_j)$, proving the
+induction also for $a_{j+1}$ and $c_j/a_j$.
+
+Absence of a limiting atom at zero transfers the hard decisions in
+mean fraction. Every fixed depth is eventually in the pool and
+$M=O(K)$. Lemma~\ref{lem:select} bounds the limiting risk by the
+risk of any such depth. Send that depth to infinity and use the
+full-data posterior-majority lower bound. In particular we have not
+applied state evolution for a growing number of steps.
+\end{proof}
+
+\lead{The two other limits on this branch.}
+As $\rho\to0$, every decision and its bitwise complement have bit
+risk at least $g_n(\rho)\to1/2$, and their risks sum to one. As
+$\rho\to\infty$ with $\rho\le L/8$, the selection cost is $o(g_n)$
+since $g_n\gtrsim n^{-1/(16\ln 2)}/\sqrt{\ln n}$. Also
+\begin{equation}\label{eq:training}
+ 1\le g_m(s)/g_n(\rho)\le 1+O((1+\rho)h/n).
+\end{equation}
+In~\eqref{eq:integral}, $t$ is unchanged. The ratio of the integrals
+is no larger than the ratio with the decreasing weight
+$(1+u^2)^{-1}$ removed: the ratio of the two power factors is
+increasing. The unweighted ratio is $1+O(h/n)$, by reducing the
+exponent two rows at a time, starting with the factor $(n-2)/(n-3)$
+from integration by parts, and rounding $h$ up to an even integer.
+The remaining factor is $(1+t)^{h/2}$. It therefore suffices to
+control the parallel candidate on the training data.
+
+\section{Parallel correction at increasing SNR}\label{sec:parallel}
+\subsection{Entering a small error set}
+In this section $s\to\infty$, $m=n$ or $n-\lceil n^{2/3}\rceil$,
+and the notation is that of~\eqref{eq:score}. From $z=0$ take
+\[
+ T_0=\min\{K,\lceil s^{1/4}\rceil\}
+ \quad\text{steps of}\quad z\gets z+A^\top(v-Az)/16 .
+\]
+Of $\sgn z$ and the warm start keep the one of smaller residual.
+Then take $4K+80$ simultaneous updates, adding $2L+4$ updates when
+$n^{9/10}<\rho<R_n$:
+\begin{equation}\label{eq:parallel}
+ x\gets\sgn F(x),\qquad F(x)=Dx+A^\top(v-Ax).
+\end{equation}
+An unchanged word can be returned as the parallel candidate immediately.
+The diagonal uses column norms, not a matrix product. For the current
+error set $S$ in truth coordinates,
+\begin{equation}\label{eq:perturb}
+ F(x)=b+2(G-D)\one_S.
+\end{equation}
+The joint least-squares word on these rows is almost surely a fixed
+point, since each coordinate update is the minimizing choice with the
+others fixed.
+
+\begin{lemma}[Entry]\label{lem:entry}
+Except with probability $e^{-\Omega(n)}$, the initial hard decision
+after the residual comparison and the joint least-squares word both
+have at most $2^{-128}n$ errors, eventually along every $s\to\infty$.
+\end{lemma}
+
+\begin{proof}
+We give the spectral estimate for the bias because the smallest
+singular value itself need not be bounded away from zero. For any
+fixed small $q>0$ delete $\lceil qn\rceil$ columns, leaving $p<m-1$
+columns in $A_0$. The expected inverse trace is
+\begin{equation}\label{eq:invtrace}
+ \E\tr(A_0^\top A_0)^{-1}=\frac{mp}{m-p-1}.
+\end{equation}
+Each inverse diagonal entry is the reciprocal of the squared length
+of the corresponding column projected off the others, with denominator
+distributed as $\chi_{m-p+1}^2/m$. Interlacing shows that the expected
+fraction of eigenvalues of $G$ at most $a^2$ is bounded by
+$q+1/n+Ca^2/q$ for large $n$.
+
+Project $A$ in Frobenius norm onto the operator-norm ball of radius
+three and denote the projected Gram matrix by $\widetilde G$.
+This changes nothing except with probability $e^{-\Omega(n)}$ by
+Gaussian norm concentration~\cite{concentration2018}. For fixed $j$,
+orthogonal invariance gives
+\[
+ \frac1n\E\|(I-\widetilde G/16)^j\one\|^2
+ =\frac1n\E\tr(I-\widetilde G/16)^{2j}
+ \le q+1/n+Ca^2/q+(1-a^2/16)^{2j}+e^{-\Omega(n)} .
+\]
+Choose $q$, then $a$, small and $j$ large. The normalized bias
+norm can be made smaller than any fixed positive constant with
+exponentially small exception: the projection is nonexpansive and
+telescoping the power gives Lipschitz constant $O(j/\sqrt m)$ in
+the independent standard normal entries. Apply Gaussian concentration.
+Eventually $T_0\ge j$ and this bias only decreases. On $\|w\|\le2\sqrt m$
+and $\|A\|\le3$, the normalized norm of the accumulated noise is at
+most $3T_0\|w\|/(16\sqrt{ns})=o(1)$. Each wrong sign requires one
+unit of squared error before rounding.
+
+For a sufficiently small fixed $a_0>0$, every $|S|\ge2^{-128}n$
+has $\|A\one_S\|\ge a_0\sqrt n$ except with exponentially small
+probability. Use $\|A\one_S\|^2\sim(|S|/m)\chi_m^2$ and a union
+over at most $2^n$ sets. The truth has residual $o(\sqrt n)$ on the
+noise event. The preceding bias tolerance can be chosen so that the
+rounded initializer has residual below $a_0\sqrt n$ as well, using
+$\|A\|\le3$. A word with at least $2^{-128}n$ errors has residual at
+least $2a_0\sqrt n-o(\sqrt n)$. This includes all possible warm
+starts in the comparison and proves the assertion for ML too.
+\end{proof}
+
+\subsection{A simultaneous contraction bound}
+Define an endpoint
+\begin{equation}\label{eq:endpoint}
+ b_*=\begin{cases}
+ \min\{\lfloor2s/3\rfloor,\lceil7L/8\rceil\},&s<6L,\\
+ \lfloor L/16\rfloor,&s\ge6L.
+ \end{cases}
+\end{equation}
+It eventually exceeds $128$. Starting with $\ell=128$, take
+$\ell'=\min\{\lfloor3\ell/2\rfloor,b_*\}$ until $b_*$ is reached,
+then allow $\ell'=\ell=b_*$. There are fewer than $4K$ strict
+increases. These levels are for analysis, not a stopping rule
+requiring the true errors.
+
+\begin{lemma}[Simultaneous updates]\label{lem:contraction}
+At every level let $q=2^{-\ell}$ and $k=\lfloor nq\rfloor$.
+Except with probability $e^{-\Omega(n2^{-b_*})}$, simultaneously
+for all levels and all current words with at most $k$ errors,
+the next word has at most $n2^{-\ell'}$ errors. Moreover, for
+every coordinate set $U$ of size at most $2k$,
+\begin{equation}\label{eq:rip}
+ \|(G-I)_{U,U}\|\le32\sqrt{\ell q}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $d=2k$ use a $1/4$-net of size at most $9^d$ on each coordinate
+sphere. A fixed unit vector has squared gain $\chi_m^2/m$; a deviation
+larger than $a$ has probability at most $2e^{-ma^2/8}$ for $0<a<1$.
+Set $a^2=64d\ln(en/d)/m$. Union over the supports and double $a$
+to pass from the net to the norm. This proves~\eqref{eq:rip} with
+the asserted probability after a union over levels. In particular
+$G_{ii}>0.99$.
+
+Call $i$ exceptional if $\xi_i<-0.98$. Conditional on $w$ with
+$\|w\|^2\le1.01m$, the $\xi_i$ are independent normals of variance
+at most $1.01/s$. The exceptional probability is at most $e^{-0.47s}$,
+eventually smaller than $2^{-\ell'}/4$ by~\eqref{eq:endpoint}.
+The binomial tail for more than $n2^{-\ell'}/2$ exceptional sites
+is $e^{-\Omega(n2^{-\ell'})}$. Add the noise norm exception. We
+have not conditioned this count on the Gram matrix.
+
+For a new error at any other site the perturbation in~\eqref{eq:perturb}
+has magnitude at least $0.01$. For any subset $U_0$ of at most $k$
+such errors, apply~\eqref{eq:rip} on $U_0\cup S$. Subtracting the
+diagonal at most doubles the norm. Hence
+\begin{equation}\label{eq:count}
+ 0.01^2|U_0|\le (128\sqrt{\ell q})^2|S|,\qquad
+ |U_0|\le1.64\cdot10^8\ell q^2 n<n2^{-\ell'}/4 .
+\end{equation}
+The last inequality uses $\ell\ge128$ and $\ell'\le3\ell/2$.
+It precludes even $k$ such sites, so the bound holds for all of them.
+Adding the exceptional sites proves the claim.
+\end{proof}
+
+By Lemmas~\ref{lem:entry} and~\ref{lem:contraction}, both the
+candidate and its predecessor are in the final ball. The same holds
+for the least-squares word: apply the contraction to that fixed point
+on the very same event. There is no independence assumption on an
+error set chosen by an earlier update.
+
+\subsection{Controlling errors on a decision boundary}
+\begin{proposition}[Relative bit error through the transition]\label{prop:margins}
+For $s\to\infty$, $s<6L$, both the parallel candidate and joint
+least squares on the $m$ rows have bit risk $(1+o(1))g_m(s)$.
+\end{proposition}
+
+\begin{proof}
+For $\eta=o(1/s)$, condition on $|G_{ii}-1|\le m^{-1/4}$ and
+integrate the normal density in~\eqref{eq:score}. Then
+\begin{equation}\label{eq:boundary}
+ \PP(|b_i|\le\eta)\le C\eta\sqrt s\,e^{-s/2}+e^{-\Omega(\sqrt m)}.
+\end{equation}
+By~\eqref{eq:margin}, $|\tanh(s b_i)|\le s\eta$ on this interval,
+so its cost relative to $g_m(s)$ is $O(s^2\eta^2)$ plus an
+exponentially small term. Throughout this band $g_m(s)$ is at least
+an inverse polynomial in $n$.
+
+Put $q=2^{-b_*}$. If $b_*=\lfloor2s/3\rfloor$ use
+$\eta=e^{-s/10}$. Outside the interval, a disagreement requires
+perturbation at least $\eta$ at the preceding point. Repeating
+\eqref{eq:count} with $\eta$ in place of $0.01$ bounds the fraction
+by $O(b_*q^2/\eta^2)=o(q)$, so the subset argument still applies.
+After division by $g_m(s)$ the total excess is $O(s^2e^{-s/5})$,
+since $4\ln(2)/3-1/2-1/5>1/5$.
+If $b_*=\lceil7L/8\rceil$, use~\eqref{eq:rip} on $S\cup\{i\}$
+to bound the perturbation at every site by
+\begin{equation}\label{eq:uniformmargin}
+ \eta=128\sqrt{b_*q}\sqrt{nq}=O(\sqrt{\ln n}\,n^{-3/8}).
+\end{equation}
+Only the interval contributes, with relative excess
+$O((\ln n)^3 n^{-3/4})$. The exceptions in the two lemmas cost
+at most $e^{-\Omega(n^{1/8})}/g_m(s)$.
+\end{proof}
+
+Together with~\eqref{eq:training} and Lemma~\ref{lem:select},
+this proves the required bit comparison for diverging SNR on the
+held-out branch. It also proves the full-sample comparison until
+the local enumeration, whose effect we analyze next.
+
+\section{The block transition and the last isolated error}\label{sec:transition}
+\subsection{Enumerating the uncertain signs}
+In the band $4L/3\le\rho<6L$, use the full-sample parallel candidate
+$x$. Compute $F(x)$ once more and take the sites with
+$|F_i(x)|\le2n^{-1/4}$, keeping only the $L$ smallest magnitudes
+if necessary. Call the resulting set $S_0$. Freeze the other signs
+and return the minimum of $f$ over this subcube. Its size is at most
+$2^L<2n$, with $2^L=n$ at powers of two. A Gram matrix restricted
+to $S_0$ and the linear term cost $O(nL^2)$, as does evaluating all
+the resulting quadratic forms.
+
+\begin{proposition}[ML agreement in the search band]\label{prop:local}
+Uniformly for $4L/3\le\rho<6L$,
+\[
+ \PP(\widehat x\ne\widehat x_{\ml})/g_n(\rho)
+ \le e^{-\Omega((\ln n)^2)} .
+\]
+\end{proposition}
+
+\begin{proof}
+Here $b_*=\lceil7L/8\rceil$ eventually. On the contraction event,
+both $x$ and ML and the predecessor of $x$ have at most $n^{1/8}$
+errors. Their scores differ from $b$ by at most $\eta$
+in~\eqref{eq:uniformmargin}. At a site where $x$ differs from ML
+we must have $|b_i|\le\eta$, since both decisions are updates.
+Thus $|F_i(x)|\le2\eta$ and all disagreements are included before
+truncation.
+
+Except with probability $e^{-\Omega(\sqrt n)}$, the column squared
+norms and $\|w\|^2/n$ all differ from one by at most $n^{-1/4}$.
+Every eligible site then has $|1+\xi_i|\le4n^{-1/4}$. Condition
+only on $w$. On its norm event the latter tests are independent,
+each of probability $O(n^{-1/4}\sqrt\rho\,e^{-\rho/2})$. Their
+conditional expected count is
+\[
+ O(n^{3/4-2/(3\ln 2)}\sqrt{\ln n})=O(n^{-0.2}).
+\]
+The binomial upper tail at $L$ is $e^{-\Omega((\ln n)^2)}$.
+Without truncation the subcube contains ML, and its minimum is ML
+almost surely. All these exceptions retain the claimed order on
+division by $g_n$.
+\end{proof}
+
+\subsection{A count, not just the event of a first error}
+In the search band set $N_a=\#\{i:\xi_i<-1+a\}$ and
+$a_n=3n^{-1/4}$. Outside an event of probability
+$e^{-\Omega(n^{1/8})}$, the ML error count lies between
+$N_{-a_n}$ and $N_{a_n}$, by~\eqref{eq:uniformmargin} and the
+diagonal norm test. Conditional on $w$, these counts are binomial
+with parameters $n$ and
+\[
+ p_\pm(w)=Q\left(\frac{(1\mp a_n)\sqrt\rho}{\|w\|/\sqrt n}\right).
+\]
+On $|\|w\|^2/n-1|\le n^{-1/4}$ both parameters equal
+$(1+o(1))Q(\sqrt\rho)=(1+o(1))g_n(\rho)$ uniformly. Indeed the
+change in the squared tail argument is $O(\rho n^{-1/4})=o(1)$.
+
+At $\rho=r_n+c+o(1)$,
+\[
+ nQ(\sqrt\rho)\sim\frac{n e^{-\rho/2}}{\sqrt{2\pi\rho}}
+ \longrightarrow \lambda(c).
+\]
+The binomial limits coincide, proving the Poisson assertion and
+\eqref{eq:curve} for ML and, by Proposition~\ref{prop:local}, for
+the detector. If $\rho-r_n\to+\infty$ within this band,
+$np_\pm(w)\to0$ uniformly on the norm event, so
+$1-(1-p_\pm(w))^n\sim n g_n(\rho)$. The exceptions are negligible
+even relative to $g_n$. The corresponding subcritical statement for
+\emph{all} $\rho-r_n\to-\infty$ follows by monotonicity of optimal
+block success under degradation: compare with $r_n+c$ for fixed
+$c$ and then let $c\to-\infty$. No detector has higher block
+success than ML. This also proves the block-risk ratio below $4L/3$,
+which lies a diverging distance below $r_n$ eventually.
+
+\subsection{From the upper side of the window to sublinear SNR}
+\begin{proposition}[Isolated exceptional site]\label{prop:isolated}
+For $6L\le\rho<R_n$, the parallel word and ML both equal the
+genie vector except with probability $o(g_n(\rho))$. Both block
+risks are asymptotic to $ng_n(\rho)$.
+\end{proposition}
+
+\begin{proof}
+Here $m=n$ and $\rho=o(n)$. Conditional independence as in
+Lemma~\ref{lem:contraction} bounds the probability of two exceptional
+sites by $e^{-\Omega(n)}+n^2e^{-0.94\rho}=o(g_n)$. For
+$6L\le\rho\le n^{9/10}$ the geometric exception at
+$b_*=\lfloor L/16\rfloor$ has probability
+$e^{-\Omega(n^{15/16})}=o(g_n)$. With at most one exception,
+\eqref{eq:count} gives
+\[
+ |S_{\rm next}|\le1+n^{-1/20}|S|.
+\]
+After $40$ more updates the bound is below two, hence the integer
+count is at most one. One wrong bit cannot perturb any strong site
+by $0.01$, by~\eqref{eq:count}. The next update can therefore leave
+only the exceptional site wrong. The perturbation at that site is
+then zero, and one more update gives the genie vector. It is fixed
+under further updates.
+
+If $n^{9/10}<\rho<R_n$, use~\eqref{eq:rip} just at $\ell=128$,
+with exception $e^{-\Omega(n)}=o(g_n)$. Equation~\eqref{eq:count}
+gives $|S_{\rm next}|\le1+|S|/4$, so the additional $2L+4$ steps
+suffice. In either case the same reasoning applies to ML as a fixed
+point. Finally $\E\Hdist(x^g,x^\star)=ng_n$, and two genie errors
+require two exceptional sites or a diagonal norm exception. Thus the
+probability of any genie error differs from $ng_n$ by at most
+$n\,o(g_n)$.
+\end{proof}
+
+At $\rho=\ln n$, for example, the expected error count of the detector
+is asymptotic to $\sqrt{n/(2\pi\ln n)}$ by Proposition~\ref{prop:margins},
+whereas its block-error probability tends to one. The block comparison
+in~\eqref{eq:uniform} concerns error, not the ratio of vanishing
+success probabilities.
+
+\section{When a cheap high-SNR decision is safe}\label{sec:quick}
+From now on $m=n$, $\rho\ge R_n$ and $t\ge1/J$. We separate
+two probability questions. How often do we pay for more work?
+How often do we return a wrong decision without doing that work?
+The first probability need only beat a polynomial. The second must
+be small relative to $g_n$.
+
+\subsection{Competitors to the transmitted word}
+Let $\mathcal B$ be the event that a word at distance at least two
+beats the truth, or that two different singleton flips both beat it.
+Set $d_t=n\min(t,1)$. In this section the constants in
+$e^{-\Omega(d_t)}$ are uniform over $t\ge1/J$.
+
+\begin{lemma}[Few competitive words]\label{lem:competition}
+One has
+\begin{align}
+ \PP(\mathcal B)&\le g_n e^{-\Omega(d_t)},\label{eq:badwords}\\
+ g_n\le B_{\ml}&\le g_n(1+e^{-\Omega(d_t)}),\qquad
+ P_{\ml}=ng_n(1+O(e^{-\Omega(d_t)})).\label{eq:mltail}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For a fixed error set of size $k$ let $a=A\one_S$ after alignment.
+The residual is $w/\sqrt\rho+2a$, so the probability of beating
+truth is $\E Q(\sqrt\rho\|a\|)\le(1+kt)^{-n/2}$. At $k=1$ it is
+exactly $g_n$. For $2\le k\le\sqrt n$, division by~\eqref{eq:lower}
+gains the factor $((1+t)/(1+2t))^{n/2}\le e^{-c d_t}$ up to a
+polynomial. This beats the $\exp(O(\sqrt n\ln n))$ choices. For
+$k>\sqrt n$ the ratio of bases is $O(J/\sqrt n)$, which beats even
+$2^n$ choices.
+
+For $i\ne j$, simultaneous singleton wins imply $b_i+b_j\le0$.
+Apply the exponential moment at $-\rho/2$, integrate out $w$ and put
+$a_\pm=(A_i\pm A_j)/\sqrt2$. The resulting bound is
+\begin{equation}\label{eq:pairprob}
+ \E e^{-\rho\|a_+\|^2/4-\rho\|a_-\|^2/2}
+ =(1+t/2)^{-n/2}(1+t)^{-n/2}.
+\end{equation}
+Summing over pairs proves~\eqref{eq:badwords}. Outside $\mathcal B$,
+ML differs from truth exactly on the genie error set, of size zero
+or one. Its bit risk therefore differs from $g_n$ by at most
+$\PP(\mathcal B)$ and its block risk from $ng_n$ by at most
+$n\PP(\mathcal B)$.
+\end{proof}
+
+\subsection{Acceptance and a capped tree}
+For the parallel word $x$ set $r=v-Ax$. Accept it if and only if
+\begin{equation}\label{eq:accept}
+ \rho\|r\|^2\le 3n/2,\qquad \|A^\top r\|_\infty\le1/3,\qquad
+ \|A_i\|^2+x_i A_i^\top r\ge0\quad(1\le i\le n).
+\end{equation}
+All three tests use matrix-vector operations and column norms alone.
+The last test certifies only one-bit optimality.
+
+\begin{proposition}[Cost and risk of early return]\label{prop:quick}
+The probability of rejection is $e^{-\Omega(n^{9/10})}$ or smaller.
+The probability of accepting a non-ML word is at most
+$g_ne^{-\Omega(d_t)}$.
+\end{proposition}
+
+\begin{proof}
+For the first assertion use the contraction with
+$b_*=\lfloor L/16\rfloor$ and \emph{no} exceptional site. The
+probability of an exception is at most
+$e^{-\Omega(n)}+ne^{-0.47\rho}$, and the geometric failure probability
+is $e^{-\Omega(n^{15/16})}$. The recurrence without its additive one
+brings the count to zero within the available steps. At truth the
+norm test follows from $\|w\|^2\le1.5n$. Conditional on this noise
+event and on $w$, each correlation is normal with variance at most
+$1.5/\rho$; the diagonal test also holds if these correlations pass
+and all column squared norms exceed $1/3$. Bound the failures at truth
+without conditioning on the success of the iteration.
+
+For the second assertion argue simultaneously over all words. Outside
+$\mathcal B$ any one-bit minimum with at most one error is ML: it
+must beat truth if it is not truth, and there cannot be another
+winner. For a fixed $k$-error word, $k\ge2$, the squared scaled
+residual has law $(1+4kt)\chi_n^2$. When $t\ge1$ or $k>\sqrt n$,
+the first test has probability at most
+\[
+ \left(\frac{1.5e}{1+4kt}\right)^{n/2}.
+\]
+For $t\ge1$ the relative base $1.5e(1+t)/(1+4kt)$ is at most
+$e/3<1$. For $k>\sqrt n$ it is $O(J/\sqrt n)$. Sum as in
+Lemma~\ref{lem:competition}.
+
+For $2\le k\le\sqrt n$ and $t<1$, the correlation test implies
+$a^\top r\le k/3$. At exponential parameter $-\rho/k$, averaging
+first over $w$ and then $a$ gives the bound
+\[
+ e^{\rho/3}(1+(4-1/k)t)^{-n/2}.
+\]
+The saving in the exponent per row, relative to~\eqref{eq:lower}, is
+at least
+\begin{equation}\label{eq:saving}
+ \frac12\ln\frac{1+3.5t}{1+t}-\frac t3
+ \ge (\ln(3/2)-1/3)t\ge0.0721t .
+\end{equation}
+Indeed $2.25^t\le1+1.25t\le(1+3.5t)/(1+t)$ on $[0,1]$ and
+$\ln(3/2)>0.40546$, for instance by the first four terms of
+$2\sum_{j\ge0}(1/5)^{2j+1}/(2j+1)$. This pays the remaining union
+bound.
+\end{proof}
+
+On rejection one may now form $A^\top A$. Factor it as $R^\top R$
+with $R$ upper triangular and solve $R^\top b=A^\top v$.
+Search backwards in the coordinates of $x$ for a word minimizing
+$\|b-Rx\|^2$, initially bounded by the incumbent's cost. The sum of
+the last $j$ squared residuals is a lower bound for every completion
+of a suffix of length $j$. Visit the nearer sign first, prune above
+the current bound, and update it at complete words. This triangular
+objective differs from $f$ by a constant. If the tree finishes within
+$8n$ node visits, return its minimum. Otherwise discard the partial
+search and pass the incumbent to the next stage. A failed positive
+pivot on a matrix required to have full column rank can return the
+incumbent; the corresponding Gaussian rank exception has probability
+zero. All such conventions give bounded work even off the ensemble.
+
+\section{A spectral list at linear SNR}\label{sec:spectral}
+Consider $1/J\le t<J^{1/64}$. A receiver can invert the channel on
+its well-measured directions. What remains is an unknown vector in a
+small random subspace. Searching a fine net of that entire subspace
+would still be expensive. Instead we use the equations $x_i^2=1$ to
+identify a short list of directions, at least one of which decreases
+the distance to a given ML word.
+
+\begin{theorem}[Spectral list]\label{thm:spectral}
+There is a capped deterministic list, constructed below, whose minimum
+is ML except on an event of probability at most
+$\exp(-n\ln J/64)=o(g_ne^{-n})$ uniformly in this range. The list
+uses $n^{o(1)}$ matrix operations on every input as $n\to\infty$.
+\end{theorem}
+
+\subsection{A uniform event for the weak space}
+Put $\delta=J^{-1/32}$, $\theta=J^{-1/6}$, and let $W$ be the right
+singular subspace of $A$ for singular values at most $2/J$.
+
+\begin{lemma}[Geometry of the weak directions]\label{lem:weak}
+Except with probability at most $e^{-n\ln J/64}$, all of the following
+hold together for sufficiently large $n$:
+\begin{enumerate}
+\item $\|A\|\le\sqrt J$, $\|w\|/\sqrt\rho\le J$, and
+ $\dim W\le n/\sqrt J$.
+\item Each unit vector of $W$ has distance greater than $4\delta$
+ from every span of two sign words and every coordinate subspace of
+ dimension at most $\lfloor n/4\rfloor$.
+\item For every $b=s-\bar s\one$, where $s\in\{\pm1\}^n$ and
+ $\bar s=n^{-1}\sum_i s_i$, there are no $J$ orthonormal vectors
+ $u$ in $W$ all satisfying $|u^\top\diag(b)u|\ge\theta/2$.
+\item For every $a\in\{0,\pm1\}^n$, $\|Aa\|\ge\delta\|a\|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The norm exceptions cost $e^{-\Omega(nJ)}$ since $\rho\ge n/J$.
+To count singular values use a function equal to one up to $2/J$,
+linear down to zero at $3/J$ and zero thereafter. Its sum over
+singular values has expectation $O(n/J)$: delete $\lceil n/J\rceil$
+columns and use interlacing and~\eqref{eq:invtrace} with cutoff
+$9/J^2$ for squared singular values. The sum is $J$-Lipschitz in
+$H$, since the Euclidean distance of ordered singular values is at
+most the Frobenius distance of the matrices. Gaussian concentration
+costs $e^{-\Omega(n^2/J^3)}$.
+
+Conditional on its dimension $m_0$, the space $W$ is uniformly
+rotated. A uniform unit vector is within $5\delta$ of a fixed
+$p$-plane, $p\le n/4$, with probability at most
+$C^n\delta^{n-p-1}$: cover the unit sphere of the plane by a
+$\delta$-net and bound the corresponding spherical caps. A net in
+the $m_0$-dimensional coordinates before rotation, and then a union
+over the relevant planes, cost at most
+\[
+ (4^n+2^n)(3/\delta)^{m_0} C^n\delta^{3n/4-1}
+ =\exp\{-(3/128-o(1))n\ln J\}.
+\]
+Here and in the next estimate we restrict to $m_0\le n/\sqrt J$.
+
+Fix a mask $b$ and an orthonormal $J$-frame before rotation. Reveal
+its images successively. The next vector is uniform on the sphere
+perpendicular to the preceding vectors. Since $\diag(b)$ has zero
+trace and norm at most two, the conditional mean of the quadratic
+form is bounded in magnitude by $2J/(n-J)$. Its Lipschitz constant on
+the sphere is at most four. Spherical concentration~\cite{concentration2018}
+therefore bounds the conditional probability of magnitude at least
+$\theta/4$ by $2e^{-c n\theta^2}$. A net of frames of columnwise
+mesh $\theta/32$ has size at most $(C/\theta)^{m_0J}$: use a product
+of half-mesh nets and keep an orthonormal representative of each
+occupied cell. If the third property fails, a net frame passes the
+relaxed tests. The probability over all masks and frames is at most
+\[
+ \exp\{O(n)+O(m_0J\ln J)-\Omega(nJ^{2/3})\}
+ =e^{-\Omega(nJ^{2/3})}.
+\]
+The condition is vacuous for $m_0<J$. Finally, for a fixed nonzero
+ternary $a$, $\|Aa\|^2/\|a\|^2$ has law $\chi_n^2/n$. A union
+bound costs $3^n(e\delta^2)^{n/2}$. All estimates have slack relative
+to $e^{-n\ln J/64}$ for large $n$.
+\end{proof}
+
+\subsection{Computing the center without an eigenvector oracle}
+On this branch only, return the incumbent if $\|A\|_{\F}>n$; this
+does not occur on the event of Lemma~\ref{lem:weak} eventually.
+Use orthogonal diagonalization of $A^\top A$ to off-diagonal
+Frobenius error at most $n^{-6}$. Take the columns with diagonal
+entries $\le J^{-2}$ as $V$, and put $P=VV^\top$. Let $V_0$ be the
+complementary columns. Choose $z_0$ by minimizing $f$ on
+$\operatorname{range}V_0$, a linear least-squares problem. With
+empty subspaces the projection or the center on that subspace is zero.
+
+Here is the precision justification used also below. For a real
+symmetric matrix scaled to norm at most one, deterministic approximate
+diagonalization~\cite[Proposition 1.1 and Corollaries 2.1, C.2]{diagonalization2025}
+gives $\widetilde U,\Lambda$ with
+\[
+ \|M-\widetilde U\Lambda\widetilde U^\top\|\le\epsilon,\qquad
+ \|\widetilde U^\top\widetilde U-I\|\le\epsilon
+\]
+in $O(\mathsf M(n)\ln n+n^2\operatorname{polylog}(n/\epsilon))$
+operations for square product cost $\mathsf M(n)$. Use the real
+symmetric version and $\epsilon=n^{-20}$. To make the columns
+exactly orthogonal, factor $\widetilde U^\top\widetilde U=R^\top R$
+with $R$ upper triangular of positive diagonal and use
+$U=\widetilde U R^{-1}$. The triangular recursion gives
+$|R_{ij}-I_{ij}|\le 3\epsilon$ by induction: previous off-diagonal
+products contribute at most $9n\epsilon^2$ to an entry, and the
+diagonal pivots are $1+O(\epsilon)$. Thus the correction has norm
+$O(n\epsilon)$ and $\|\Lambda\|\le 2$ for large $n$. Even after
+undoing a scale factor of $n^2$ and passing to Frobenius norm the
+off-diagonal error is below $n^{-6}$. No spacing between consecutive
+sample eigenvalues is required.
+
+Every selected column has projection onto $W^\perp$ of norm at most
+$J^2 n^{-6}/3$, by its eigen-residual and the gap from $1/J^2$ to
+$4/J^2$. Thus any orthonormal frame in the selected space can be
+moved into $W$ with operator error $O(\sqrt n J^2 n^{-6})$: project
+onto $W$ and multiply by the inverse square root of the frame Gram
+matrix. This is a proof of proximity, not a computational step.
+Properties 2 and 3 transfer to $\operatorname{range}V$ with
+$3\delta$ and $\theta$ in place of $4\delta$ and $\theta/2$.
+In particular each unit $u$ in this space satisfies
+\begin{equation}\label{eq:lone}
+ \|u\|_1\ge\delta\sqrt n.
+\end{equation}
+Indeed the squared mass beyond the largest $\lfloor n/4\rfloor$
+coordinates is at most $\|u\|_1^2/\lfloor n/4\rfloor$.
+
+Fix any ML word $x$, so $\|v-Ax\|\le J$. For every center
+$z\in z_0+\operatorname{range}V$ we have
+\begin{equation}\label{eq:slice}
+ r=x-z=Pr+e,\qquad \|e\|\le3J^2,\qquad
+ \|x-z_0\|\le\sqrt n+3J^2 .
+\end{equation}
+In fact $AV_0$ has minimum gain at least $1/(2J)$, and the cross
+block $V_0^\top A^\top AV$ has norm at most $n^{-6}$. In the normal
+equations the residual contributes at most $2J^2$ to $e$ and the
+cross block at most $4J^2 n^{-6}\sqrt n$.
+
+\subsection{Coarse search by centering the squares}
+Start with $\{z_0\}$. At each center compute
+\[
+ a^2=\|z\|^2/n,\quad a\ge0,\qquad
+ s_i=\sgn(z_i^2-a^2),\quad D=\diag(s-\bar s\one),\quad
+ M=\sum_i|z_i^2-a^2| .
+\]
+Keep the center and take both signs of a step of length $\sqrt n/J$
+in each of the following directions: the normalized $PDz$ if nonzero,
+and the lifts by $V$ of the $J$ columns of an orthogonal approximate
+diagonalization of $V^\top D V$ with largest absolute diagonal entries.
+Take all columns if there are fewer. Use the same $n^{-6}$ accuracy.
+Perform $\min(J^2,L)$ levels. Keep at most $\lceil n^{1/3}\rceil$
+centers per level, by smallest residual after rounding. This cap
+eventually never binds since $(2J+3)^{J^2}=n^{o(1)}$.
+
+\lead{Progress.}
+On a path with $\|r\|\le2\sqrt n$, suppose that
+$\|r\|\ge\delta\sqrt n/100$. Then $M\ge c\delta^4 n$. To see this,
+$\|z-a\sgn z\|^2\le M$. If $\sqrt M<\delta\|r\|$, then by
+\eqref{eq:slice}, $Pr/\|Pr\|$ is within $3\delta$ of the span of
+$x$ and $\sgn z$, contradicting the transferred second property.
+Here $3J^2=o(\delta\|r\|)$. The centered mask gives the identity
+\begin{equation}\label{eq:mask}
+ 0=x^\top D x=M+2\langle Dz,r\rangle+r^\top Dr .
+\end{equation}
+Replacing $r$ by $Pr$ in the right side costs $O(J^2\sqrt n)=o(M)$.
+If the linear term including its factor two has magnitude at least
+$M/4$, the normalized $PDz$ has absolute inner product with $r$
+at least $c\delta^4\sqrt n$ because $\|Dz\|\le6\sqrt n$.
+Otherwise the compressed quadratic term has magnitude at least $M/2$.
+Outside the selected columns its contribution is at most
+$4\theta n+O(n^{-6}\|r\|^2)=o(M)$ by property 3. The compressed
+matrix has norm at most two. Thus at least one selected direction
+has absolute inner product at least $c\delta^2\sqrt{n/J}$.
+
+Both alternatives give at least $cJ^{-5/8}\sqrt n$. One sign of the
+step decreases squared distance by at least $c n J^{-13/8}$, since
+the squared step costs just $n/J^2$. Starting from~\eqref{eq:slice},
+$J^2$ levels suffice to enter $\|r\|\le\delta\sqrt n/100$. Retaining
+the old center preserves that path once it has entered.
+
+\subsection{Refinement and a final discrete search}
+For each surviving center, start with $R=\sqrt n$. Record the rounded
+word before each update and at termination. Until $R\le1$ set
+\begin{equation}\label{eq:refine}
+ d=\sgn(\sgn z-z),\qquad
+ z\gets z+\frac R{J\sqrt n}Pd,\qquad R\gets(1-J^{-2})R.
+\end{equation}
+This uses $O(J^2\ln n)$ steps. On the good path, for
+$J^3\le\|r\|\le\delta\sqrt n/50$, the signs of $d$ agree with
+those of $r$ except possibly at wrong rounded bits, up to zero
+coordinates. Each wrong bit has $|r_i|\ge1$. Thus
+\[
+ \langle Pd,r\rangle
+ \ge\|Pr\|_1-2\sqrt n\|e\|-2\|r\|^2
+ \ge\tfrac12\delta\sqrt n\|r\|,
+\]
+using~\eqref{eq:lone} and~\eqref{eq:slice}. Until the distance falls
+below $J^3$, maintain $\|r\|\le R$ and $\|r\|\le\delta\sqrt n/50$.
+If $\|r\|\ge R/2$, the new squared distance is at most
+$R^2(1-\delta/(2J)+1/J^2)\le R^2(1-1/J^2)^2$. Otherwise use
+$R(1/2+1/J)$ for the distance. For the second invariant the distance
+cannot increase above $\delta\sqrt n/100$ when starting at or above
+that threshold, in the sense that the negative cross term dominates
+the squared step there ($J\delta^2\to\infty$). Below the threshold
+the step has length at most $\sqrt n/J$. Consequently some recorded
+word differs from $x$ at at most $J^6$ sites.
+
+Take the best recorded word $p$ in residual norm, also allowing the
+incumbent and the rounded full least-squares solution. Its residual
+is at most $J+2J^{7/2}$. Apply property 4 to $(x-p)/2$:
+\[
+ \Hdist(p,x)\le \left(\frac{2J+2J^{7/2}}{2\delta}\right)^2
+ =O(J^{7+1/16})\le J^8
+\]
+eventually. From each current word $p'$ branch on the largest
+$\lceil J^{14}\rceil$ scores $-p'_i[A^\top(v-Ap')]_i$ above $1/J$,
+flipping one sign per child. Use depth $\min(J^8,L)$ and width
+$\lceil n^{1/3}\rceil$ per level, retaining the best residuals if
+needed. Return the best word seen, including the initial $p$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:spectral}]
+If $p'$ is $k>0$ sites from $x$, put $h=(x-p')/2$. Optimality of
+$x$ implies
+\[
+ \langle A^\top(v-Ap'),h\rangle\ge\|Ah\|^2\ge\delta^2 k .
+\]
+Some wrong site has score at least $\delta^2$. On a path correcting
+one such site at a time, $k\le J^8$ and the gradient norm is bounded
+by $J(J+2J\sqrt k)\le3J^6$. At most $9J^{12}/\delta^4$ sites can
+tie or exceed the required score. The branching rule includes a
+correcting child, even if this move increases the residual.
+The caps are eventually inactive because $J^8\ln J=o(\ln n)$.
+The good event therefore suffices without any assumption on the
+incumbent. The two searches have
+$\exp(O(J^2\ln J+J^8\ln J))=n^{o(1)}$ nodes before pruning, with
+only polylogarithmically many refinement steps per center.
+
+Finally $\ln(1+t)\le\ln2+(\ln J)/64$. By~\eqref{eq:lower} the
+exception of Lemma~\ref{lem:weak}, divided by $g_ne^{-n}$, is at
+most $C\sqrt n\exp\{n(1+\tfrac12\ln2-(\ln J)/128)\}=o(1)$.
+This last use of $J\to\infty$ is purely asymptotic. Even the sign of
+this exponent requires $\ln J>128(1+\tfrac12\ln2)$; the constants
+do not describe an onset at practical dimensions.
+\end{proof}
+
+\section{Three pinned signs and a shrinking distance budget}\label{sec:pins}
+When $t\ge J^{1/64}$, the probability scale of the preceding uniform
+event no longer suffices. We now use the smallness of the noise
+itself to pay for the probability of missing the word. Try all eight
+assignments of the first three signs. Subtract the corresponding
+columns from $v$ with those signs, writing the adjusted observation
+as $y'$ and the remaining channel as $B\in\R^{n\times p}$, $p=n-3$.
+In the branch with the true pins the remaining truth $x'$ satisfies
+\[
+ y'=Bx'+\nu_0,\qquad \nu_0=w/\sqrt\rho,\qquad
+ u=\frac{\sqrt n+\|w\|}{\sqrt\rho}.
+\]
+The decoder does not know $u$. The floor $\sqrt{n/\rho}$ in this
+definition fixes a single convention for all the following estimates.
+Write $s_1\le\cdots\le s_p$ for the singular values of $B$.
+
+\subsection{A line covers a single weak direction}
+\begin{lemma}[Line sweep]\label{lem:line}
+Take the least-squares center $z=B^\dagger y'$ and a unit right
+singular direction $q$ for $s_1$. If $s_2>u$, rounding along
+$z+\alpha q$, $\alpha\in\R$, includes $x'$. On a full-column-rank
+matrix the following computable substitute works when $s_2>4u$:
+include the center and use the direction of a largest-norm column of
+$(B^\top B)^{-L}$.
+\end{lemma}
+
+\begin{proof}
+The part of $z-x'$ perpendicular to $q$ has norm at most
+$\|\nu_0\|/s_2$ by singular expansion. This holds for any choice
+of the weakest eigenvector, even for rank $p-1$: the lost component
+of $x'$ then lies in the null line. Cancel the parallel component.
+Each coordinate is now within strictly less than one of the true
+sign, and none is at a crossing.
+
+For the substitute, if $s_2<2s_1$ the center already rounds correctly.
+Otherwise a largest column has norm at least $s_1^{-2L}/\sqrt p$
+and perpendicular component at most $s_2^{-2L}$. The sine of its
+angle to the weakest line is at most $\sqrt p(s_1/s_2)^{2L}$.
+After canceling along this column the remaining error is at most
+\[
+ \frac u{s_2}+\frac u{s_1}\sqrt p(s_1/s_2)^{2L}
+ \le\frac{2u}{s_2},
+\]
+using $4^L\ge n^2$ and $n\ge2$.
+\end{proof}
+
+Sort the finite zero crossings and visit the open intervals between
+them, including the two unbounded intervals. There are at most $p+1$
+patterns. Constant coordinates use the fixed tie convention. Tied
+crossings can be processed together. Keep the center as well, updating
+the residual by one column per sign change. Compute the matrix power
+by repeated squaring. With one free coordinate test both signs and
+with none just test the fixed word. The same rule will be used on
+tall submatrices; full column rank holds almost surely for every one
+of the finitely many matrices in any dimension. We use the failed-pivot
+convention of Section~\ref{sec:quick} for the inverse computations.
+
+\subsection{The pinned list}
+Include the line list for every pin assignment. If $\log_2\rho>n^6$,
+add just the rounded signed lift of Section~\ref{sec:extreme}.
+Otherwise set
+\begin{equation}\label{eq:ladder}
+ b=\min\{p,\max(4,K)\},\quad k=p,\quad
+ r_j=\sqrt{2^j n/\rho},\quad 0\le j\le8L .
+\end{equation}
+Start at $j=0$ with the best line word $a$. While $k>\lfloor b/4\rfloor$
+call the feasibility routine of Section~\ref{sec:newton} with
+$(a,k,r_j)$. On rejection increase $j$ by one, keeping $a,k$.
+On success replace $a$ by the rounded output, set $k\gets\lfloor k/2\rfloor$
+and leave $j$ unchanged. If the ladder is exhausted, retain the
+existing list. There are at most $8L+1$ rejections and $L+1$ successes,
+not a product of these two counts.
+
+Upon reaching the target budget, partition the $p$ indices in order
+into $b$ buckets whose sizes differ by at most one. For each choice of
+$\lfloor b/4\rfloor$ buckets, fix signs elsewhere to $a$, subtract
+their contributions and run the line sweep on the free columns. If
+$\Hdist(a,x')\le k$ some choice includes all the errors. Every choice
+frees at most $p/4+b/4\le n/3$ columns eventually, and
+$2^b=O(\ln n)$ although $b\to\infty$.
+
+\lead{Final comparison.}
+Restore the pins on each word and take the best full word $x$ over
+all lists and the incumbent. Compare $x$ with all its one- and two-bit
+neighbors and return the best of these words including $x$. With
+$G=A^\top A$ and $c_i=G_{ii}+x_i[A^\top(v-Ax)]_i$, the respective
+cost increments divided by four are
+\begin{equation}\label{eq:paircost}
+ c_i,\qquad c_i+c_j+2x_ix_jG_{ij}\quad (i\ne j).
+\end{equation}
+These follow by expanding a squared norm. This is a single search
+around $x$, not a certificate of global optimality. If the underlying
+list contains truth and no competitor at distance two or greater
+beats truth, both $x$ and ML lie in the radius-one ball about truth.
+They differ in at most two signs even if several singleton competitors
+win. Equation~\eqref{eq:paircost} therefore finds ML. Only the best
+word of each constituent list needs to be stored.
+
+\begin{theorem}[Pinned list inclusion]\label{thm:pinned}
+Along $t\to\infty$, for every fixed $\eta_0>0$ and all sufficiently
+large $n$, the probability that the underlying pinned lists omit truth
+is at most
+\begin{equation}\label{eq:goal}
+ (\eta_0/\sqrt t)^n .
+\end{equation}
+In particular the omission probability is $o(g_ne^{-n})$.
+\end{theorem}
+
+The last implication uses~\eqref{eq:lower} with $\eta_0$ sufficiently
+small. A bound $u^{n-o(n)}$ would not suffice when $\rho$ is allowed
+to grow without restriction. The proof will gain three powers by
+pinning and will spend exactly three powers when passing from $p$
+independent tests to the target exponent $n$.
+
+\section{Rescaled feasibility with a small Newton system}\label{sec:newton}
+\subsection{Whitening the two constraints}
+The input to a trial is a sign word $a$, a Hamming budget $k>0$ and
+a residual radius $r>0$. Call it valid if some sign word $x'$ has
+\begin{equation}\label{eq:valid}
+ \Hdist(a,x')\le k,\qquad \|Bx'-y'\|\le r .
+\end{equation}
+A valid trial must return a word, but the word it returns need not
+satisfy~\eqref{eq:valid}. Its purpose is to reduce the distance to
+the unknown truth. Let $d=p+1=n-2$, and form
+\begin{equation}\label{eq:scale}
+ C=[B,-y'],\quad D=[I,-a],\qquad
+ R^\top R=C^\top C/r^2+D^\top D/(4k)+e_de_d^\top .
+\end{equation}
+The last two terms have trivial common kernel since
+$\ker D=\operatorname{span}\{(a;1)\}$. Use a positive-diagonal
+triangular factor. In this section $C$ in a matrix expression denotes
+the residual matrix, not a constant.
+
+For a symmetric moment matrix $T$ with diagonal $\one$, put
+$W=RTR^\top$, $v_i=R^{-\top}e_i$ and $V=[v_1,\ldots,v_d]$.
+The equations to impose are simply
+\begin{equation}\label{eq:normals}
+ \mathcal A_i(W)=v_i^\top Wv_i=1,\qquad 1\le i\le d .
+\end{equation}
+For the rank-one lift $T_*=(x';1)(x';1)^\top$ of a valid word,
+\[
+ W_*=RT_*R^\top\succeq0,\qquad
+ \tr W_*=\|Bx'-y'\|^2/r^2+\Hdist(a,x')/k+1\le3 .
+\]
+Compute the minimum-Frobenius-norm solution of~\eqref{eq:normals}:
+\begin{equation}\label{eq:minnorm}
+ G_{ij}=(v_i^\top v_j)^2,\qquad Gq=\one,\qquad
+ W_0=V\diag(q)V^\top .
+\end{equation}
+Indeed the normals $v_i v_i^\top$ are independent since $V$ is
+invertible; $G$ is their positive definite Gram matrix. The displayed
+solution belongs to their span and is orthogonal to the homogeneous
+solutions. On valid trials $\|W_0\|_{\F}\le3$. Reject if it exceeds
+$3.01$.
+
+\begin{definition}[Shifted certificate]\label{def:certificate}
+A certificate satisfies~\eqref{eq:normals} and
+\begin{equation}\label{eq:shift}
+ W=X-zI,\qquad X\succ0,\quad 0<z\le1/d,\qquad
+ \tr X\le4+(d+1)z .
+\end{equation}
+Round the first $p$ entries of $Te_d$ for $T=R^{-1}WR^{-\top}$.
+A sign word passing both tests~\eqref{eq:valid} can instead be used
+directly, with its rank-one lift, $X=W_*$ and $z=0$.
+\end{definition}
+
+In particular the old word and the rounding of $W_0$ can be tried
+before path following. The target shift $1/d$ is dimension-dependent
+but independent of $\rho$. This is why there will be no precision
+loop of length proportional to $\ln\rho$.
+
+\subsection{A path with an explicit start and stop}
+\begin{proposition}[Bounded feasibility routine]\label{prop:newton}
+Every trial returns a shifted certificate or rejects within
+$O(\sqrt n\ln n)$ Newton steps. A valid trial cannot be rejected.
+Each step uses a positive definite system of order $d+1=n-1$ and
+a constant number of square matrix products.
+\end{proposition}
+
+\begin{proof}
+Use a block variable $Z=\diag(X,z,s)$ with $X\succ0$, $z,s>0$.
+Minimize $z$ subject to
+\begin{equation}\label{eq:affine}
+ \mathcal A_i(X)-z\|v_i\|^2=1,\qquad
+ \tr X+s-(d+1)z=4 .
+\end{equation}
+Write $\mathcal L Z=b_0$ for these equations, $C_z$ for the matrix
+selecting the $z$ block, and $\langle U,V\rangle=\tr(U^\top V)$.
+The barrier is $-\ln\det Z$, with parameter $\nu=d+2$.
+On a valid trial the closed feasible point
+$Z_*=\diag(W_*,0,4-\tr W_*)$ has cost zero.
+
+\lead{Start.}
+After the norm test in~\eqref{eq:minnorm}, use
+\[
+ z_0=100(7+3\sqrt d),\qquad X_0=W_0+z_0I,\qquad
+ s_0=4+z_0-\tr W_0,\qquad \mu_0=\nu/z_0.
+\]
+Positivity follows from $\|W_0\|_{\F}\le3.01$ and
+$|\tr W_0|\le3.01\sqrt d$. These blocks satisfy~\eqref{eq:affine}.
+At weight $\mu$ the constrained Newton decrement is
+\begin{equation}\label{eq:decrement}
+ \min_q\left\|I-Z^{1/2}(\mu C_z+\mathcal L^*q)Z^{1/2}\right\|_{\F}.
+\end{equation}
+Indeed the scaling $\Delta=Z^{1/2}EZ^{1/2}$ turns the Hessian
+quadratic form of the barrier into $\|E\|_{\F}^2$; projecting the
+negative gradient onto $\mathcal L\Delta=0$ gives the minimizing
+residual $E$. At the start take only the trace multiplier $1/z_0$.
+The $z$ component cancels exactly, and the other two residuals have
+combined norm at most
+\[
+ \frac{7.01+3.01\sqrt d}{100(7+3\sqrt d)}<0.0101 .
+\]
+
+\lead{One step.}
+Increase $\mu$ by the factor $1+\delta_0$, where
+$\delta_0=0.15/\sqrt\nu$, and take a full Newton step at this
+new weight. If the old decrement was at most $0.08$, scaling its
+multiplier by $1+\delta_0$ shows that the new decrement before
+stepping is at most
+$0.08(1+\delta_0)+\delta_0\sqrt\nu<0.24$ for $\nu\ge3$.
+For the minimizing multiplier at the new weight let
+$S=\mu C_z+\mathcal L^*q$. Then
+\[
+ S=Z^{-1/2}(I-E)Z^{-1/2},\qquad
+ Z^+=Z^{1/2}(I+E)Z^{1/2},\qquad \|E\|_{\F}<0.24 .
+\]
+The new point is positive and feasible. Use the factor
+$K_0=Z^{1/2}(I+E)^{1/2}$ of $Z^+$ in~\eqref{eq:decrement}, which
+changes the residual only by orthogonal conjugation. The same
+multiplier gives $K_0^\top S K_0=I-E^2$. Thus the new decrement
+is at most $\|E\|_{\F}^2<0.08$, proving the induction.
+
+\lead{Stop.}
+At decrement at most $0.08$ the minimizing slack $S$ is positive
+definite and $\langle S,Z\rangle\le\nu+0.08\sqrt\nu<2\nu$.
+On a valid trial,
+\[
+ \mu z=\langle S,Z-Z_*\rangle\le2\nu .
+\]
+After each step return when $z\le1/d$. If not, reject as soon as
+$\mu\ge2d\nu$. Rejection is impossible on a valid trial and the
+weight ratio gives the stated step cap even on invalid ones.
+
+\lead{The linear algebra.}
+In unscaled variables the update and multiplier equation are
+\[
+ \Delta=Z-Z(\mu C_z+\mathcal L^*q)Z,\qquad
+ \mathcal L(Z\mathcal L^*q Z)=b_0-\mu\mathcal L(ZC_z Z).
+\]
+With $c=(\|v_1\|^2,\ldots,\|v_d\|^2,d+1)^\top$ and
+$a_X=(\|Xv_i\|^2)_{i=1}^d$, the system is
+\begin{equation}\label{eq:schur}
+ \left[
+ \begin{pmatrix}
+ (V^\top XV)^{\circ2}&a_X\\
+ a_X^\top&\|X\|_{\F}^2+s^2
+ \end{pmatrix}
+ +z^2cc^\top\right]q=b_0+\mu z^2c .
+\end{equation}
+The superscript $\circ2$ denotes entrywise squaring. This is the Gram
+matrix of the scaled normals: the diagonal equations are independent
+and the last equation has its own slack. It is positive definite.
+The diagonal multipliers contribute
+$(XV)\diag(q_{1:d})(XV)^\top$ to the matrix update. Thus the Gram
+system and update need no matrix with $n^2$ rows.
+\end{proof}
+
+\begin{remark}
+If two whitened columns almost agree up to sign, replace one diagonal
+equation by its difference with the last when that is the nearly
+parallel column. Its normal factors as
+$\operatorname{sym}((v_i+v_d)(v_i-v_d)^\top)$, where
+$\operatorname{sym}(M)=(M+M^\top)/2$, and its right side is zero.
+Normalizing the two factors separately is an invertible rescaling.
+For normals $\operatorname{sym}(l_i r_i^\top)$ the upper block before
+the $z$ term has entries
+\[
+ \tfrac12\big[(l_i^\top Xl_j)(r_i^\top Xr_j)
+             +(l_i^\top Xr_j)(r_i^\top Xl_j)\big].
+\]
+The trace column and $c_i$ become $(Xl_i)^\top Xr_i$ and $l_i^\top r_i$.
+This change of basis does not regularize the likelihood and gives no
+uniform floating-point condition bound.
+\end{remark}
+
+\subsection{A signed witness for a failed halving}
+To see which part of positivity matters, write a unit-diagonal lift
+in blocks $T=\left(\begin{smallmatrix}U&m\\m^\top&1\end{smallmatrix}\right)$.
+For $F=[I,-\one]$ define
+\begin{equation}\label{eq:witness}
+ h=-FTe_d/2=(\one-m)/2,\qquad Y=FTF^\top/4 .
+\end{equation}
+Exactly, $\diag Y=h$, $Y-hh^\top=(U-mm^\top)/4$ and
+\[
+ \tr(CTC^\top)=\|Bm-y'\|^2+\tr B(U-mm^\top)B^\top .
+\]
+For a positive semidefinite $T$ one would have $Y\succeq hh^\top$
+and $\tr Y=(p-\one^\top m)/2$. For example, the constraints
+$p-a^\top m\le3k$, $\Hdist(a,\one)\le k$ would give
+$\tr Y\le5k/2$ since $|m_i|\le1$. Even a residual objective within
+$1/\rho$ of the true lift gives $\|Bh\|\le(\sqrt2+1)u/2$ in this
+positive case, since $1/\rho\le u^2$. We do not assume these extra
+constraints for the shifted output. Instead we keep track of its
+negative part.
+
+\begin{lemma}[Consequence of failure]\label{lem:witness}
+In the true pin branch with $\log_2\rho\le n^6$, assume the initial
+line misses truth and $\|w\|^2\le n^9$. If the invariant
+$\Hdist(a,x')\le k$ is first lost on a successful call, then in
+truth coordinates $s_2\le4u$ and there exist $h$, $Y=Y_+-Y_-$
+with $Y_\pm\succeq0$, $P=Y_++Y_-$, such that
+\begin{equation}\label{eq:failure}
+ \begin{gathered}
+ \diag Y=h,\qquad k/8<\|h\|^2\le Ck,\qquad \|Bh\|\le Cu,\\
+ \tr P\le Ck,\qquad \tr BPB^\top\le Cu^2,\qquad
+ \|Y_-\|\le Ck/d .
+ \end{gathered}
+\end{equation}
+The $C$'s in the inequalities are absolute. Without a loss of the
+invariant the ladder cannot run out before reaching the bucket stage.
+\end{lemma}
+
+\begin{proof}
+The first radius reaching $\|\nu_0\|$ is at most $\sqrt2\,u$
+and is on the ladder by~\eqref{eq:ladder}. Until the invariant is
+lost, the true lift makes that trial valid at every budget. The
+routine therefore never needs a larger radius. This covers a success
+at a smaller radius when truth itself is not yet feasible.
+The line estimate is Lemma~\ref{lem:line}.
+
+Align truth to $\one$ by a simultaneous sign change of the columns
+and moments. From~\eqref{eq:scale},
+\begin{equation}\label{eq:scaledbounds}
+ \|FR^{-1}\|\le4\sqrt k,\qquad
+ \|BFR^{-1}\|\le r+\|\nu_0\|\le3u,\qquad
+ \|R^{-\top}e_d\|\le1 .
+\end{equation}
+Indeed $F=D+(a-\one)e_d^\top$, $\|a-\one\|\le2\sqrt k$,
+and $BF=C+\nu_0 e_d^\top$. Conjugating the lift by signs just changes
+the columns of the square root factor in these estimates.
+Define $Y_+,Y_-$ by substituting $X,zI$ separately for $W$ in
+\eqref{eq:witness}. Since $\tr X\le6$, we obtain
+\[
+ \tr Y_+\le24k,\quad \tr Y_-\le4k,\quad \|Y_-\|\le4k/d,\qquad
+ \tr BPB^\top\le (3u)^2(\tr X+dz)/4 .
+\]
+Also $\|W\|\le7$, whence $\|h\|\le14\sqrt k$ and
+$\|Bh\|\le10.5u$. The same inequalities hold for a discrete
+shortcut with $Y_-=0$. Every erroneous sign requires $h_i\ge1/2$,
+including either possible tie convention after alignment. Thus
+$\|h\|^2\ge(\lfloor k/2\rfloor+1)/4>k/8$ on failure.
+\end{proof}
+
+We will exclude the existence of \emph{any} witness~\eqref{eq:failure}.
+This removes the need to condition on a sequence of estimates, a
+stopping index or an adaptively chosen radius.
+
+\section{Integrating the cost of weak singular directions}\label{sec:density}
+For fixed noise, denote by $\mathcal W_k$ the event that $s_2\le4u$
+and~\eqref{eq:failure} holds for some witness, with the constants of
+Lemma~\ref{lem:witness}. The estimate we need on the part of the
+tail with $\log_2\rho\le n^6$ is the following.
+
+\begin{proposition}[Witness probability]\label{prop:entropy}
+For every fixed $0<\eta<1$, all sufficiently large $n$, small
+$0<u\le u_0(\eta)$ and $\lfloor b/4\rfloor\le k\le p$,
+\begin{equation}\label{eq:entropy}
+ \PP_B(\mathcal W_k)
+ \le (C_*\eta)^p e^{o_\eta(n)} n^{O(1)}u^{p+3.4}
+       +u^{\Omega(n^{1.1})}.
+\end{equation}
+Here $u=(\sqrt n+\|w\|)/\sqrt\rho$, $\log_2\rho\le n^6$, and
+$C_*$ is independent of $\eta$. The little-oh is uniform in $k,u$
+in this range.
+\end{proposition}
+
+There are two contributions to the first exponent. The diagonal
+conditions on a witness will give $p$ scalar small-ball tests. The
+additional $3.4$ is what remains of the two-small-singular-value
+probability after paying for the number of possible witnesses. In
+particular $p+3.4=n+0.4>n$. We first give the integration rule that
+makes this accounting precise.
+
+\subsection{A density bound with its normalization}
+\begin{lemma}[Successive singular values]\label{lem:density}
+For the $n$ by $p=n-3$ Gaussian matrix with entry variance $1/n$,
+the density of its first $\ell$ ordered singular values on
+$0<s_1<\cdots<s_\ell$ is bounded by
+\begin{equation}\label{eq:density}
+ \prod_{i=1}^\ell (Cn/i)^{a_i}s_i^{a_i-1},
+ \qquad a_i=2i+2 .
+\end{equation}
+In particular $\PP(s_\ell\le z)\le(Cnz/\ell)^{\ell(\ell+3)}$.
+For a fixed submatrix with $l\le n/3$ columns, $l\ge2$,
+\begin{equation}\label{eq:bucket}
+ \PP(s_2(B_{\rm free})\le4u)\le C^n u^{2(n-l+2)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $q$ columns and rectangular excess $D$ (rows minus columns),
+retain the scale $1/n$ for the entry variance. The real sample
+covariance density for the ordered squares $x_i=s_i^2$ is
+\[
+ K_{q,D}\prod_{j=1}^q x_j^{(D-1)/2}e^{-nx_j/2}
+                \prod_{j<k}(x_k-x_j),\qquad
+ K_{q,D}=q!(n/2)^{q(q+D)/2}
+ \prod_{j=1}^q\frac{\Gamma(3/2)}
+ {\Gamma(1+j/2)\Gamma((D+j)/2)} .
+\]
+This is the real case of~\cite[eqs.~(3)--(4)]{ensembles2002}, with
+the ordering factor and the change of scale included. In peeling off
+$x_1$, bound $x_j-x_1$ by $x_j$ and $e^{-nx_1/2}$ by one. The
+remaining density has parameters $q-1,D+2$. Including the change
+$dx_1=2s_1\,ds_1$ gives the multiplier
+\begin{align*}
+ \frac{2K_{q,D}}{K_{q-1,D+2}}
+ &=2q(n/2)^{(D+1)/2}
+ \frac{\Gamma(3/2)\Gamma((D+q+1)/2)}
+ {\Gamma(1+q/2)\Gamma((D+1)/2)\Gamma((D+2)/2)}\\
+ &=q\,2^{a-1}(n/2)^{a/2}
+       \frac{\Gamma((a+q)/2)}{\Gamma(1+q/2)\Gamma(a)},
+       \qquad a=D+1 .
+\end{align*}
+The second line uses duplication. In all the steps here $a+q\le
+2n+2$. Unit shifts and
+$\Gamma(x+1/2)\le\sqrt x\,\Gamma(x)$ bound the numerator ratio
+to $\Gamma(1+q/2)$ by $(Cn)^{a/2-1}$. Since
+$\Gamma(a)=(a-1)!\ge(a/C)^a$, the multiplier is at most
+$(Cn/a)^a$. Starting with $D=3$ gives $a_i=4+2(i-1)$ and proves
+\eqref{eq:density} on integrating out the remaining ordered variables.
+Dropping ordering inside $[0,z]^\ell$ gives the stated tail since
+$\sum_{i\le\ell}a_i=\ell(\ell+3)$ and
+$\sum_{i\le\ell}a_i\ln(\ell/i)=O(\ell^2)$.
+For~\eqref{eq:bucket} start at $D=n-l$. The first two exponents are
+$n-l+1$ and $n-l+3$, and their multipliers are at most $C^n$.
+\end{proof}
+
+\subsection{An integrable budget for covering numbers}
+Choose a sufficiently small fixed $\gamma>0$ and define
+\begin{equation}\label{eq:penalties}
+ R_i=\max\{1,\gamma i/(n s_i)\},\qquad
+ \beta_1=2.2,\qquad \beta_i=1.2i+2\quad(i\ge2).
+\end{equation}
+
+\begin{lemma}[Weighted two-value bound]\label{lem:weighted}
+For every $z>0$,
+\begin{align}
+ \E\left[\one_{\{s_2\le z\}}\prod_{i=1}^p R_i^{\beta_i}\right]
+    &\le C(nz)^{3.4},\label{eq:mom}\\
+ \E\left[\one_{\{s_2\le z\}}\prod_{i=1}^p R_i^{i+1}\right]
+    &\le C(nz)^5.\label{eq:momext}
+\end{align}
+For all sufficiently large $n$ either bound permits adding any fixed
+constant to the exponents at indices $i\ge n/300$.
+\end{lemma}
+
+\begin{proof}
+Partition by the last $\ell$ with $R_\ell>1$, taking $\ell=0$
+if none. For $\ell\ge2$ all earlier singular values are at most
+$b_\ell=\gamma\ell/n$, and $R_i\le b_\ell/s_i$ for $i\le\ell$.
+Integrate~\eqref{eq:density} over the box, restricting its first
+two sides to $\min(z,b_\ell)$. With exponents $\alpha_i$ this gives
+\[
+ \prod_{i=1}^\ell
+   \frac{(C\gamma\ell/i)^{a_i}}{a_i-\alpha_i}
+ \ \min(1,z/b_\ell)^{a_1-\alpha_1+a_2-\alpha_2}.
+\]
+The deficits at the first two indices are $1.8,1.6$ in~\eqref{eq:mom}
+and $2,3$ in~\eqref{eq:momext}. All other deficits are positive
+and grow linearly, including after the stated fixed increase for
+large $n$. The product is bounded by
+$(C'\gamma)^{\ell(\ell+3)}$ by the logarithmic sum in the previous
+proof. For $\ell=0,1$ the event requires $z\ge2\gamma/n$, and the
+same integral for at most one penalized value is bounded. Choose
+$\gamma$ small and sum. No independence among singular values is used.
+\end{proof}
+
+\section{Small intervals for a signed quadratic test}\label{sec:smallball}
+A scalar test has the form $g^\top M g-b^\top g$ for a standard
+Gaussian row $g$. A quadratic near a double root generally admits
+only a square-root bound in the interval length. At center zero the
+linear part locates the potential double root away from the typical
+value of the other coordinates. We need this improvement uniformly
+in dimension, including a small negative part caused by the shift
+in~\eqref{eq:shift}.
+
+\begin{lemma}[Quadratic test]\label{lem:smallball}
+Let $g$ be standard normal in dimension at most $n$, $M$ real
+symmetric, $c_0\le\|b\|\le C_0$ with $c_0>0$, and
+$f(g)=g^\top M g-b^\top g$. Order the eigenvalues by decreasing
+absolute value and put $\lambda=|\lambda_1|$,
+$\tau^2=\sum_{i>1}\lambda_i^2$. For $0<w<1$ the following hold.
+\begin{enumerate}
+\item If $\|M\|_{\F}\le C_0$, $M\succeq-C_0(w+1/n)I$ and
+ $\ln(1/w)\le C_0 n^6$, then
+ \begin{equation}\label{eq:small}
+  \PP(|f|\le w)\le Cw/\sqrt{\tau+w}.
+ \end{equation}
+ If in addition $|\tr M-\lambda_1|\le c_1$, then
+ \begin{equation}\label{eq:flat}
+  \PP(|f|\le w)\le Cw .
+ \end{equation}
+ Here $c_1>0$ is sufficiently small in terms of $c_0,C_0$.
+\item Without a sign restriction, if $\|M\|_{\F}\le D$ and $D\ge2$,
+ \begin{equation}\label{eq:signed}
+  \PP(|f|\le w)\le C(nD)^{20}w(1+|\ln w|).
+ \end{equation}
+\end{enumerate}
+Constants in the first part are independent of the dimension and of
+the interval length.
+\end{lemma}
+
+\begin{proof}
+\lead{Arbitrary center.}
+We record the interval estimates used after changes of Gaussian law.
+They hold for arbitrary linear coefficient and interval center.
+For arbitrary signs an upper bound is
+\begin{equation}\label{eq:rough}
+ C\,\frac{w(1+\lp(D/w))}{\tau+w},\qquad
+ \lp x=\max(0,\ln x),\quad D\ge\max(2,\|M\|_{\F}).
+\end{equation}
+Under the first part's matrix assumptions, except possibly when
+$w<1/n$ and $\tau\le K_0/n$ for a sufficiently large constant $K_0$,
+we can use the stronger bound
+\begin{equation}\label{eq:ellipse}
+ \frac{Cw}{\sqrt{(\lambda+w)(\tau+w)}} .
+\end{equation}
+In~\eqref{eq:ellipse} one may also use $Cw/(\tau+w)$ when
+$\lambda<\tau/4$. These bounds remain valid up to constants under
+translations and covariance changes with eigenvalues in $[1/4,4]$.
+Indeed translation affects only the linear and constant terms, and
+bounded congruence changes each singular value by at most fixed factors
+and rescales the lower eigenvalue bound by a fixed factor.
+
+Here are details. Work first in independent standard coordinates.
+When $\tau=O(w)$ condition on all but the leading coordinate. A
+quadratic with leading coefficient of magnitude $\lambda$ has
+interval preimage length $O(\sqrt{w/\lambda})$, and the trivial
+bound covers $\lambda\le w$. For $\tau$ larger than a sufficiently
+large multiple of $w$, if $|\lambda_2|\ge\tau/4$ and the two
+leading terms have the same sign, complete two squares. The elliptical
+annulus has area at most $2\pi w/\sqrt{|\lambda_1\lambda_2|}$.
+The Gaussian density is bounded. Under the lower eigenvalue assumption
+the two leading terms in this case must be positive when
+$\tau$ exceeds a sufficiently large multiple of $w+1/n$.
+
+For the other cases let $\phi$ be the characteristic function of $f$.
+The scalar Gaussian integral gives
+$|\phi(z)|\le\prod_i(1+4\lambda_i^2z^2)^{-1/4}$.
+For opposite leading signs of magnitudes at least $\tau/4$, integrate
+the first two factors over $|z|\le 1/w$. This gives~\eqref{eq:rough},
+since the interval probability is at most
+$Cw\int_{-1/w}^{1/w}|\phi(z)|\,dz$, by majorizing the indicator by
+a translated multiple of $(\sin(x/(2w))/(x/(2w)))^2$.
+When $|\lambda_2|<\tau/4$, split the tail into two groups each of
+squared sum at least $\tau^2/4$ by successively accumulating squares.
+Then
+\[
+ |\phi(z)|\le(1+4\lambda^2 z^2)^{-1/4}(1+\tau^2z^2)^{-1/2}.
+\]
+If $\lambda\ge\tau/4$, integration on the positive axis split at
+$1/\lambda,1/\tau$ gives $O(1/\sqrt{\lambda\tau})$. If
+$\lambda<\tau/4$, split all the squares into three groups each of
+sum at least $\tau^2/4$ to get integral $O(1/\tau)$. This proves
+the arbitrary-center estimates, including the stated exception
+after increasing $K_0$ for the bounded covariance changes.
+
+\lead{A derivative test.}
+In a unit direction $e$ with $|b^\top e|=h>0$, restrict first to
+$|\partial_e f|\ge h/2$. Conditional integration in that coordinate
+costs $Cw/h$ since there are at most two monotone intervals. On the
+complement $|g^\top Me|\ge h/4$. If $Me\ne0$, double the variance
+of the normal projection along $Me$: its old density there is at
+most $C\exp(-c h^2/\|Me\|^2)$ times its new density. Thus this
+part costs that factor times an arbitrary-center interval bound.
+If $Me=0$ it is empty. Taking $e=b/\|b\|$ absorbs
+$(\lambda+w)^{-1/2}$ in~\eqref{eq:ellipse} and proves~\eqref{eq:small}
+outside the exceptional case. We prove the stronger~\eqref{eq:flat}
+in that case next, since then $|\tr M-\lambda_1|\le\sqrt n\,\tau=o(1)$.
+
+\lead{The near-double-root case.}
+Negate the polynomial if necessary so that its leading eigenvalue is
+positive. A zero matrix gives an ordinary normal test. Write
+$h=\|b_\perp\|$ for the norm off the leading eigenvector.
+If $h\ge c_0/2$, the derivative test along that perpendicular linear
+term gives
+\[
+ Cw/h+C e^{-c h^2/\tau^2}\frac{w\,\mathcal L}{\tau+w},
+\]
+where $\mathcal L=1$ when~\eqref{eq:ellipse} applies, using also
+its $\lambda<\tau/4$ alternative. Otherwise
+$\mathcal L=1+\lp(D/w)$ from~\eqref{eq:rough}. For the exceptional
+case in part 1 this is $O(1+n^6)$ and $\tau\le K_0/n$, so the
+whole expression is $O(w)$. Terms with zero denominator in a negative
+exponential here and below are interpreted as zero when the derivative
+exception is empty.
+
+If $h<c_0/2$, complete the leading square:
+\begin{equation}\label{eq:root}
+ f=\lambda(g_1-b_1/(2\lambda))^2-d_0+Z,\qquad
+ d_0=b_1^2/(4\lambda),\quad
+ Z=\sum_{i>1}(\lambda_i g_i^2-b_i g_i).
+\end{equation}
+Here $d_0\ge c>0$ in part 1. For $w\ge d_0/4$ enlarge the constant
+in~\eqref{eq:flat}. For smaller $w$ and $Z<d_0/2$, the first
+derivative at every point in the interval preimage has magnitude
+at least $\sqrt{\lambda d_0}=|b_1|/2$. This part costs $O(w)$.
+
+For $Z\ge d_0/2$ tilt the remaining coordinates by $\exp(a Z)$,
+where $a=\alpha/(\tau+h^2)$ for a sufficiently small fixed
+$\alpha>0$. If the denominator vanishes this event is impossible.
+The exact moment formula gives
+\begin{align}
+ \ln\E e^{aZ}
+ &=\sum_{i>1}\left[-\tfrac12\ln(1-2a\lambda_i)
+           +\frac{a^2 b_i^2}{2(1-2a\lambda_i)}\right]\notag\\
+ &\le a\E Z+C a^2(\tau^2+h^2).\label{eq:tilt}
+\end{align}
+For $|\E Z|\le c_1$ choose $c_1$ and then $\alpha$ small enough
+that the right side is at most $a d_0/4$. Indeed
+$(\tau^2+h^2)/(\tau+h^2)\le\max(\tau,1)$. The likelihood ratio
+on this event is at most $e^{-c/(\tau+h^2)}$; the tilted variances
+lie in $[1/2,2]$.
+
+If $h^2\le\tau$, multiply the arbitrary-center bound
+$Cw\mathcal L/(\tau+w)$ by $e^{-c'/\tau}$. If $h^2>\tau$, whiten
+the tilted coordinates and apply the derivative test in their linear
+direction. The new linear coefficients are
+$b_i(1-2a\lambda_i)^{-3/2}$, so their norm is comparable to $h$
+and the tail quadratic norm is $O(\tau)$. The resulting cost is at most
+\[
+ C e^{-c'/h^2}\left(\frac wh+
+              e^{-c' h^2/\tau^2}\frac{w\mathcal L}{\tau+w}\right).
+\]
+In the exceptional case the second exponential in parentheses is
+at most $e^{-c'/\tau}$, absorbing both $1/\tau$ and the polynomial
+loss in $n$. For $\tau=0$ just the first term remains. This proves
+\eqref{eq:flat}, and hence also~\eqref{eq:small} in the exceptional
+case. The proof is uniform for large $n$; bounded $n$ in part 1
+are covered by the prescribed lower bound on $w$.
+
+\lead{Unrestricted signs and large coefficients.}
+For part 2 let $B_0=C_{c_0,C_0}nD$ with sufficiently large constant.
+If $\tau\ge B_0^{-4}$, use~\eqref{eq:rough} directly. Otherwise
+$|\E Z|\le\sqrt n B_0^{-4}$. For $h\ge B_0^{-1}$ the perpendicular
+derivative estimate costs $O(B_0 w\mathcal L)$, since
+$e^{-c h^2/\tau^2}/(\tau+w)\le C/h$. For $h<B_0^{-1}$,
+$d_0\ge c/D$. The assertion is trivial at $w\ge d_0/4$. Otherwise
+repeat~\eqref{eq:root}--\eqref{eq:tilt} with
+$a=\alpha/[D(\tau+h^2)]$. The change of law costs
+$e^{-c/(D^2(\tau+h^2))}$. For $h^2\le\tau$ the factor
+$e^{-c'/(D^2\tau)}/(\tau+w)$ is at most $CD^2$; for $h^2>\tau$
+use $e^{-c'/(D^2h^2)}/h\le CD$ and the derivative estimate above.
+All losses are within $C(nD)^{20}(1+|\ln w|)$, proving~\eqref{eq:signed}.
+\end{proof}
+
+\begin{lemma}[From one row to an empirical test]\label{lem:rows}
+Suppose independent copies $f_i$ obey
+$\PP(|f_i|\le jw)\le L_0jw$ for every integer $j\ge1$. Then
+\[
+ \PP\left(\frac1p\sum_{i=1}^p|f_i|\le w\right)\le (C L_0 w)^p .
+\]
+\end{lemma}
+
+\begin{proof}
+Bound the expectation of $e^{-|f_i|/w}$ by
+$\sum_{j\ge1} e^{1-j}L_0jw$ and apply the exponential moment bound
+to the product. In Lemma~\ref{lem:smallball} the estimates at larger
+radii retain the same linear prefactor evaluated at $w$, increasing
+the absolute constant for radii above one.
+\end{proof}
+
+\section{Counting all possible failed roundings}\label{sec:cover}
+We now prove Proposition~\ref{prop:entropy}. The main constraint on a
+cover of the witnesses is not the dimension of the space of matrices.
+It is the product of inverse singular values in
+Lemma~\ref{lem:weighted}. In particular, spending even one extra
+power at $s_1$ would leave too little for~\eqref{eq:goal}.
+
+\subsection{Independent rows from a random singular frame}
+Condition on the ordered singular values of $B$. Put
+\[
+ m_0=\lfloor p/100\rfloor,\qquad
+ D_*=\max(1,1/s_{m_0+1}),\qquad a=\sqrt{k/p},\qquad
+ S=\diag(s_1,\ldots,s_{m_0}).
+\]
+Let $U$ consist of the corresponding first $m_0$ right singular
+vectors with independent sign choices. By orthogonal invariance it is
+a uniform orthonormal frame, independent of the singular values.
+Independently draw the positive-diagonal upper triangular factor $R$
+from the QR factorization of a $p$ by $m_0$ matrix with independent
+$\mathcal N(0,1/p)$ entries. Then $F=UR$ has that Gaussian law:
+the orthogonal factor is uniform and independent of the triangular
+factor by left invariance. The rows $g_i^\top=\sqrt p\, F_{i,:}$
+are independent standard Gaussian rows.
+
+Use the auxiliary event $\|R\|,\|R^{-1}\|\le4$, of probability at
+least $1/2$ eventually by Gaussian singular value
+bounds~\cite{concentration2018}. Intersecting the witness event with
+this event costs a factor of at most two, since the original witness
+event does not use $R$. We use the independent row law \emph{before}
+conditioning on the auxiliary event.
+
+Write $P_U=UU^\top$. For a witness of~\eqref{eq:failure} set
+\begin{equation}\label{eq:embed}
+ b_0=\frac{R^{-1}U^\top h}{\sqrt k},\qquad
+ M_\pm=\frac{R^{-1}U^\top Y_\pm U R^{-\top}}{\sqrt{pk}},
+ \qquad M=M_+-M_-,\quad P'=M_++M_-.
+\end{equation}
+The following are the deterministic bounds on the auxiliary event:
+\begin{equation}\label{eq:weightedshape}
+ \begin{gathered}
+ c\le\|b_0\|\le C,\qquad \|S b_0\|\le Cu/\sqrt k,\\
+ \tr P'\le Ca,\qquad \tr S^2P'\le Cu^2/(pa),\qquad
+ \|M_-\|\le Ca/n,\\
+ \frac1p\sum_{i=1}^p |g_i^\top b_0-g_i^\top M g_i|
+                    \le CuD_*/\sqrt k .
+ \end{gathered}
+\end{equation}
+For the lower bound on $\|b_0\|$ it suffices to consider
+$\eta u D_*$ below a fixed small constant. Otherwise the conditional
+bound $(C\eta uD_*)^p$ we will use is already at least one.
+Indeed $\|(I-P_U)h\|\le CuD_*$ by~\eqref{eq:failure}, and
+$k\ge\lfloor b/4\rfloor\to\infty$, so the discarded norm is eventually
+smaller than half the required norm for each fixed $\eta$. This is
+where it matters that the terminal number of buckets diverges.
+
+For the weighted bounds, the norm of each suffix of $R^{-1}v$ is
+at most four times that of the same suffix of $v$, by triangularity.
+Sum the squared bounds with weights $s_i^2-s_{i-1}^2$, $s_0=0$.
+Apply the result to $U^\top h$ and to each column of factors of
+$U^\top Y_\pm U$. The unweighted trace and negative-part bounds
+follow directly from~\eqref{eq:failure}.
+
+Finally the two row evaluations in~\eqref{eq:weightedshape} are
+$\sqrt{p/k}$ times the corresponding entries of $P_Uh$ and
+$\diag(P_UYP_U)$. For $Y_\pm=T_\pm T_\pm^\top$,
+$\|(I-P_U)T_\pm\|_{\F}\le CuD_*$, so
+\[
+ \|\diag(Y_\pm-P_UY_\pm P_U)\|_1
+ \le 2\|T_\pm\|_{\F}\|(I-P_U)T_\pm\|_{\F}\le C\sqrt k\,uD_* .
+\]
+The vector error in $\ell_1$ is at most $C\sqrt p\,uD_*$. Use
+$\diag Y=h$ and divide by $\sqrt{pk}$ to get the last bound. No
+positivity has been assumed for $M$ itself.
+
+\subsection{The precision of the cover}
+Let $\tau$ be the Frobenius norm off a largest absolute eigenvalue
+$\lambda_1$ of $M$. Fix $c_1$ as in Lemma~\ref{lem:smallball} for
+the coefficient bounds in~\eqref{eq:weightedshape}, with constant
+slack. We use two types of sets:
+\begin{itemize}
+\item If $|\tr M-\lambda_1|\le c_1/4$, set $T=1$ and use
+ the linear interval estimate~\eqref{eq:flat}.
+\item Otherwise $a\ge c$ since $\|M\|_*\le\tr P'\le Ca$.
+ Use dyadic $T$ with $\tau\le T<2\tau$. Apart from a small
+ singular-value event we can require $\tau\ge n^{-0.30}$.
+\end{itemize}
+
+For the last claim set $j=\lceil n^{0.55}\rceil$. Let $\Pi$ project
+onto the space perpendicular both to the first $j$ coordinate axes
+and to a leading eigenvector of $M$. If $\tau<n^{-0.30}$, the
+absolute trace of the remaining eigencomponents lost under this
+projection is at most $\sqrt{j+1}\,\tau=o(1)$. Consequently
+\[
+ c_1/8\le|\tr\Pi M|\le\tr\Pi P'
+ \le\sum_{i>j}P'_{ii}\le s_j^{-2}\tr S^2P'.
+\]
+This argument also treats a leading component of the opposite sign.
+It forces $s_j\le Cu/\sqrt n$, with probability at most
+$(Cun^{-0.05})^{\Omega(n^{1.1})}$ by Lemma~\ref{lem:density}.
+There remain only $O(\ln n)$ choices for $T$.
+
+Put
+\begin{equation}\label{eq:accuracies}
+ w_0=\eta u\sqrt T,\qquad w=C_2\eta uD_*\sqrt T
+\end{equation}
+for a sufficiently large absolute $C_2$. We will construct a
+deterministic finite set, given the singular values and $k,T,u$,
+containing an approximant with
+\begin{equation}\label{eq:netrequirements}
+ \|\Delta b_0\|+\|\Delta M\|_{\F}+|\tr\Delta M|
+       +\frac1p\sum_i|g_i^\top\Delta M g_i|\le Cw_0 .
+\end{equation}
+Only the choice of the approximant, not the set, will depend on the
+rows. For the linear evaluations the analogous mean is at most
+$\|F\|\|\Delta b_0\|$. Since $kT\to\infty$ in both cases
+($k\gtrsim n$ in the second),~\eqref{eq:weightedshape} and
+\eqref{eq:netrequirements} make the mean absolute row test for this
+point at most $w$ eventually. All constants in these error tolerances
+are absolute.
+
+\lead{Probability per point.}
+We can discard points not satisfying the deterministic coefficient
+bounds with constant slack. The approximating matrix is bounded
+below by $-C(w+1/n)I$. The floor in $u$, the lower bound on $T$
+and $\log_2\rho\le n^6$ give $\ln(1/w)=O(n^6)$ when $w<1$,
+eventually for each fixed $\eta$. If $\eta uD_*$ exceeds a sufficiently
+small constant we use the trivial conditional bound as above.
+In the first case the trace test persists: the change of the leading
+signed eigenvalue is $O(w_0+1/n)$, since a switch of its sign can
+only occur when both candidate magnitudes are that small by the
+lower eigenvalue bound. In the second case the distance in Frobenius
+norm to rank at most one changes by $O(w_0)$. Thus the new tail norm
+is at least $T/4$ or $w\gtrsim T$. In either case~\eqref{eq:small}
+costs at most $Cw/\sqrt T$. Lemmas~\ref{lem:smallball} and
+\ref{lem:rows} bound the probability for each fixed net point by
+\begin{equation}\label{eq:perpoint}
+ (C\eta uD_*)^p .
+\end{equation}
+It remains to count the net without spending the gain $\eta^p$.
+
+\subsection{Low coordinates: one column, one direction and one lattice}
+An ellipsoid of axes $h_i$ has a Euclidean $\epsilon$-net of log size
+at most $\sum_i\lp(C h_i/\epsilon)$. Discard axes shorter than
+$\epsilon/2$; on the others, disjoint half-mesh balls around a
+separated set fit inside the ellipsoid enlarged by such a ball.
+Volume comparison gives the assertion, also for a subset with
+representatives chosen inside it after a constant change of mesh.
+The vector $b_0$ in~\eqref{eq:weightedshape} therefore costs
+\begin{equation}\label{eq:vectornet}
+ \sum_{i\le m_0}\lp\left(\frac{C_\eta}{\sqrt{kT}\,s_i}\right)
+\end{equation}
+at radius $w_0$. The factor $u$ has canceled.
+
+Fix a small constant $\kappa=\kappa(\eta)>0$, to be chosen below.
+Call the first $r$ positions low, where
+$r=\#\{i\le m_0:s_i\le\kappa/\sqrt n\}$; call the other retained
+positions high. Empty blocks cost nothing. In weighted expressions
+on a block, $S$ means its corresponding diagonal restriction.
+
+\lead{First column and principal direction.}
+The first column of the low principal block has weighted norm at
+most $Cu/\sqrt n$: for either positive part $P_i$,
+$\|S P_i\|_{\F}^2\le\|P_i\|\tr(S^2P_i)$ and~\eqref{eq:weightedshape}
+applies. Cover this column at accuracy $w_0$ and reflect it into
+the first row. Write the remaining principal block on positions
+$2,\ldots,r$ as $M_0=P_1-P_2$, the corresponding restrictions of
+$M_+,M_-$. In the small-trace case leave $M_0$ unchanged. In the
+other case, if the largest algebraic eigenvalue $\lambda$ of $M_0$
+is at least $1/n$, remove $zz^\top$ where $z=\sqrt\lambda\,q$ for
+a corresponding unit eigenvector $q$. Then $\|z\|\le C$ and
+$\|Sz\|\le Cu/\sqrt n$. Indeed
+\[
+ \sqrt\lambda\,\|Sz\|=\|SM_0q\|
+ \le\big(\sqrt{\lambda+C/n}+\sqrt{C/n}\big)
+          \sqrt{\tr S^2(P_1+P_2)}
+\]
+by $q^\top P_2q\le C/n$ and factorization of each positive part.
+Here $a\ge c$. Cover $z$ to accuracy $w_0$ as well. Together these
+two covers cost at most
+\begin{equation}\label{eq:firstnet}
+ \sum_{i=1}^r(1+\one_{\{i>1\}})
+              \lp\left(\frac{C_\eta}{\sqrt{nT}\,s_i}\right).
+\end{equation}
+Their matrix errors have nuclear norm $O(w_0)$. For any matrix $E$,
+\begin{equation}\label{eq:nuclear}
+ \frac1p\sum_i|g_i^\top E g_i|\le \|F\|^2\|E\|_* ,
+\end{equation}
+by expanding $E$ into rank-one terms and using the scalar
+Cauchy--Schwarz inequality. Thus these errors suffice for all three
+matrix requirements in~\eqref{eq:netrequirements}.
+
+\lead{Residual axes.}
+Denote the remaining matrix by $Q$. We claim
+\begin{equation}\label{eq:resaxes}
+ \|S Q\|_{\F}\le C\sqrt T\,u/\sqrt n .
+\end{equation}
+In the first case $T=1$ and the positive-part estimate used for
+the first column suffices. In the second let $D_0$ be the projection
+off the removed eigenvector, or the identity if there was no removal.
+Then $Q=M_0D_0$. By interlacing, the second largest algebraic
+eigenvalue is at most $\tau$; with no removal the largest is below
+$1/n$. Since $\|P_2\|\le C/n$, both
+$\|D_0P_iD_0\|\le C(\tau+1/n)$. For each part
+\[
+ \|SP_iD_0\|_{\F}^2
+ \le \|D_0P_iD_0\|\tr(S^2P_i).
+\]
+This proves~\eqref{eq:resaxes}. In lower-triangular coordinates the
+ellipsoid thus has axis $C\sqrt T\,u/(\sqrt n\,s_i)$ repeated $i-1$
+times at row $i\ge2$. We count a \emph{single} residual for the
+difference $P_1-P_2$.
+
+\lead{A lattice that controls empirical error.}
+Round each of these lower-triangular entries independently and
+without bias to one of the two adjacent multiples of $w_0/r$; reflect
+the result. This randomization proves existence only. The Frobenius
+error is at most $2w_0$, and the expected absolute trace error is at
+most $\sqrt r\,w_0/r$. At a fixed row $g_j$ the quadratic error has
+standard deviation at most $2(w_0/r)\|(g_j)_{\rm low}\|^2$, by
+independence of the rounded entries. The expected mean absolute error
+is at most $2(w_0/r)\|F_{\rm low}\|_{\F}^2\le32w_0$. A realization
+therefore meets all the requirements up to absolute constants.
+A general Frobenius net by itself would not imply this empirical
+error bound.
+
+The log number of lattice points reachable from the ellipsoid is
+at most
+\begin{equation}\label{eq:lattice}
+ Cr^2+\sum_{i=2}^r(i-1)\lp\left(\frac{C_\eta}{\sqrt n\,s_i}\right).
+\end{equation}
+For $r\ge2$ the disjoint grid cells around these points lie in the
+ellipsoid enlarged by a ball of radius $O(w_0)$. It is contained
+in an ellipsoid of axes $C(h_i+w_0)$ for the original axes $h_i$.
+In dimension $D=r(r-1)/2$, the unit ball has volume at most
+$(C/\sqrt D)^D$, canceling the grid factor $r^D$ up to $C^D$.
+This proves~\eqref{eq:lattice}; for $r\le1$ there is no residual.
+
+\subsection{Compressing the high and mixed blocks}
+Factor each positive part of $M$ as
+$\left(\begin{smallmatrix}P\\Q\end{smallmatrix}\right)
+ \left(\begin{smallmatrix}P\\Q\end{smallmatrix}\right)^\top$,
+where here $P,Q$ denote its low and high rows. They satisfy
+\begin{equation}\label{eq:sketchnorm}
+ \|P\|_{\F},\|Q\|_{\F}\le C\sqrt a,\qquad
+ \|Q\|_{\F}\le Cu/(\kappa\sqrt a),\qquad
+ \|S_{\rm high}Q\|_{\F}\le Cu/\sqrt{na}.
+\end{equation}
+The second bound follows from the cutoff and the third. Only
+$PQ^\top,QQ^\top$ are needed; the low block was already covered.
+
+Multiply both factors on the right by a common random matrix $Z$
+with $\ell=\lceil C_{\kappa,\eta}/T\rceil$ columns of iid
+$\mathcal N(0,1/\ell)$ entries, taking
+$C_{\kappa,\eta}\ge(C/(\kappa\eta))^2$. For deterministic $P_1,P_2$
+the product $P_1ZZ^\top P_2^\top$ is unbiased and
+\begin{equation}\label{eq:fourth}
+ \E\|P_1(ZZ^\top-I)P_2^\top\|_{\F}^2
+ =\frac{\|P_1\|_{\F}^2\|P_2\|_{\F}^2+\|P_1P_2^\top\|_{\F}^2}{\ell}.
+\end{equation}
+Indeed the covariance of entries $(i,j),(k,l)$ of $ZZ^\top$ is
+$(\one_{\{i=k,j=l\}}+\one_{\{i=l,j=k\}})/\ell$ by the normal fourth
+moment. This also gives variance $2\|Q^\top Q\|_{\F}^2/\ell$ for
+the high-block trace. For a fixed $g_i$ the mixed bilinear error
+has standard deviation at most
+\[
+ \sqrt{2/\ell}\,\|P^\top (g_i)_{\rm low}\|\,
+                    \|Q^\top (g_i)_{\rm high}\|.
+\]
+Its average is at most $C\|P\|_{\F}\|Q\|_{\F}/\sqrt\ell$ by
+$\|F\|\le4$. The high-block estimate is the same with both factors
+$Q$. In each product use the stronger bound on one $Q$ in
+\eqref{eq:sketchnorm}. All expected errors are $O(w_0)$, and the
+squared norms in~\eqref{eq:sketchnorm} are preserved in expectation.
+Applying the first-moment bound to the sum of these finitely many
+normalized quantities proves the existence of one sketch meeting all
+bounds up to absolute factors. The same argument is applied separately
+to the two positive parts, with the rows held fixed.
+
+Cover $PZ$ to Frobenius accuracy $c\kappa\eta\sqrt{aT}$ and $QZ$
+to accuracy $cw_0/\sqrt a$, using centers in the respective bounded
+sets. Expanding the differences of products and using
+$\|UV^\top\|_*\le\|U\|_{\F}\|V\|_{\F}$ gives additional nuclear
+error $O(w_0)$, sufficient by~\eqref{eq:nuclear}. The low factor
+costs $O_{\kappa,\eta}(r n^{0.30}\ln n)$ in log size. The high
+factor costs at most
+\begin{equation}\label{eq:highnet}
+ \ell\sum_{i=r+1}^{m_0}
+        \lp\left(\frac{C_\eta}{\sqrt{nT}\,s_i}\right).
+\end{equation}
+The cutoff makes every summand $O_{\kappa,\eta}(\ln n)$.
+As $T\gtrsim n^{-0.30}$, only
+$r_2=\#\{i\le m_0:s_i\le C_{\kappa,\eta}n^{-0.35}\}$ positions
+can contribute. Increase this constant so that $r_2\ge r$.
+Both sketches together therefore cost
+$O_{\kappa,\eta}(r_2 n^{0.30}\ln n)$ in log size. In particular
+no $\ln(1/u)$ occurs. Neither the randomized rounding nor the
+Gaussian sketch is an operation of the detector.
+
+\subsection{Accounting for every singular-value power}
+\begin{proof}[Proof of Proposition~\ref{prop:entropy}]
+We show that the total log size, conditional on the singular values,
+is at most
+\begin{equation}\label{eq:entropysum}
+ n+o_\eta(n)+\sum_{i\le m_0}\beta_i\ln R_i .
+\end{equation}
+First $1/s_i\le nR_i/(\gamma i)$, so~\eqref{eq:vectornet} costs
+at most $\sum_{i\le m_0}\ln R_i+O_\eta(n/\sqrt{kT})$ using
+$\sum_{i\ge1}\lp(z/i)=O(z)$ for $z\ge1$. The additive term is
+$o_\eta(n)$ even with the terminal budget of order $\log\log n$.
+Expression~\eqref{eq:firstnet} costs at most
+$\sum_{i\le r}(1+\one_{\{i>1\}})\ln R_i+O_\eta(r\ln n)$.
+The last term and the sketches together cost at most
+\[
+ o_\eta(n)+o_\eta(1)\sum_{i\le m_0}i\ln R_i .
+\]
+Indeed if $r_2\le n^{0.68}$, $r_2 n^{0.30}\ln n=o(n)$.
+Otherwise on the last half of these $r_2$ indices,
+$R_i\ge c_{\kappa,\eta} n^{0.03}$, so their weighted sum is at
+least $c r_2^2\ln n$ eventually.
+
+For the lattice use $\sum_{i\le r}i\ln(r/i)=O(r^2)$ in
+\eqref{eq:lattice}. The resulting upper bound is
+\[
+ \sum_{i=2}^r(i-1)\ln R_i+
+ C_{\eta,\gamma}r^2+r^2\lp(\sqrt n/r).
+\]
+If $0<r<\epsilon\sqrt n$ the last two terms are at most
+$C'_{\eta,\gamma}\epsilon^2(1+|\ln\epsilon|)n$.
+Fix $\epsilon$ so small that this is at most $n$. Then choose
+$\kappa$ small enough that for $r\ge\epsilon\sqrt n$ the same
+terms are paid by $0.1\sum_{i\le r}i\ln R_i$, using
+$R_i\ge\gamma r/(2\kappa\sqrt n)$ on the last half of the low block.
+This order of choices leaves only an absolute $e^n$ outside the
+weighted product. At $i=1$ the vector and first column spend two
+powers; at $i\ge2$ the vector, first column, possible direction and
+lattice spend at most $1+1+1+(i-1)=i+2$. The extra
+$0.1i+o_\eta(i)$ fits in~\eqref{eq:penalties}. This proves
+\eqref{eq:entropysum} including the $O(\ln n)$ choices of scale.
+
+For $m_0/2\le i\le m_0$, $D_*\le C_\gamma R_i$, so $D_*^p$ is
+bounded by an absolute exponential times the product of at most
+$300$ additional powers of each $R_i$ in this interval, for large
+$n$. Multiply~\eqref{eq:perpoint} by the cover size, allow the
+factor two for the auxiliary QR event and integrate with
+\eqref{eq:mom} at $z=4u$. The cost is
+\[
+ (C_*\eta)^p e^{o_\eta(n)}u^p(Cnu)^{3.4}.
+\]
+The same bound covers singular values on which the conditional
+estimate was trivial. Add the excluded $s_j$ event from the
+precision argument. This gives~\eqref{eq:entropy} with $C_*$
+independent of $\eta$.
+\end{proof}
+
+\subsection{Averaging over noise}
+For $u=(\sqrt n+\|w\|)/\sqrt\rho$ we have
+\begin{equation}\label{eq:noisemoment}
+ \E u^n\le(C/\sqrt t)^n,\qquad
+ \PP(u>u_0)\le e^{-c u_0^2 nt}
+\end{equation}
+eventually along $t\to\infty$ for fixed $u_0>0$. The first follows
+from $\E\|w\|^n=2^{n/2}\Gamma(n)/\Gamma(n/2)$ and the second from
+the squared norm exponential moment. Also
+$\PP(\|w\|^2>n^9)\le 2^{n/2}e^{-n^9/4}$, negligible even on the
+scale of~\eqref{eq:goal} when $\log_2\rho\le n^6$.
+
+Follow the true pin assignment. A miss requires a failed halving
+as in Lemma~\ref{lem:witness}, a ladder exception, or failure on
+a free submatrix containing all the remaining errors. For fixed
+noise with $u\le u_0$, union over the $O(\ln n)$ possible budgets
+and all $2^b=O(\ln n)$ bucket choices. By~\eqref{eq:bucket} the
+bucket term costs at most $O(\ln n)C^n u^{4n/3}$. Together with
+\eqref{eq:entropy} this is bounded by
+$(C_*\eta)^n e^{o_\eta(n)}u^n$ after reducing $u_0(\eta)$ and
+increasing the absolute constant. Here $p+3.4=n+0.4$ and $p=n-3$;
+the factor $\eta^{-3}$ is fixed as $n$ grows. Choose $\eta$ as
+small as necessary for the prescribed $\eta_0$ and
+apply~\eqref{eq:noisemoment}. The discarded noise tail is smaller
+than $(\eta_0/(2\sqrt t))^n$ eventually. This proves~\eqref{eq:goal}
+through $\log_2\rho=n^6$. The choices of $\eta,\kappa,u_0$ enter
+the estimates only, not the algorithm.
+
+\section{A signed linear lift at extreme SNR}\label{sec:extreme}
+For $\log_2\rho>n^6$ it is cheaper to tolerate a large
+dimension-dependent constant in the probability estimate than to
+impose a near-positivity condition. The extra power of $\rho$ that
+pays for this constant comes from using the full singular frame.
+
+\begin{proof}[Completion of Theorem~\ref{thm:pinned}]
+For every pin assignment retain the line and form, in place
+of~\eqref{eq:scale},
+\begin{equation}\label{eq:lift}
+ C=[B,-y'],\qquad R^\top R=C^\top C+\rho^{-1}I_d .
+\end{equation}
+Use~\eqref{eq:minnorm} once, with no norm rejection and no Newton
+steps. Round the first $p$ entries of $Te_d$ for
+$T=R^{-1}W_0R^{-\top}$. This is a symmetric unit-diagonal lift with
+no sign condition on its eigenvalues. Only the order-$d$ linear
+system for the diagonal multipliers is needed.
+
+Put $D=\rho^{1/(10000n)}$ and $w_0=\rho^{-1/2}D^3$. Except with
+probability at most $2^{n/2}e^{-D^2/4}$, $\|w\|\le D$. In the true
+pin branch the whitened rank-one lift has trace at most
+$(D^2+d)/\rho$. By minimum norm and~\eqref{eq:lift},
+\[
+ \|W_0\|_{\F}\le(D^2+d)/\rho,\qquad
+ \|T\|_{\F}\le D^2+d,\qquad \|CT\|_{\F}\le(D^2+d)/\sqrt\rho ,
+\]
+since $\|R^{-1}\|\le\sqrt\rho$ and $\|CR^{-1}\|\le1$. In truth
+coordinates use $F,h,Y$ of~\eqref{eq:witness}. From
+$BF=C+\nu_0e_d^\top$ and $\|F\|\le\sqrt{p+1}$,
+\begin{equation}\label{eq:extbounds}
+ \diag Y=h,\qquad
+ \|h\|+\|Y\|_{\F}\le C n^2D^2,\qquad
+ \|Bh\|+\|BY\|_{\F}\le C n^2 w_0 .
+\end{equation}
+A wrong rounded bit forces $\|h\|\ge1/2$ and a missed line forces
+$s_2\le4u\le8w_0$.
+
+Condition on the singular values and repeat the independent-row
+construction of Section~\ref{sec:cover} with all $p$ columns. To
+avoid confusion with~\eqref{eq:lift}, write $R_0$ for the independent
+triangular factor and $U$ for the full right frame. The auxiliary
+event $\|R_0\|,\|R_0^{-1}\|\le4$ has probability at least
+$n^{-O(n^2)}$: it contains the event that each entry of the normalized
+square Gaussian matrix is within $1/(4p)$ of the corresponding
+identity entry. The latter costs at worst $e^{-Cp}$ per diagonal
+entry and $c/\sqrt p$ per off-diagonal entry. Independence of $R_0$
+and the original frame permits division by this probability.
+
+Set $S=\diag(s_1,\ldots,s_p)$ and
+\[
+ b_0=R_0^{-1}U^\top h/\|h\|,\qquad
+ M=\frac{R_0^{-1}U^\top Y U R_0^{-\top}}{\sqrt p\,\|h\|}.
+\]
+Now the row identities $g_i^\top b_0=g_i^\top M g_i$ are exact.
+By~\eqref{eq:extbounds} and the suffix argument of
+Section~\ref{sec:cover},
+\[
+ 1/4\le\|b_0\|\le4,\qquad \|M\|_{\F}\le Cn^2D^2,\qquad
+ \|S b_0\|+\|S M\|_{\F}\le C n^3 w_0 .
+\]
+Cover the vector and lower triangle to Euclidean accuracy $w_0/n^2$
+each. The ellipsoid axes at index $i$ are at most $Cn^3w_0/s_i$,
+one for the vector and $i$ for the triangle. Thus the net size is
+at most $n^{O(n^2)}\prod_i R_i^{i+1}$ by~\eqref{eq:penalties}.
+Reflection and~\eqref{eq:nuclear} with
+$\|\Delta M\|_*\le\sqrt p\,\|\Delta M\|_{\F}$ give mean absolute
+row error at most $Cw_0$. As before, discard net points outside
+the coefficient bounds with constant slack.
+
+Apply~\eqref{eq:signed}, Lemma~\ref{lem:rows} and~\eqref{eq:momext}
+with $z=8w_0$. Including the auxiliary-event cost yields the bound
+\begin{equation}\label{eq:extprob}
+ n^{O(n^2)} w_0^5
+ \left[(Cn^4D^2)^{20} w_0(1+|\ln w_0|)\right]^p
+\end{equation}
+for a missed word on the noise event. Since $p+5=n+2$ the power
+of $\rho^{-1/2}$ is $n+2$. The accompanying power of $D$ is at most
+$D^{43n+6}\le\rho^{0.005}$ for large $n$. Uniformly for
+$\ln\rho>n^6\ln2$,
+\[
+ O(n^2\ln n)+n\ln(1+\ln\rho)=o(\ln\rho).
+\]
+Thus~\eqref{eq:extprob} is at most $\rho^{-n/2-0.9}$ eventually,
+and the excluded noise probability is smaller still. This proves
+\eqref{eq:goal} for any fixed $\eta_0>0$ also in this branch.
+\end{proof}
+
+\section{Uniform risk and arithmetic work}\label{sec:assembly}
+\subsection{Putting the comparisons on a common scale}
+\begin{proof}[Proof of Corollary~\ref{cor:tail} and the high-SNR risk bounds]
+For $t\ge1/J$ when the expensive branch is enabled, a completed tree
+is exact and Proposition~\ref{prop:quick} bounds a non-ML acceptance.
+On exhaustion use Theorem~\ref{thm:spectral} for $t<J^{1/64}$.
+For $t\ge J^{1/64}$, $t$ necessarily tends to infinity, so use
+Theorem~\ref{thm:pinned} and the comparison~\eqref{eq:paircost}.
+None of the list failure estimates is conditional on reaching its
+branch. By Lemma~\ref{lem:competition} the result is
+\begin{equation}\label{eq:agreement}
+ \PP(\widehat x\ne\widehat x_{\ml})
+ \le g_n e^{-\Omega(n\min(t,1))}\qquad(\rho\ge R_n).
+\end{equation}
+The estimates along every $t\to\infty$ are uniform on the pinned
+range: a violating subsequence would itself have $t\to\infty$.
+The difference in either normalized bit loss or block loss is at most
+the indicator of word disagreement. In particular,
+\[
+ 0\le B_{\alg}-B_{\bit}
+ \le\PP(\widehat x\ne\widehat x_{\ml})+B_{\ml}-g_n,\qquad
+ 0\le P_{\alg}-P_{\ml}\le\PP(\widehat x\ne\widehat x_{\ml}) .
+\]
+Use~\eqref{eq:order} and~\eqref{eq:mltail}. For any $c_0>0$ the
+range $t\ge c_0$ is included eventually and the exponent is linear
+in $n$. This also gives $P_{\alg}\sim P_{\ml}\sim ng_n$ throughout
+the expensive range.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:laws}]
+The equivalent for $g_n$ is Lemma~\ref{lem:genie}. For diverging
+SNR below $6L$, Proposition~\ref{prop:margins} on the full sample
+gives $B_{\ml}\sim g_n$. For the detector use the same proposition
+on the training sample and~\eqref{eq:training} when validation is
+used, and Proposition~\ref{prop:local} when enumeration is used.
+Above this range apply Proposition~\ref{prop:isolated}
+and~\eqref{eq:agreement}. The optimal bit risk is between $g_n$
+and $B_{\ml}$. The count limit, subcritical converse and supercritical
+equivalent through $6L$ were proved in Section~\ref{sec:transition}.
+The two higher ranges give the same supercritical equivalent.
+That $ng_n\to0$ there follows from~\eqref{eq:lower} and monotonicity.
+\end{proof}
+
+\begin{proof}[Risk assertion of Theorem~\ref{thm:uniform}]
+If~\eqref{eq:uniform} failed, we could choose increasing dimensions
+and one offending SNR at each, with relative excess bounded below
+by a fixed positive number. Pass to a subsequence on which the SNR
+tends to zero, a positive finite value or infinity. At zero the
+complement argument in Section~\ref{sec:soft} applies; at a positive
+limit use Proposition~\ref{prop:fixed}, whose limiting risk is
+strictly positive. In both cases block error tends to one. At
+infinity use Theorem~\ref{thm:laws}, passing again to a subsequence
+on which $\rho-r_n$ has a limit in the extended real line. At a
+finite offset the limiting block error is strictly positive; above
+the window the relative estimate, not just the limit zero, applies.
+Every case contradicts the chosen excess.
+\end{proof}
+
+\subsection{A deterministic operation cap}
+\begin{proof}[Work assertion of Theorem~\ref{thm:uniform}]
+Suppose square real products can be computed in
+$\mathsf M(n)=O_\zeta(n^{w+\zeta})$ operations for every $\zeta>0$,
+where $w\ge2$. In the exponent calculation $w$ denotes a number,
+not the noise vector. Triangular inversion and factorization of
+positive definite matrices have the same power bound: split into
+two diagonal blocks, factor the first, form the positive definite
+Schur complement and recurse. The two half-size factorizations and
+a constant number of products at each size sum geometrically. The
+same construction stops at a failed pivot without exceeding the cap.
+
+\lead{Preliminary work.}
+Each soft step, residual comparison and parallel step uses
+$O(n^2)$ operations. Validation costs $O(hnK)$ and the narrow
+enumeration costs $O(nL^2)$ beyond a score evaluation. The preliminary
+path therefore takes $O(n^2\log\log n)$ through $n^{9/10}$ and
+$O(n^2\log n)$ everywhere. In particular, the full Gram matrix is
+not formed on this path. On rejection the factorization for the
+capped tree costs one product bound and its $8n$ visits cost $O(n^2)$
+with triangular suffix updates. The spectral list uses
+$n^{o(1)}$ products and diagonalizations of inverse-polynomial
+tolerance as in Section~\ref{sec:spectral}. Its total cost is
+$O_\zeta(n^{w+\zeta+o(1)})$.
+
+\lead{Tail work.}
+Each line sweep takes $O(\mathsf M(n)\log\log n+n^2)$ with power
+cost understood as above: $L=O(\ln n)$ and repeated squaring needs
+$O(\ln L)$ products. Sorting crossings costs $O(n\ln n)$ and all
+residual updates cost $O(n^2)$. There are eight pin assignments and
+$O(\ln n)$ bucket choices per assignment. In~\eqref{eq:scale},
+\eqref{eq:minnorm},~\eqref{eq:schur} and~\eqref{eq:lift} every
+matrix has order $O(n)$. Each trial needs $O(\sqrt n\ln n)$
+steps at one product bound per step, and there are $O(\ln n)$
+trials per assignment. The extreme lift needs no iteration.
+The split test can compare $\rho$ to $2^{n^6}$ by $O(\ln n)$
+repeated squarings and products. All comparisons in~\eqref{eq:paircost}
+take one square product and $O(n^2)$ additional work.
+
+The largest bound is therefore
+\begin{equation}\label{eq:work}
+ O_\zeta(n^{w+1/2+\zeta}\ln^2 n)
+ =O_\varepsilon(n^{w+1/2+\varepsilon})\qquad(\zeta=\varepsilon/2).
+\end{equation}
+For $w=9/4$~\cite{tensor2026,packing2026} this is the advertised
+$11/4+\varepsilon$. Even $w=2.371339$~\cite{asymmetry2024}
+gives a bound below $n^{2.8714}$ for sufficiently small fixed
+$\varepsilon$. The reduction is sub-cubic whenever $w<5/2$ and
+$0<\varepsilon<5/2-w$. With ordinary cubic products the same count
+before absorption is $O(n^{7/2}\ln^2 n)$; the spectral cost is only
+$n^{3+o(1)}$ in that implementation.
+
+\lead{Ensemble mean.}
+The Gram matrix for the full channel, the tree, the spectral list
+and the pinned routine are charged only after rejection. By
+Proposition~\ref{prop:quick} their mean contribution is at most
+the polynomial worst-case bound times $e^{-\Omega(n^{9/10})}$,
+which tends to zero. Adding the preliminary cost gives the uniform
+$O(n^2\log n)$ mean bound even for dense products. This argument
+does not turn the mean estimate into an all-SNR worst-case bound.
+\end{proof}
+
+\section{Finite-dimensional comparisons}\label{sec:experiments}
+The two experiments below answer different questions. The first
+measures conditional losses of three decisions on exactly the same
+observations. The second compares words after forcing the pinned
+routine to run, even when the ordinary receiver would have stopped
+earlier. Neither experiment estimates a probability on the scale
+of the extreme asymptotic tail.
+
+\subsection{The cost of preferring bits to blocks}
+For small systems use a triangular list: factor $A$, extend suffixes
+one coordinate at a time in both signs, and retain at most $1{,}024$
+suffixes per layer by partial squared residual. For the final list
+$\mathcal C$ output the signs of
+$\sum_{x\in\mathcal C} x\exp(-\rho f(x)/2)$, subtracting the smallest
+cost in the exponent for numerical stability. This specifies a
+bounded finite-dimensional convention and is the branch measured at
+$n=16$. It uses likelihood weights, rather than giving each bit the
+sign in the best word.
+
+For evaluation only, enumerate all $2^{16}=65{,}536$ words to obtain
+the normalized posterior $\pi$ and its mean $\bar x$. For a proposed
+word $z$ the exact conditional losses are
+\[
+ \frac1{2n}\sum_i(1-z_i\bar x_i),\qquad 1-\pi(z).
+\]
+Table~\ref{tab:bits} averages these quantities over $512$ independent
+observations at each SNR. This integration removes the additional
+variability of scoring a decision against just one posterior draw.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean conditional losses in percent, $n=16$. The bit optimum
+and the block optimum are in different columns.}
+\label{tab:bits}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+ &\multicolumn{3}{c}{Bit-error rate}&\multicolumn{2}{c}{Block-error rate}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+$\rho$ & Bit MAP & Joint ML & Detector & Joint ML & Detector\\
+\midrule
+0.5 & 27.6566 & 28.7419 & 27.7348 & 99.2766 & 99.4351\\
+1   & 21.5918 & 22.8789 & 21.6028 & 96.4188 & 97.2368\\
+2   & 15.5179 & 16.7357 & 15.5182 & 85.5764 & 89.3959\\
+4   &  7.8171 &  8.2736 &  7.8173 & 52.1486 & 56.1479\\
+8   &  1.8747 &  1.9226 &  1.8747 & 14.2760 & 14.9357\\
+16  &  0.1118 &  0.1121 &  0.1118 &  1.2343 &  1.2575\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+At $\rho=2$ the detector saves $1.2175$ percentage points of bit
+error relative to joint ML, with paired standard error $0.0771$
+points. Its excess over posterior majority is $0.00026$ points
+with standard error $0.00017$ points. The price in block error
+is $3.8195$ points. Paired standard errors are sample standard
+deviations of the observation-wise differences divided by $\sqrt{512}$.
+A zero observed bit gap at $\rho=8,16$ is not an equality theorem.
+
+\subsection{A forced tail comparison}
+Set $\rho=n^2$, start with the negation of the true word as incumbent
+and bypass the preliminary acceptance and tree. In addition to
+ordinary Gaussian draws, use a paired design: in one-based indexing
+replace $A_j$ by $-A_{j-1}+0.03A_j$ for $j=5,8$ before generating
+the observation. These pairs are outside the iid model. In both
+designs compare the returned word with exhaustive joint ML, not
+with the transmitted word.
+
+\begin{table}[htbp]
+\centering
+\caption{Disagreements with exhaustive ML per 32 trials in each of
+two runs. Each entry is a count divided by the number of trials.}
+\label{tab:tail}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}rrcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Run 1} & \multicolumn{2}{c}{Run 2}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+$n$ & $\rho$ & Ordinary & Paired & Ordinary & Paired\\
+\midrule
+10 & 100 & $0/32$ & $0/32$ & $0/32$ & $0/32$\\
+12 & 144 & $0/32$ & $0/32$ & $0/32$ & $0/32$\\
+16 & 256 & $0/32$ & $0/32$ & $0/32$ & $0/32$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+There are $192$ trials in each run, $384$ in total. The SNRs in
+Table~\ref{tab:tail} exercise the pinned routine below the
+$\log_2\rho=n^6$ split; they do not measure the extreme signed lift.
+The numerical implementation uses floating-point factorizations
+and a singular-vector line sweep. The work and risk theorems concern
+the deterministic real-arithmetic constructions above. Their common
+feature is that a failed shortcut changes which finite list is built,
+not whether the computation has a bound.
+
+\par\medskip
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\raggedright
+\interlinepenalty=10000
+\bibliographystyle{unsrt}
+\bibliography{paper}
+\endgroup
+\end{document}

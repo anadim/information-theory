@@ -1,0 +1,27 @@
+name = "NetInfo"
+version = "0.1.0"
+defaultTargets = ["IC.MainTheorem", "Relay.MainTheorem", "NetworkCoding.DiamondRelay", "NetworkCoding.MainTheorem", "ExtraChannels.BroadcastKReceivers", "ExtraChannels.CognitiveAndX", "ExtraChannels.SourceCoding3", "ExtraChannels.GFMAC", "ExtraChannels.FeedbackBCConverse", "ExtraChannels.MultipleDescriptions", "ExtraChannels.TwoUnicastDAG", "ExtraChannels.NoisyIndexCoding", "ExtraChannels.MasterAudit", "ExtraChannels.ZInterference", "ExtraChannels.ZInterferencePositive", "IndexCoding.MainTheorem"]
+
+[[require]]
+name = "K2Uncomputability"
+path = "../broadcast-channel/lean4"
+
+[[lean_lib]]
+name = "IC"
+globs = ["IC.+"]
+
+[[lean_lib]]
+name = "Relay"
+globs = ["Relay.+"]
+
+[[lean_lib]]
+name = "IndexCoding"
+globs = ["IndexCoding.+"]
+
+[[lean_lib]]
+name = "NetworkCoding"
+globs = ["NetworkCoding.+"]
+
+[[lean_lib]]
+name = "ExtraChannels"
+globs = ["ExtraChannels.+"]

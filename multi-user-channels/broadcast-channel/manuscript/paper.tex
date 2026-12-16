@@ -1,0 +1,3671 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,geometry}
+\geometry{margin=1in}
+\usepackage{microtype}
+\usepackage[unicode,hidelinks]{hyperref}
+
+\title{The Private-Message Capacity Region of the Discrete Memoryless Broadcast Channel Is Uncomputable}
+\author{}
+\date{}
+\makeatletter
+\hypersetup{pdftitle={\@title},pdfauthor={},pdfsubject={Network information theory},
+  pdfkeywords={broadcast channel, sum capacity, computability, coding theorem}}
+\renewcommand{\@maketitle}{%
+  \begingroup\centering\LARGE\bfseries
+  \leftskip=0pt plus 1fil\rightskip=0pt plus 1fil
+  \@title\par\endgroup\vspace{0.6em}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{inputthm}{Input}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\DeclareMathOperator{\cav}{cav}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\degree}{\mathbf 0'}
+\newcommand{\shape}[3]{(#1,\,#2,\,#3)}
+\newcommand{\UV}{\mathcal O_{\mathrm{UV}}}
+\newcommand{\dH}{d_{\mathrm H}}
+\newcommand{\opt}{\mathsf{OPT}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\belowcaptionskip}{4pt}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How accurately can one predict the rates at which a single transmitter can
+communicate with several receivers, given the entire channel table? For every
+fixed number of receivers $K\ge2$, no algorithm approximates the private-message
+capacity region or its maximum sum rate within any prescribed fixed finite
+additive error over finite rational tables when alphabet sizes may grow. Two
+receivers suffice; extra receivers can have constant outputs. Even generating
+a solver from the alphabet sizes is impossible. For two receivers, each
+finite block version of the Marton sum bound is computable. The difficulty
+is knowing when to stop:
+deciding whether one use gives the exact sum, the entire region or the
+best equal rate is $\Pi^0_1$-complete. Any prescribed initial sequence
+of block lengths can be exactly optimal or precede an arbitrarily large
+gain. Strictly positive dyadic rational tables still rule out relative
+error $2^{-2095}$ for the sum. With varying requested precision the
+obstruction persists at fixed sizes, including $6\,914\,304$ inputs and $17$ outputs
+per receiver. The reductions turn local strategies for repeated finite tests
+into coding laws and bound arbitrary joint encoders in the reverse direction.
+We also establish the sharp three-quarter guarantee for every fixed block
+length, exhibit failure of one-letter optimality with three inputs and binary
+outputs, and distinguish these results from the much tighter estimates for
+binary inputs. The Lean~4 proof covers fixed additive error with growing
+alphabets and vanishing average joint error: a two-receiver core on
+rational marginal pairs and a separate extension to each fixed $K\ge2$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A finite channel table describes a single use of a communication system. For
+one receiver it also gives a practical stopping rule: maximize mutual
+information on a finite simplex, refining a grid until the error is small
+enough~\cite{communication,elements}. For two receivers there is still just
+one transmitter. It can coordinate both messages, but the decoders cannot
+pool their observations. Does a sufficiently long calculation always predict
+what long codes can accomplish? The answer is negative even if the requested
+precision is as coarse as a hundred bits per use. The alphabet sizes in this
+statement are allowed to grow.
+
+The broadcast problem and the role of superposition coding go back
+to~\cite{broadcast72,comments98}. Degradation, receiver orderings and restrictions
+on message demands lead to exact results in special
+cases~\cite{degraded73,kmcomparison,kmdegraded,classes10,nit}.
+For unrestricted private messages, the Marton inner bound~\cite{coding79}
+combines a common codeword with two correlated private codewords.
+Its evaluation and the cardinalities of its auxiliaries have been studied
+in~\cite{evaluation12,agn2019}; the two directional outer bounds
+of~\cite{outer07,outernote} provide a different comparison.
+A gap to an outer bound need not be a loss relative to capacity.
+Even a strict operational counterexample, as in~\cite{hll}, does not
+settle whether an algorithm can always recognize optimality.
+
+Our distinction is between witnessing an improvement and knowing that none
+will ever occur. The witness is a finite joint distribution on a block.
+Failure of a stopping rule is proved by encoding a computation in the block
+length needed to see a gain, not in the precision of an unspecified real
+entry of the channel. The finite-state channel result~\cite{bsp20}
+establishes both noncomputability and nonapproximability of the capacity
+map, even with finite input, output and state sets. That model allows
+memory and computable-real parameters. The zero-error problem for channels
+specified by programs for computable reals~\cite{zeroerror} is also distinct.
+Here the channel is memoryless, every entry is an explicit rational,
+its support is decidable, and decoding errors may tend to zero.
+
+The 2023 network coding result~\cite[preprint, Thms.~22--23]{ctl23} proves that
+it is undecidable whether an exact zero-error solution exists over
+\emph{some} finite alphabet of size at least two, even if one asks for
+binary words of some common finite length. The same work proves
+undecidability of conditional information inequalities and of
+conditional-independence implication. The 2022
+preprint~\cite{ky22} independently resolves the latter problem and proves
+undecidability of entropic and almost multilinear matroid representability.
+A perfect finite code is a different requirement from a rate attainable
+in the asymptotic closure. Even undecidability of an exact asymptotic
+threshold need not give a fixed numerical gap.
+
+\subsection{Communication and approximation models}
+
+\begin{definition}[Private-message broadcast channel]\label{def:model}
+For finite, nonempty alphabets let
+\[
+ W(y_1,\ldots,y_K\mid x),\qquad
+ x\in\mathcal X,\quad y_i\in\mathcal Y_i,
+\]
+be a stochastic matrix. A length-$n$ code has independent private messages $M_i$
+uniform on sets of sizes $N_i$, a single deterministic encoder from their tuple
+to $X^n$, and a deterministic decoder from $Y_i^n$ to $\widehat M_i$ for
+each $i$. The law given the input is $W^{\otimes n}$.
+There is no feedback, cost constraint, side
+information or assistance. A rate vector $R\ge0$ is achievable if for every
+$\delta>0$ and all sufficiently large $n$ there is a length-$n$ code with
+\[
+ n^{-1}\log N_i\ge R_i-\delta\quad(1\le i\le K),
+ \qquad \Pr\{\exists i:\widehat M_i\ne M_i\}\le\delta .
+\]
+This defines the closed private-message capacity region $\mathcal C(W)$;
+its sum capacity is $C_\Sigma(W)=\max_{R\in\mathcal C(W)}\sum_iR_i$.
+All logarithms are base two unless denoted by $\ln$. Rates are in bits per use.
+\end{definition}
+
+Error is averaged over messages and channel randomness. A randomized code
+can be fixed by averaging. The joint error lies between the largest
+individual error and their sum. Without feedback each individual error
+depends only on that receiver's marginal channel. Thus recoupling the
+outputs given the input preserves the region, though not necessarily the
+finite-block joint error~\cite[Lemma~5.1]{nit}, \cite[Lemma~15.6.1]{elements}.
+Time sharing gives convexity, discarding rates gives downward closure,
+and the individual output widths bound the
+rates, so the maximum exists. Except when transferring the results to more
+receivers, we use the notation $W(y,z\mid x)$, with outputs $Y,Z$.
+
+\begin{definition}[Numerical tasks]\label{def:tasks}
+The input is the entire rational transition table, including its shape
+$(|\mathcal X|,|\mathcal Y_1|,\ldots,|\mathcal Y_K|)$. The output for the
+sum is a rational number; for the region it is a nonempty finite rational
+set or a nonempty rational polytope. The region error is the two-sided
+Hausdorff distance
+\[
+ \dH(A,B)=\max\left\{
+    \sup_{a\in A}\inf_{b\in B}\|a-b\|_\infty,\,
+    \sup_{b\in B}\inf_{a\in A}\|a-b\|_\infty\right\}.
+\]
+At fixed error $E>0$, one program, which may depend on $E$, must halt on
+every table with error at most $E$. At requested precision there is also an
+input $t\ge1$, and the allowed error is $2^{-t}$. A computable family indexed
+by shape means a total algorithm generating a solver from the alphabet sizes.
+Here ``dyadic'' means that all entries are integer multiples of $2^{-d}$
+for some common integer $d\ge0$, not that rows are uniform on their supports.
+\end{definition}
+
+The impossibility is uniform over tables. It does not exhibit a single
+two-receiver table whose sum capacity is a noncomputable real.
+
+For a compact set $A$, write $h_A(w)=\max_{a\in A} w\cdot a$. Matching
+points in both directions gives
+\begin{equation}\label{eq:support}
+ |h_A(w)-h_B(w)|\le \|w\|_1\,\dH(A,B).
+\end{equation}
+In particular, a region algorithm gives a sum algorithm with at most $K$
+times its error. The same obstruction applies to any effective region
+representation from which the sum support can be approximated to prescribed
+accuracy.
+
+Throughout, ``capacity region'' means the section with common-message
+rate zero~\cite[Sec.~5.1]{nit}. Allowing a common message does not change
+the maximum total rate: combine it with the first private message and
+let the other receivers discard their common estimates. Conversely one
+can take the common message constant. Thus \eqref{eq:support} also
+transfers the numerical sum obstructions to the general message-set
+region, with error factor $K+1$ instead of $K$.
+
+\begin{definition}[Decision problems and protected lengths]\label{def:protected}
+Write $e\downarrow$ if machine $e$ halts on empty input, and $e\uparrow$
+otherwise. A computably enumerable (c.e.) set has a procedure halting
+precisely on its members. The complements of such sets form $\Pi^0_1$;
+completeness below is for computable many-one reductions. The notation
+$\degree$ denotes the Turing degree of the halting problem. For numerical
+evaluation, equivalence means that a halting oracle suffices for evaluation
+and any correct evaluation oracle suffices to decide halting.
+
+Given a horizon $T\ge1$, a length $j$ is \emph{protected} if $j\le T$ or
+$e\uparrow$. In particular, every shorter positive length is protected too.
+The construction is effective without knowing which branch holds.
+\end{definition}
+
+\subsection{Results and proof strategy}
+
+The two-receiver results are summarized in Tables~\ref{tab:main} and
+\ref{tab:shapes}. Here $\Sigma_j$ is the full Marton sum for $j$ uses, in bits
+\emph{per block}. The additive conclusion extends to every fixed $K\ge2$
+by giving the additional receivers uninformative outputs. This is an
+operational reduction, not a choice of a particular $K$-receiver analogue
+of the Marton region. For two receivers, equality of regions implies
+equality of sums. A test for the former, however, need not decide the
+latter. Section~\ref{sec:whole} gives a separate reduction for the whole
+region and the largest rate attainable by both receivers.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Growing alphabets. A protected prefix can have any prescribed
+length $T$. The benchmarks are computable from the machine and parameters.}
+\label{tab:main}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}L{.24\linewidth}L{.33\linewidth}L{.35\linewidth}@{}}
+\toprule
+Comparison & Nonhalting & Halting \\
+\midrule
+Additive error, Theorem~\ref{thm:absolute}
+ & $C_\Sigma\le R-k$ & $C_\Sigma\ge R$, with $k$ arbitrarily large \\
+One-letter optimality, Theorem~\ref{thm:plateau}
+ & $\Sigma_j/j=C_\Sigma=R_\star$ for every $j$
+ & $\Sigma_j/j=R_\star$ through $T$; some $n>T$ gives $\Sigma_n/n>R_\star+A$ \\
+Positive dyadic rows, Theorem~\ref{thm:positive}
+ & $\Sigma_j/j=C_\Sigma=R$ for every $j$
+ & Same prefix at $R$; some $n>T$ gives $\Sigma_n/n>(1+2^{-2092})R$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two players answer independent questions. In the channel built from the
+test, a single input can name any winning transcript. Nothing forces the
+encoder to act like two separate players. Instead each receiver sees its
+own question and a payload masked by the corresponding answer. High total
+information forces the existence of good \emph{local} answer functions.
+On a long block their words can encode a large finite permutation action.
+The unbounded object is this witness, not memory in the channel law.
+
+Section~\ref{sec:levels} gives the effective finite problems.
+Sections~\ref{sec:absolute}--\ref{sec:positive} convert classical repetition
+gaps to channel gaps. Appendices~\ref{sec:boolean} and~\ref{sec:width}
+derive the required repetition estimates from the precisely stated
+finite-action and signed source theorems. The theorem
+$\mathrm{MIP}^*=\mathrm{RE}$~\cite{jnvwy20} reduces halting to distinguishing
+entangled game value $1$ from value at most $1/2$. The classical inputs
+here require additional steps: tailored games adapt its compression
+method~\cite{bcv}, and subgroup tests~\cite{bclv} lead to the restricted
+finite-action construction~\cite{finiteaction}. Neither the players in
+our repetition estimates nor the terminals share entanglement. The fixed-alphabet
+arguments in Sections~\ref{sec:fixed}--\ref{sec:small} instead use the
+classical word-function bounds stated there. Sections~\ref{sec:ratio}
+and~\ref{sec:small-input} quantify what finite block coding can still
+guarantee. Section~\ref{sec:scope} specifies which statements have formal
+or independent checks. An assertion labeled \emph{Input} is invoked from
+the indicated source, not inferred from numerical experiments.
+
+\begin{remark}[Scale and Physical Realism]\label{rem:scale}
+The two constructions with $17$ outputs per receiver have $6\,914\,304$
+and $118\,259\,968$ inputs, respectively: $1\,998\,233\,856$ and
+$34\,177\,130\,752$ joint entries (Table~\ref{tab:shapes}). Their idle
+erasure probability is $\xi=2^{-L}$, where $L=2^{12H_0k+16}$ with
+$H_0=384$ or $8192$, respectively. The denominator alone has $L+1$
+binary digits, at least $2^{4624}+1$ even using only $k\ge1$.
+By \eqref{eq:erasure} the guaranteed excess over $8(1-\xi)$ on halting
+is $\epsilon_*=\delta^2\xi/32<2^{-2^{4624}}$ bit per use; this is not
+an upper bound on the actual gain.
+These are shape counts, not worked numerical instances: the comparisons
+in Section~\ref{sec:s8.1} use an unspecified sufficiently large onset.
+The separate construction with one-use sum exactly $12$ has shape
+$\shape{68\,719\,480\,832}{5632}{11264}$. All three fixed shapes
+require varying precision: fixing both shape and accuracy permits a
+finite, nonuniform lookup table (Section~\ref{sec:s6.1}).
+
+In Theorem~\ref{thm:positive}, with $N_{\mathrm{win}}$ legal transcripts the input
+alphabet has $N_{\mathrm{win}}2^{8k}+2^{2(R+2)}$ symbols (active payloads or idle
+shifts). Receiver $i$ has $2^{w_i+8k+R+2}>2^{2^{2099}}$ output symbols
+(Section~\ref{sec:s5.1} and \eqref{eq:floor}). Full support does not
+mean appreciable atom probabilities. The additive separation $A=2^{-39}k$
+can grow without bound, but the relative error ruled out is $2^{-2095}$,
+about $2.2\times10^{-629}\%$. In contrast, for two receivers one use
+always guarantees at least three quarters of the sum (Theorem~\ref{thm:ratio}).
+
+The fixed-bit obstruction survives independent $\mathrm{BSC}(p)$ noise
+on every output bit for any fixed rational $0<p<1/2$, for example
+$p=0.01$ (Section~\ref{sec:wide-mask}). This is a separate construction,
+not a perturbation of the $17$-output tables. Only the noise law is
+fixed: the Boolean maps encode the test, the vector widths grow, and
+rates count whole vector uses, not individual bits. For a genuinely
+binary input the one-use sum loses less than $0.00999$ bit per use
+(Proposition~\ref{prop:binary}). Whether it is always exact remains open;
+we do not settle computability to arbitrary precision on this class.
+These reductions do not establish hardness for Gaussian, MIMO or fading
+models. In particular, the capacity region of the standard power-constrained
+Gaussian MIMO broadcast channel is known~\cite{gaussian06}.
+\end{remark}
+
+\section{The operational sum and its finite levels}\label{sec:levels}
+
+\subsection{A cloud is counted once}\label{sec:s2.1}
+
+\begin{definition}[Full Marton sum]\label{def:marton}
+Let $O_1=Y^n$, $O_2=Z^n$. Choose any finite random variables $K_0,U,V$ and any joint law of
+$(K_0,U,V,X^n)$, followed by $W^{\otimes n}$. The encoder law need not be deterministic. In
+a cell $K_0=k$ put
+\[
+   J=I(U;O_1)+I(V;O_2)-I(U;V),
+\]
+with all three terms evaluated in that cell. The full sum bound is
+\begin{equation}\label{eq:marton}
+   \Sigma_n(W)=\max\left\{\min_{i=1,2} I(K_0;O_i)+\mathbb E_{K_0} J\right\}.
+\end{equation}
+The common auxiliary $K_0$ is called the cloud; $U,V$ are the satellites. At $n=1$ this is
+the full private-message sum inner bound~\cite{coding79,evaluation12}, not its constant-cloud
+restriction. The minimum in \eqref{eq:marton} is outside the cell average. A decoder may
+recover part of the other receiver's private message, but there is no additional
+common-message demand.
+\end{definition}
+
+Write $\mathcal M_n$ for the closed convex hull of the nonnegative pairs
+whose two individual rates are at most $I(K_0,U;O_1)$ and $I(K_0,V;O_2)$
+and whose sum is at most the expression in braces in \eqref{eq:marton},
+all for the same joint law. Its sum support is $\Sigma_n$: the individual caps
+sum to at least the sum row. The one-letter prescription can be applied
+to the channel of $n$-letter symbols. In particular
+$\mathcal M_n/n\subseteq\mathcal C$.
+
+\begin{proposition}\label{prop:regular}
+If $J_n^*$ denotes the supremum with constant cloud, then
+\begin{equation}\label{eq:regular}
+   C_\Sigma(W)=\sup_{n\ge1}\frac{J_n^*}{n}
+              =\sup_{n\ge1}\frac{\Sigma_n(W)}n
+              =\lim_{n\to\infty}\frac{\Sigma_n(W)}n .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Apply the two-satellite coding theorem~\cite{coding79,evaluation12,nit} to the channel with one $n$-letter
+input as a single symbol. Allocate the common rate to private data decoded by both
+receivers. If the conditional binning cost $I(U;V\mid K_0)$ exceeds the smaller conditional
+satellite information, dropping that satellite while preserving the other marginal gives at
+least the stated sum. Otherwise the cost can be allocated within the two private rates. This
+proves achievability in closure of the optimized sum divided by $n$.
+Padding by fewer than $n$ symbols covers all sufficiently large lengths.
+
+Conversely, take the actual messages of a code as satellites and the cloud constant. They
+are independent. If the larger marginal error is $p$, the error-indicator entropy bound
+gives
+\[
+   (1-p)(\log N_1+\log N_2)
+   \le I(U;Y^n)+I(V;Z^n)+2\le J_n^*+2.
+\]
+This proves the first two equalities. Concatenating independent trials makes $\Sigma_n$
+superadditive: the minimum of two sums is at least the sum of the two minima. The rates are
+bounded by $\log|\mathcal Y|+\log|\mathcal Z|$. In fact, writing $n=qj+r$,
+$0\le r<j$, gives $\Sigma_n\ge q\Sigma_j$ by nonnegativity. Taking the lower limit
+and then the supremum over $j$ proves convergence.
+\end{proof}
+
+\subsection{What is computable}\label{sec:s2.2}
+
+\begin{proposition}\label{prop:effective}
+The real $\Sigma_n(W)$ is uniformly computable from $n$ and a rational table. The set
+\[
+   \mathsf{OPT}_1=\{W:C_\Sigma(W)=\Sigma_1(W)\}
+\]
+is co-computably enumerable.
+\end{proposition}
+
+\begin{proof}
+Write $d=|\mathcal X|^n$. In a cloud cell fix the input marginal and all conditional laws of
+$(V,X^n)$ given a row $U=u$. Vary the row masses subject to the fixed marginal. The first
+information in $J$ is affine, and
+\[
+   I(V;O_2)-I(U;V)=H(V\mid U)-H(V\mid O_2)
+\]
+is convex in these masses. Some vertex of the feasible polytope is no worse and has at most
+$d$ positive rows. Apply the same argument to columns. Finally preserve the mean input law,
+mean $J$ and the two mean cell output entropies. These are $d+2$ real coordinates, so convex
+combinations of at most $d+3$ cells suffice by Carath\'eodory's theorem. They preserve both
+cloud informations. Thus the maximum in \eqref{eq:marton} exists on a finite simplex with
+effective size bounds. To compute it, expand the score into entropies of
+marginals of the joint law. At total variation distance $\alpha\le1/2$ the
+error in an entropy on $m$ symbols is at most $h_2(\alpha)+\alpha\log m$,
+by coupling, where $h_2$ is binary entropy. Marginalization and the channel
+do not increase total variation. This gives a computable mesh size for
+rational nets; evaluate each net point by intervals using $0\log 0=0$.
+
+By \eqref{eq:regular}, failure of optimality is precisely
+\begin{equation}\label{eq:strict}
+   \exists n\ge1:\quad \Sigma_n(W)/n>\Sigma_1(W).
+\end{equation}
+Interleave the computations of certified intervals at all lengths and precisions. A strict
+inequality eventually separates two intervals; a zero difference never needs to be
+recognized. This is precisely membership of $\mathsf{OPT}_1$ in $\Pi^0_1$. The same argument
+enumerates the strict rational lower cut of $C_\Sigma$. Consequently a halting oracle
+suffices both for exact optimality and, by bisection between zero and the
+sum of the output widths, for numerical evaluation.
+\end{proof}
+
+\begin{lemma}[Finite supports and equal rates]\label{lem:finite-region}
+For a compact convex downward closed rate region $D$ put
+$r_{\mathrm{sym}}(D)=\max\{r:(r,r)\in D\}$. Each $\mathcal M_n$
+has uniformly computable support in rational directions and uniformly
+computable $r_{\mathrm{sym}}$. Moreover,
+\[
+ \mathcal C=\overline{\bigcup_{n\ge1}\mathcal M_n/n}.
+\]
+Consequently both $\mathcal M_1=\mathcal C$ and
+$r_{\mathrm{sym}}(\mathcal M_1)=r_{\mathrm{sym}}(\mathcal C)$
+are $\Pi^0_1$ predicates on rational tables.
+\end{lemma}
+
+\begin{proof}
+The messages used in the converse to Proposition~\ref{prop:regular}
+give the whole rectangle with sides $I(M_1;Y^n),I(M_2;Z^n)$ in
+$\mathcal M_n$. The two individual error inequalities give the
+inclusion from left to right in the limit. The reverse inclusion is
+the coding theorem.
+
+For a downward closed region we can set negative components of a
+support direction to zero. By scaling and interchange it suffices to
+consider $(1,t)$, $0\le t\le1$. For a trial in
+Definition~\ref{def:marton} write $c_i=I(K_0;O_i)$,
+$a=I(U;O_1\mid K_0)$ and $S=\min(c_1,c_2)+\mathbb E_{K_0}J$.
+Then~\cite[Secs.~1 and 6]{finitesupport}
+\[
+ h_{\mathcal M_n}(1,t)=\max\big\{(1-t)(c_1+a)+tS\big\}.
+\]
+Indeed the first individual cap and the sum cap give the upper bound.
+If $S\ge c_1+a$, the pair $(c_1+a,S-c_1-a)$ obeys the second cap
+as well. Otherwise the first receiver alone, with satellite $(K_0,U)$
+and constant cloud, does at least as well as the displayed trial.
+
+At fixed cell input law the private contribution is
+$(1-t)I(U;O_1)+tJ$. In the reduction of
+Proposition~\ref{prop:effective}, the extra information term is affine
+under row reweighting and convex under column reweighting, since
+$H(O_1)$ is fixed and $H(O_1\mid U)$ is concave. Thus the same two
+satellite bounds work. In the cloud reduction preserve the mean of
+this private contribution in place of the mean of $J$. The same
+effective entropy modulus computes the maximum.
+
+Separation and downward closure give
+$r_{\mathrm{sym}}(D)=\min_{0\le u\le1}h_D(u,1-u)$.
+The sum of the two output widths, multiplied by $n$, bounds the
+Lipschitz constant for $\mathcal M_n$, so a rational grid suffices.
+If the regions differ, some rational direction separates their
+supports strictly, and a finite level witnesses the difference by
+the closure formula. If the equal rates differ, approximate a larger
+diagonal point by a finite-level pair and take its smaller coordinate.
+Interleaving the strict comparisons as in \eqref{eq:strict} proves
+both assertions.
+\end{proof}
+
+\subsection{A common upper bound for all cloud cells}\label{sec:s2.3}
+
+Write $U_1=U,U_2=V$. Put $D(P\Vert Q)=\sum_{x:P(x)>0}P(x)\log(P(x)/Q(x))$,
+with value $+\infty$ when $P$ is not absolutely continuous with respect to
+$Q$. For strictly positive product reference laws $\pi_i$ on the two output
+words define, within one cloud cell,
+\begin{equation}\label{eq:phi}
+   \begin{aligned}
+   \mathcal D_{\pi}(O\mid U)&=\mathbb E_U D(P_{O\mid U}\Vert\pi),\\
+   \Phi_{\lambda}
+   &=J+\sum_i\lambda_i D(P_{O_i}\Vert\pi_i)\\
+   &=\sum_i\left[\mathcal D_{\pi_i}(O_i\mid U_i)
+         -(1-\lambda_i)D(P_{O_i}\Vert\pi_i)\right]-I(U;V).
+   \end{aligned}
+\end{equation}
+When $\lambda_i\ge0$ and $\lambda_1+\lambda_2=1$, the objective in \eqref{eq:marton} is at
+most the cell average of $\Phi_\lambda$. Indeed, replace the minimum by the weighted mean
+and use
+\begin{equation}\label{eq:mix}
+   I(K_0;O_i)=\mathbb E_{K_0} D(P_{O_i\mid K_0}\Vert\pi_i)-D(P_{O_i}\Vert\pi_i).
+\end{equation}
+We use $\Phi$ without a subscript for equal weights. With both weights zero the expression
+is just $J$; this choice is used \emph{only} for a constant cloud. Formula \eqref{eq:phi} is
+useful because it charges the dependence of the satellites just once, even for a random
+choice of active coordinates.
+
+\section{No algorithm at any fixed additive accuracy}\label{sec:absolute}
+
+\begin{theorem}\label{thm:absolute}
+For every fixed finite $E>0$, no total algorithm, on input a rational two-receiver broadcast
+channel $W$, always returns a rational number within $E$ of $C_\Sigma(W)$. The same holds
+for approximation of $\mathcal C(W)$ within $E$ in $d_{\mathrm{H}}$. For neither task is
+there a computable map from $(|\mathcal X|,|\mathcal Y|,|\mathcal Z|)$ to programs solving
+the task on every rational table of the indicated shape.
+\end{theorem}
+
+\subsection{The classical comparison problem}\label{sec:s3.1}
+
+\begin{definition}[Weighted word test]\label{def:game}
+Two independent uniform questions take values in $\mathcal Q_1,\mathcal Q_2$. The answers
+take values in $\mathcal B_1,\mathcal B_2$. A test $G$ assigns a nonnegative weight to each
+transcript $(q_1,b_1,q_2,b_2)$. At length $n$ each player applies an arbitrary function to
+its \emph{entire} local question word. Denote the product of the $n$ resulting weights by
+$G^{[n]}$. For $0\le\lambda_i\le1$ let
+\begin{equation}\label{eq:norm}
+   \nu_{\lambda,n}(G)=\max\mathbb E\big[f_1(Q_1)f_2(Q_2)G^{[n]}\big],
+   \qquad f_i\ge0,\quad \|f_i\|_{1/\lambda_i}=1,
+\end{equation}
+where $Q_i$ now denotes the question word, the norms are under uniform measure, and the
+maximum also ranges over both answer functions. At $\lambda_i=0$ take $f_i=1$. Write $v_n$
+for the unweighted maximum and $\nu_n$ for the two unit second-moment weights. For Boolean
+tests $v_n$ is the probability of winning every coordinate. Randomization does not improve
+the maximum: fix the random tables by averaging. Define $\rho(G)=\sup_n v_n^{1/n}$, which is
+the limit by concatenation, with the all-zero case interpreted separately. There is no
+assumption that $v_n=v_1^n$.
+\end{definition}
+
+\begin{lemma}[Repetition gap]\label{lem:gap}
+From $e$ one can
+compute a rational test with uniform questions on binary cubes, a common power-of-two
+denominator for its weights in $[0,1]$, and a power of two $u\in(0,1]$ such that
+\begin{equation}\label{eq:compare}
+   e\downarrow:\ \exists n,\ v_n\ge u^n;
+   \qquad e\uparrow:\ \forall n,\ v_n\le(u/4)^n .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Take the Boolean test of Appendix~\ref{sec:boolean}, with $T=1$ and its
+loss $\Delta\ge2$, and set $u=2^{-2k}$. The all-ones weight functions are
+admissible, so $v_j\le\nu_j$. The protected upper bound
+\eqref{eq:protected} is therefore at most $(u/4)^j$ on nonhalting; the
+unweighted witness in \eqref{eq:honest} gives the other branch.
+\end{proof}
+
+\begin{remark}
+Here $u$ is part of the output, not a universal absolute gap. In the weighted construction
+of~\cite{charts}, each of $g$ permutation generators contributes two ports per use. A
+private index chooses one of $t$ quadratic changes of coordinates at each port, followed by
+a scalar test over a field with $p$ elements. The two ends of an honest edge duplicate the
+same completed data, so coincident indices require only one successful test. With
+$c=(pt)^{-1/2}$, the benchmark is $u=c^{2g}2^{-g-1}$. The converse recovers a routing
+independently of the private vertex labels and bounds the nonhalting root by
+$c^{2g}2^{-g-3}$. The argument above gives \eqref{eq:compare} independently;
+the next step applies equally to the weighted formulation.
+\end{remark}
+
+\subsection{Converting weights to a Boolean test}\label{sec:s3.2}
+
+If $a$ is the number of distinct weights, choose an integer $k\ge4$ as large as desired with
+\[
+   B_k^2\le2^k,\qquad B_k=1+(k+1)^a .
+\]
+This is an effective search. Group $k$ copies into one question, and give only the first
+player a uniform integer threshold between 1 and the $k$th power of the common denominator.
+Accept if it is at most the numerator of the product on that denominator. The resulting
+Boolean test $G'$ still has independent uniform questions. All threshold comparisons are
+constant on at most $B_k$ intervals, since a product depends only on the multiplicities of
+its factors. For every $j$,
+\begin{equation}\label{eq:grouping}
+   v_{kj}(G)\le v_j(G')\le B_k^j v_{kj}(G).
+\end{equation}
+Ignoring the thresholds proves the first inequality. For the other, implement the original
+product by hidden thresholds. For each grouped coordinate the first player guesses a
+uniformly chosen interval from the actual partition and draws a fictitious threshold
+uniformly in that interval. Conditional on every vector of true thresholds, the probability
+of guessing every interval is the same and at least $B_k^{-j}$. On success the fictitious
+thresholds have the correct joint law and every comparison agrees, even for answers chosen
+using the entire fictitious word. Averaging proves \eqref{eq:grouping}. Merely revealing
+private coins without the interval bound would not justify this step.
+
+The finite witness in \eqref{eq:compare} can be repeated $k$ times before grouping. Hence
+\begin{equation}\label{eq:groupgap}
+   e\downarrow:\ \rho(G')\ge u^k,\qquad
+   e\uparrow:\ \rho(G')\le 2^{-3k/2}u^k .
+\end{equation}
+\subsection{Two entropy inequalities}\label{sec:s3.3}
+
+\begin{lemma}[A transcript bound]\label{lem:transcript}
+Let $d_i=|\mathcal Q_i|^n$, $N=d_1d_2$, and let $\mathsf u_i$ be uniform on the
+$i$th question space of words. In the following inequalities the actual questions need
+\emph{not} be uniform or independent. Put $D_i=(Q_i,B_i)$ for the two question-answer
+records. For a nonnegative transcript weight $L$ on words, write $\nu_\lambda(L)$ for
+\eqref{eq:norm} with that weight in place of the product. Then
+\begin{equation}\label{eq:logsum}
+   \begin{aligned}
+   &H(D_1,D_2)-\sum_i H(B_i\mid Q_i)
+     +\sum_i\lambda_i D(P_{Q_i}\Vert\mathsf u_i)+\mathbb E\log L\\
+   &\hspace{35mm}\le \log N+\log\nu_\lambda(L).
+   \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The claim is automatic if a zero weight has positive probability. Otherwise
+apply the log-sum inequality against the measure with mass
+\[
+   L\prod_i P(B_i\mid Q_i)\big(d_iP_{Q_i}(Q_i)\big)^{\lambda_i}.
+\]
+The factors in parentheses to their indicated powers are admissible local weights. Each
+conditional answer kernel is a mixture of deterministic whole-word tables. Divide the total
+mass by $N$ and use \eqref{eq:norm}. Null questions can be assigned arbitrary answers.
+\end{proof}
+
+\begin{lemma}[Local guesses]\label{lem:guess}
+Suppose the two answers are \emph{guesses} drawn independently from
+local kernels given $(Q_i,U_i)$. Write $\overline L$ for their conditional mean weight given
+all questions and satellites. Then
+\begin{equation}\label{eq:guess}
+   \sum_i I(U_i;Q_i)-I(U;V)
+   +\sum_i\lambda_i D(P_{Q_i}\Vert\mathsf u_i)+\mathbb E\log\overline L
+   \le\log N+\log\nu_\lambda(L).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+To see why the local kernels may be separated, put $Q=(Q_1,Q_2)$ and expand
+\[
+   \sum_i I(U_i;Q_i)-I(U;V)
+   =H(Q)-H(Q\mid U,V)
+   -\mathbb E_Q D(P_{UV\mid Q}\Vert P_{U\mid Q_1}P_{V\mid Q_2}).
+\]
+Drop the negative entropy. The conditional divergence and $\mathbb E\log\overline L$ combine
+by log-sum, replacing the satellite law inside the logarithm by the two independent local
+conditionals. A second log-sum over $Q$ gives \eqref{eq:guess}. Neither inequality
+conditions the independent questions in \eqref{eq:norm} on winning.
+\end{proof}
+
+\subsection{A channel with a gap in bits}\label{sec:wide-mask}
+
+For a Boolean test $G$ with at least one legal transcript, let $w=\log(|\mathcal
+Q_1||\mathcal Q_2|)$, $p_i=\lceil\log|\mathcal B_i|\rceil+3$, $P=p_1+p_2$. A channel input
+consists of a legal transcript and two freely chosen payloads $C_i$ of $p_i$ bits. Receiver
+$i$ sees
+\[
+   (Q_i,F_i,C_i\oplus F_i(B_i)).
+\]
+Here the notation describes one use. The independent fresh functions $F_i$ can be uniform
+binary matrices acting on injective answer encodings of fixed positive length. Distinct answers collide
+after any prescribed difference of payloads with probability $2^{-p_i}$. Put
+\[
+   \kappa_i=\log\big(1+(|\mathcal B_i|-1)2^{-p_i}\big),\qquad
+   \kappa=\kappa_1+\kappa_2\le2\log(9/8)<1 .
+\]
+\begin{lemma}[Masked payloads]\label{lem:mask}
+With uniform output references, every length satisfies
+\begin{equation}\label{eq:mask}
+   \begin{aligned}
+   J_n^*&\ge n(P+w)+\log v_n(G),\\
+   \Phi_\lambda&\le n(P+w+\kappa)+\log\nu_{\lambda,n}(G).
+   \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For the lower bound choose uniformly one of the $2^{nw}v_n(G)$ question-word
+pairs won by maximizing tables, and
+independently choose uniform payloads. Each satellite consists of its own question and
+payload words and is recovered exactly. Their joint entropy is the claimed score. They are
+correlated \emph{auxiliaries}, not private messages drawn from a nonrectangular constraint
+set.
+
+For the upper bound, at fixed $U_i,Q_i$, sample a random dictionary $D$
+independently of $B_i$. Its entry at $b$ has the conditional law of the
+payload given $B_i=b,U_i,Q_i$. Use that entry for the actual payload; this
+preserves the required one-arm law. Condition also on the dictionary. For a fixed
+true answer word a rival differing at $\ell$ sites has collision probability at most
+$2^{-\ell p_i}$. Summing over the possible changed sets and their replacement
+letters bounds the expected list size by
+$(1+(|\mathcal B_i|-1)2^{-p_i})^n=2^{n\kappa_i}$. For the masked word $Z'_i$
+the chain rule, the entropy bound by log list size, and Jensen's inequality give
+\[
+ \begin{aligned}
+ H(Z'_i\mid F_i,U_i,Q_i)&\ge H(Z'_i\mid F_i,U_i,Q_i,D)\\
+ &=H(B_i\mid U_i,Q_i)-H(B_i\mid F_i,U_i,Q_i,D,Z'_i)\\
+ &\ge H(B_i\mid U_i,Q_i)-n\kappa_i .
+ \end{aligned}
+\]
+Here the flags are fresh jointly with all upstream data and the dictionary.
+
+Expanding \eqref{eq:phi}, bounding the positive carrier entropies by their widths, and using
+\[
+   I(D_1;D_2)\le I(U,D_1;V,D_2)
+   \le I(U;V)+H(D_1\mid U)+H(D_2\mid V)
+\]
+leaves at most $n(P+\kappa)$ plus
+\[
+ \sum_i H(Q_i)-I(D_1;D_2)+\sum_i\lambda_iD(P_{Q_i}\Vert\mathsf u_i).
+\]
+This is the left side of \eqref{eq:logsum} with $L=G^{[n]}$. Its
+log is zero on the actual legal records. This proves \eqref{eq:mask} for stochastic encoders
+as well.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:absolute}]
+If $G'$ has no legal transcript, a finite check certifies nonhalting;
+use a constant channel and $R=k$. Otherwise apply \eqref{eq:mask} with
+$\lambda_1=\lambda_2=0$ to $G'$ and use \eqref{eq:regular}. We obtain
+\begin{equation}\label{eq:sandwich}
+   0\le C_\Sigma-P-w-\log\rho(G')\le\kappa<1 .
+\end{equation}
+Here $w$ counts \emph{all} question pairs, even those admitting no legal answers.
+Set $R=P+w+k\log u$, a computable integer. Since $3k/2-\kappa\ge k$,
+\eqref{eq:groupgap} and \eqref{eq:sandwich} yield
+\begin{equation}\label{eq:addgap}
+   e\uparrow:\ C_\Sigma\le R-k,\qquad
+   e\downarrow:\ C_\Sigma\ge R .
+\end{equation}
+Fix an integer $k>2E$ satisfying the grouping condition, increasing it
+effectively for each test if necessary. Comparing an $E$-accurate answer
+to $R-k/2$ would decide halting. By \eqref{eq:support}, a region algorithm
+would give a sum algorithm with fixed error $2E$. Finally, computing the
+shape from a table, generating its solver and running it would be a single
+uniform algorithm.
+\end{proof}
+
+\begin{remark}[Receiver orderings]
+In the nonempty masked construction, fix a legal transcript and one
+payload and vary the other. Only the intended receiver learns the
+variable payload, by using its flag. Reversing the roles rules out
+either more-capable ordering, hence also either less-noisy or degradation
+ordering. The fresh flags make both marginal channels stochastic, so the
+channel is not semideterministic. A solver restricted to these noisy,
+unordered examples would still decide halting: the empty test case can be
+answered directly. The same ordering test uses the two idle shifts in
+Theorem~\ref{thm:positive} and the separately variable idle questions in
+Theorems~\ref{thm:history} and~\ref{thm:small}.
+\end{remark}
+
+\paragraph{Fixed independent bit flips.}
+The same additive obstruction holds for a different family. In one use,
+an input $X\in\{0,1\}^m$ passes through deterministic Boolean maps
+$f_i:\{0,1\}^m\to\{0,1\}^{m_i}$ and delivers
+$Y_i=f_i(X)\oplus\Xi_i$. The only noise consists of independent
+binary symmetric channels $\mathrm{BSC}(p)$: each bit of $\Xi_i$ is
+one with probability $p$, independently of the input and across bits,
+receivers and uses. Fix any rational $0<p<1/2$. The tables are rational
+and have full support, so all zero-error rates vanish. The input is a
+vector, not a single bit.
+
+Adapt the parity construction of~\cite{fixedflips} to the nonempty
+test $G'$ of \eqref{eq:groupgap}. Put $c=1-h_2(p)$ and
+$a=2\sqrt{p(1-p)}<1$. Repeat each question bit an odd number $r$ of
+times. Majority error is at most $a^r$: on an error the true likelihood
+is at most the geometric mean of the two likelihoods. Choose $r$ so
+$a^r<1/2$ and $(\log|\mathcal Q_i|)h_2(a^r)<1/8$ on both arms.
+Thus the conditional entropy of a question given its noisy copies
+is below $1/8$ bit, for any prior. Encode each answer injectively in
+$b_i\ge1$ bits. For each bit supply $t$ disjoint strings of length $\ell\ge2$,
+each with that parity and otherwise free. These $s_i=b_i t\ell$ carrier
+bits replace the flag and masked payload, so $m_i=r\log|\mathcal Q_i|+s_i$.
+Index the legal transcripts and free bits by binary words, duplicating
+a row for unused indices. Changing two bits of one string preserves its
+parity and changes only the intended output law. Doing this on either
+arm rules out both more-capable orderings.
+
+For the converse, give each receiver its true questions; its noisy
+copies can then be discarded. At fixed $U_i,Q_i$ sample the dictionary
+of Lemma~\ref{lem:mask} for the free bits, independently of the answer
+word. Fix this dictionary. Let $\pi$ be the answer-word law and $P_b$
+the noisy carrier law for answer word $b$. Words differing
+at $d$ sites force at least $td$ different carrier bits, hence row
+affinity at most $a^{td}$. For the noisy carrier word $V'$ in this
+conditional law,
+\[
+ \begin{aligned}
+ H(B_i\mid V')&\le
+ 2\log\sum_{b,b'}\sqrt{\pi_b\pi_{b'}}\sum_v\sqrt{P_b(v)P_{b'}(v)}\\
+ &\le 2n\log\big(1+(|\mathcal B_i|-1)a^t\big)<n/8 .
+ \end{aligned}
+\]
+For the first inequality apply concavity of $\log$ to the reciprocal
+square root of the posterior and use
+$\sqrt{\Pr\{V'=v\}}\le\sum_b\sqrt{\pi_bP_b(v)}$.
+The second uses $2\sqrt{uv}\le u+v$ and sums over changed sites;
+choose $t$ for the last inequality on both arms. Given the dictionary
+and answer word, only the flips remain random. By the chain rule and
+then removing the dictionary from the conditioning,
+\[
+ H(V'\mid U_i,Q_i)\ge ns_i h_2(p)+H(B_i\mid U_i,Q_i)-n/8 .
+\]
+Thus in the constant-cloud upper bound of Lemma~\ref{lem:mask},
+$n(p_i+\kappa_i)$ is replaced by $n(s_i c+1/8)$.
+
+For attainment, use the winning question pairs as before. Each satellite
+contains its own question word and independent uniform free bits. Given
+the local questions the answer is fixed. The noise parity has bias
+$(1-2p)^\ell$, and each noisy string is uniform within parity classes,
+so its information about the free bits is
+$\ell c-1+h_2((1-(1-2p)^\ell)/2)$. After fixing $t$, choose $\ell$ so
+the loss over all $b_i t$ strings from $s_i c$ is less than $1/8$ per
+arm. All three choices are effective by strict inequalities. Including
+the question losses costs at most $1/4$ bit per arm in total. Hence
+Lemma~\ref{lem:mask}'s constant-cloud argument and \eqref{eq:regular} give
+\[
+ -1/2\le C_\Sigma-w-(s_1+s_2)c-\log\rho(G')\le1/4 .
+\]
+With the computable benchmark $B=w+(s_1+s_2)c+k\log u$,
+\eqref{eq:groupgap} gives
+\[
+ e\uparrow:\ C_\Sigma\le B-3k/2+1/4,\qquad
+ e\downarrow:\ C_\Sigma\ge B-1/2 .
+\]
+The separation is at least $k$ bits per vector use for $k\ge4$.
+For $k>2E$ the midpoint can be evaluated with slack, and
+\eqref{eq:support} transfers the obstruction to the region.
+
+\begin{corollary}[All receiver counts]\label{cor:all}
+For each fixed $K\ge2$, Theorem~\ref{thm:absolute} holds for the sum and
+the region with $K$ receivers, including the impossibility of a computable
+family indexed by all $K+1$ alphabet sizes.
+\end{corollary}
+
+\begin{proof}
+Append $K-2$ receivers with one-letter output alphabets. A receiver whose
+observation is independent of its message succeeds with probability at most
+$1/N_i$, so its rate must be zero. Fix the extra messages at a tuple for
+which the first two decoders' joint error is at most its average. This
+leaves a valid code for the original channel. Conversely, extend any such
+code by singleton messages. Hence
+\[
+ \mathcal C(W^{+})=\mathcal C(W)\times\{0\}^{K-2},\qquad
+ C_\Sigma(W^{+})=C_\Sigma(W).
+\]
+Projection onto the first two coordinates does not increase $\dH$.
+Computing the enlarged shape also transfers any purported solver generator.
+\end{proof}
+
+\section{Deciding whether one letter is optimal}\label{sec:plateau}
+
+\begin{theorem}\label{thm:plateau}
+For any machine $e$ and integers $T,A\ge1$, one can compute a finite rational channel and an
+integer plateau rate $R_\star$ such that
+\begin{equation}\label{eq:flat}
+   \begin{array}{ll}
+   \Sigma_j=jR_\star & (1\le j\le T),\\
+   C_\Sigma=R_\star & (e\uparrow),\\
+   \Sigma_n/n>R_\star+A\ \text{for some }n>T & (e\downarrow).
+   \end{array}
+\end{equation}
+In particular $\mathsf{OPT}_1$ is $\Pi^0_1$-complete under computable many-one reductions.
+This conclusion does not follow merely from \eqref{eq:addgap}: neither side of a separated
+numerical comparison need be equal to a computable lower bound.
+\end{theorem}
+
+\begin{proof}
+Use the corrected four-port Boolean test~\cite{plateaux}, proved in
+Appendix~\ref{sec:boolean}. For a
+computable integer $s\ge256$ fixed before $k$ is chosen, it satisfies
+\begin{equation}\label{eq:protected}
+   \begin{aligned}
+   \nu_j(G)&\le 2^{-(2k+\Delta)j}\quad\text{at protected lengths},
+       \qquad \Delta=\frac{k}{128s^{10}},\\
+   e\downarrow&\ \Longrightarrow\ \exists n,\ v_n(G)>2^{-2kn}.
+   \end{aligned}
+\end{equation}
+Choose $k\ge3$ with $\Delta\ge A+2$. The width $w$ is an integer and large enough that
+$r_\star=P+w-2k-A\ge0$. Set $R_\star=r_\star+2$. On an active use employ the masked
+channel of Lemma~\ref{lem:mask}. On idle emit independent uniform reference outputs instead. The
+choice is a binary channel input $S$, not an output. Add the following observations:
+
+\begin{itemize}
+\item On each arm the encoder chooses a bit $C'_i$. The receiver gets a fresh fair flag
+$F'_i$ and $C'_i\oplus F'_i S$.
+\item Receiver 1 also gets an $r_\star$-bit string, chosen by the encoder on idle and replaced
+by independent fair bits on active uses.
+\end{itemize}
+
+To check the upper bound, fix a cloud cell and let $S$ now denote the entire switch word.
+For $\lambda_1+\lambda_2=1$ and the two original outputs $O_i$, the difference between
+$\Phi_\lambda$ and its average
+evaluated conditionally on $S$ is exactly
+\begin{equation}\label{eq:switch}
+   \sum_i\big[H(S\mid U_i,O_i)-(1-\lambda_i)H(S\mid O_i)\big]
+          -H(S\mid U,V).
+\end{equation}
+Indeed, conditioning changes $I(U_i;O_i)$ by the difference of the
+information that $S$ gives about $O_i$ with and without $U_i$; the cross-entropies
+against the reference are linear. In the difference of the dependence penalties
+the term $-H(S)$ cancels $\sum_i(1-\lambda_i)H(S)$. At a fixed
+schedule with $m$ active sites the original idle outputs can be deleted. Equations
+\eqref{eq:mask} and \eqref{eq:protected} bound the remaining $\Phi$ by $mr_\star$; at $m=0$ only
+the nonpositive satellite penalty remains.
+
+Adding the two flag-and-bit observations increases $\Phi$ by at most
+\[
+   2n-\tfrac12\sum_i H(S\mid U_i,O_i).
+\]
+Indeed, applying a flag word and its bitwise complement to the same input yields two masked
+words whose exclusive-or is $S$. Conditional subadditivity, averaged over the identically
+distributed flag choices, proves the entropy charge. In \eqref{eq:switch} with
+$\lambda_i=1/2$ the remainder after this charge is nonpositive. The extra string costs at
+most $r_\star$ times the expected number of idle sites, since it is fresh noise on every active
+site. Thus the complete $\Phi$ is at most $nR_\star$. Equations \eqref{eq:phi} and
+\eqref{eq:mix} give the same upper bound for \eqref{eq:marton}; a decoder was never given
+the schedule.
+
+Independent uniform idle data attain $nR_\star$. On the halting branch use the finite all-active
+witness from \eqref{eq:protected} and transmit two additional independent bits per use
+through the flag observations. The first bound in \eqref{eq:mask} gives $\Sigma_n/n>R_\star+A$. This
+proves \eqref{eq:flat}. Taking $T=1$ reduces nonhalting to $\mathsf{OPT}_1$;
+Proposition~\ref{prop:effective} gives membership.
+\end{proof}
+
+\begin{corollary}\label{cor:fixed-level}
+For each fixed $j\ge1$, the set
+$\opt_j=\{W:C_\Sigma(W)=\Sigma_j(W)/j\}$ is $\Pi^0_1$-complete.
+\end{corollary}
+\begin{proof}
+In \eqref{eq:strict} compare with the computable real $\Sigma_j/j$ for
+membership. Set $T\ge j$ in Theorem~\ref{thm:plateau} for hardness. Even a
+long \emph{exact} initial plateau is not an optimality certificate.
+\end{proof}
+
+\section{A uniform relative gap with strictly positive dyadic rows}\label{sec:positive}
+
+\begin{theorem}\label{thm:positive}
+Given $e,T$ and any lower bound on the desired additive separation, one can compute a
+channel with dyadic probabilities and integers $R,A>0$, with $A$ larger than the prescribed
+bound, such that
+\begin{equation}\label{eq:relative}
+   \begin{aligned}
+   W(y,z\mid x)&=W_1(y\mid x)W_2(z\mid x)
+         \ \ge\ \frac{2^{-88}}{|\mathcal Y||\mathcal Z|},\\
+   \Sigma_j/j&=R\quad\text{at every protected length},\\
+   e\downarrow&\ \Longrightarrow\
+   \exists n>T:\quad \Sigma_n/n>R+A>(1+2^{-2092})R .
+   \end{aligned}
+\end{equation}
+In particular there is no uniform sum evaluator satisfying
+$|\widehat C-C_\Sigma|\le2^{-2095}C_\Sigma$ on this class. The density bound in
+\eqref{eq:relative} is relative to the uniform joint output law; it is not a fixed lower
+bound on the probability of each atom independently of alphabet size.
+\end{theorem}
+
+\subsection{Keeping the gap proportional to the rate}\label{sec:s5.1}
+
+The proof uses the second, width-controlled test of~\cite{relative}, derived in
+Appendix~\ref{sec:width}. For sufficiently large powers of 16, $k\ge2^{48}$, set
+\[
+   b_0=2^{50}k,\quad d=2^{2048}k,\quad
+   w_1=8d+b_0,\quad w_2=8d+4b_0,\quad a=2^{-36}k .
+\]
+The two question widths are $w_i$ bits. Each answer has a fixed injective encoding of length
+at most $2^k$ bits. The test is Boolean, with
+\begin{equation}\label{eq:compact}
+   \begin{aligned}
+   \nu_j(G)&\le2^{-(2k+a)j}\quad\text{at protected lengths},\\
+   e\downarrow&\ \Longrightarrow\ \exists n,\ v_n(G)>2^{-2kn}.
+   \end{aligned}
+\end{equation}
+Paying the full answer width as in \eqref{eq:mask} could destroy a relative gap. We use a
+$p$-bit payload and a $p$-bit seed on each arm, where $p=4k$. Write
+\[
+   L_0=w_1+w_2+2p,\qquad L_{\max}=\max_i w_i+2p.
+\]
+An active input specifies a legal transcript and the two payloads. Arm $i$ receives
+$(Q_i,F_i,C_i+f_{B_i}(F_i))$, with an independent uniform seed in the field of $2^p$
+elements. The answer bits are the coefficients of the positive powers of the variable,
+starting at degree \emph{one}. For distinct answers even a prescribed constant shift leaves
+a nonzero difference polynomial, so the probability of collision is at most $c=2^{-3k}$.
+Idle inputs produce independent uniform outputs of the same widths. We call these the native
+outputs; they do not include an activity flag.
+
+\subsection{A bound that survives selection}\label{sec:s5.2}
+
+\begin{lemma}[Collision bound after selection]\label{lem:collision}
+We first allow an arbitrary law on $j$ active records, still legal and obeying the output
+formulas, but possibly selected using the observations. The seeds need no longer be uniform.
+Let $\Delta_i$ be their mean divergence from uniform conditional on $(Q_i,U_i,B_i,C_i)$ in
+that law. With $G_c=c+(1-c)G$,
+\begin{equation}\label{eq:short}
+   \Phi\le jL_0+\log\nu_j(G_c)+2\Delta_1+2\Delta_2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+To prove this, fix one arm and suppress its index. At fixed $Q,U$ keep the actual
+conditional law of $B,C$ and draw a new uniform seed word. Denote the resulting law of the
+masked word given seed $F$ by $R_F$. For each true $B,C$ the fresh-seed expectation of
+$R_F(C+f_B(F))$ is at most
+\[
+   Z_B=\sum_{\tilde b}P(\tilde b\mid Q,U)c^{d_{\mathrm{site}}(B,\tilde b)},
+\]
+where $d_{\mathrm{site}}$ counts sites with unequal records, not differing bits within a
+record. This follows coordinatewise from the shifted collision bound. The divergence of the
+actual seed-and-mask pair from the comparison law is at most $\Delta$ by projection. Also,
+by log-sum at fixed $Q,U,B,C$, the mean log likelihood under $R_F$ is at most $\mathbb E\log
+Z_B+\Delta$ in the actual law. The two charges give
+\[
+   H(F,C+f_B(F)\mid Q,U)\ge jp-\mathbb E\log Z_B-2\Delta .
+\]
+For two independent local answer guesses, every failed site requires at least one wrong
+guess because the actual transcript was legal. Thus $Z_{B_1}Z_{B_2}$ is at most the
+conditional mean product of $G_c$ for these guesses. Project the negative marginal
+divergences in \eqref{eq:phi} onto the questions and use \eqref{eq:guess}. This proves
+\eqref{eq:short} with no answer-cardinality term.
+\end{proof}
+
+Expanding the product of $G_c$ over subsets of tested sites gives, for $j$ protected,
+\begin{equation}\label{eq:soft}
+   \nu_j(G_c)\le\big(2^{-(2k+a)}+c\big)^j
+                \le2^{-(2k+a-1)j}.
+\end{equation}
+For each subset freeze the unused questions, not the wins. Apply \eqref{eq:compact} to the
+remaining word with the two conditional second-moment norms, then average those norms using
+their unit mean squares. This works because every shorter length is also protected.
+
+\subsection{An unobserved schedule}\label{sec:s5.3}
+
+Let $S\subseteq\{1,\ldots,n\}$ be the random active set in a cell, $m=\mathbb E|S|$. A bound
+costing $H(S)$ would be insufficient: its ratio to $m$ can diverge at low activity. We give
+the needed projection argument.
+
+\begin{lemma}[Subword projection]\label{lem:projection}
+Suppose that on one arm the complement of $S$ is filled with fresh
+independent reference symbols conditional on $(U,S,O_S)$. Some subset
+$A\subseteq S$, chosen from $U,S,O_S$, satisfies
+\begin{equation}\label{eq:project}
+   \mathcal D_\pi(O\mid U)
+   \le 2m+\mathcal D_\pi(O_A\mid U,A)-H(A\mid U).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+On a subword the reference means the corresponding product marginal. Fix $U=u$. Put
+$p(s,v)=P(S=s,O_s=v\mid u)$. Since the complement is filled with independent reference
+letters, the full density and an attenuated density are
+\[
+   L(o)=\sum_t\frac{p(t,o_t)}{\pi_t(o_t)},\qquad
+   L_-(o)=\sum_t2^{-|t|}\frac{p(t,o_t)}{\pi_t(o_t)} .
+\]
+The ratio $L_-/L$ is the posterior mean of $2^{-|S|}$, so replacing $\log L$ by $\log L_-$
+in an upper bound costs at most the conditional mean of $|S|$. Define a probability law on
+subrecords by
+\[
+   \gamma(a,v)=\sum_{t\supseteq a}2^{-|t|}
+                     P(S=t,O_a=v\mid u).
+\]
+Each $t$ contributes through its $2^{|t|}$ subsets. Average $L_-$ over the unused letters
+first, conditional on $s,o_s$. A term indexed by $t$ then tests only $t\cap s$, so the
+result is bounded by
+$\sum_{a\subseteq s}\gamma(a,o_a)/\pi_a(o_a)$.
+Choose $A$ maximizing this summand, with deterministic tie breaking. Concavity of the
+logarithm and the number of terms cost at most another $|s|$. The expected log of
+$\gamma(A,O_A)$ can only increase on replacement by the actual conditional subrecord law.
+This gives \eqref{eq:project} on averaging. The choice is existential; \eqref{eq:project}
+need not hold for an arbitrary subset.
+\end{proof}
+
+Make the two choices $A_1,A_2$, put $I=A_1\cap A_2$, $U'_i=(U_i,A_i)$. Condition the
+positive projected divergences further on $I$ and expand first on $I$. For the marginal
+terms use
+$D(P_{O_i}\Vert\pi_i)\ge\mathcal D_{\pi_i}(O_{i,I}\mid I)-H(I)$.
+The identities
+\[
+   \begin{aligned}
+   I(U;V)+\sum_i H(A_i\mid U_i)
+     &= I(U'_1;U'_2)+H(A_1,A_2\mid U,V),\\
+   H(I)-I(U'_1;U'_2)
+     &=-I(U'_1;U'_2\mid I)+\sum_i H(I\mid U'_i)
+   \end{aligned}
+\]
+hold because $I$ is determined by $(A_1,A_2)$. Each $H(I\mid U'_i)$ is
+at most $\mathbb E|A_i|\le m$. Dropping $-H(A_1,A_2\mid U,V)$ thus bounds
+the total cost from \eqref{eq:project} and the locations by $4m+2m=6m$.
+What remains is the mean $\Phi$ on the common sites conditional on $I$, with
+satellites $U'_i$, plus the conditional divergences on the two exclusive subsets. The latter
+cost at most $L_{\max}(m-\mathbb E|I|)$ in total, since they are disjoint
+subsets of $S\setminus I$.
+
+Let $\mathcal L$ contain all input data and the original satellites. Before selection, both
+full seed words are independent uniform given $\mathcal L$. Project their conditional
+divergence at the realized sets and then drop excess conditioning. The mean sum of the two
+seed divergences in \eqref{eq:short} is at most
+\[
+   I(F_1^n,F_2^n;A_1,A_2\mid\mathcal L)
+   \le H(A_1,A_2\mid\mathcal L)\le2m .
+\]
+Indeed, conditioned also on the selected sets, the divergence to the joint
+uniform seed law dominates the sum of the marginal divergences on the
+selected coordinates. Averaging before dropping conditioning gives the
+mutual information displayed above. This does not assume that the selected
+seeds stay uniform. By \eqref{eq:short} and \eqref{eq:soft} the resulting
+bound, including the empty intersection, is
+\[
+ 6m+4m+(L_0-2k-a+1)\mathbb E|I|
+       +L_{\max}(m-\mathbb E|I|).
+\]
+Since $L_{\max}\le L_0-2k-a+1$, the native score satisfies
+\begin{equation}\label{eq:native}
+   \Phi_{\mathrm{native}}\le m(L_0-2k-a+11).
+\end{equation}
+\subsection{Positivity without changing the exact floor}\label{sec:s5.4}
+
+\begin{proof}[Proof of Theorem~\ref{thm:positive}]
+Choose
+\begin{equation}\label{eq:floor}
+   \varepsilon=2^{-44},\qquad A=2^{-39}k,\qquad
+   R=(1-\varepsilon)L_0-2k-A-2 .
+\end{equation}
+These rates are integers, $A\ge512$, $R\ge6$, and
+\[
+   \begin{gathered}
+   (1-\varepsilon)(L_0-2k-a+11)\le R-1,\\
+   R<L_0=(16\cdot2^{2048}+5\cdot2^{50}+8)k<2^{2053}k .
+   \end{gathered}
+\]
+For the first inequality the large width cancels: it suffices that
+$(1-\varepsilon)a-2k\varepsilon-A\ge14$, already true at $k=2^{48}$.
+
+Independently on each arm replace the whole native symbol by a uniform reference symbol with
+probability $\varepsilon$, without marking the replacement. For the converse only, couple
+the replacement masks identically across arms. This preserves the marginals on which
+\eqref{eq:marton} depends. Revealing this independent mask, also included with its true law
+in the references, can only increase each information and divergence. On a fixed retained
+set apply \eqref{eq:native} to the projected upstream law; the dependence charge is counted
+once. The expected retained activity is $(1-\varepsilon)m$, giving the upper bound $(R-1)m$.
+
+Add a separate output on each arm of size $N=2^{R+2}$. On active sites it is uniform. On
+idle sites the encoder chooses a cyclic shift of a fixed noise law. To specify that law
+write $2^R-1=9\ell+v$ with $0\le v<9$, $t=2\ell$. Two atoms have probability $1/4$ each. The
+\emph{densities relative to uniform} of all remaining atoms are as follows:
+
+\begin{itemize}
+\item $t$ groups, each with one density $4$ and sixteen densities $1/4$;
+\item $v$ groups, each with one density $2$ and four densities $1/4$;
+\item $2+t-v$ atoms with density $1$.
+\end{itemize}
+
+There are $N-2$ such atoms and their densities sum to $N/2$. Each group contributes zero to
+the sum of density times log density. The two heavy atoms therefore give row divergence
+exactly $R/2$, attained as mutual information by uniform shifts. By the divergence chain
+rule and further conditioning on the input, each new output adds at most $(n-m)R/2$ to
+\eqref{eq:phi}. The complete score is at most $nR-m$ at protected lengths. All-idle
+independent uniform shifts attain $nR$.
+
+Use independent noises in the physical channel. Active joint density is at least
+$\varepsilon^2$ and idle joint density at least $1/16$. All probabilities are dyadic. On the
+halting witness in \eqref{eq:compact}, use the won-pair law and payloads of
+Section~\ref{sec:wide-mask}. With the replacement pattern supplied, it suffices to supply
+the missing local questions and payloads to recover the entire satellite: first reconstruct
+the question word, then compute all answers and unmask the surviving sites. The expected
+missing width on both arms is $\varepsilon n L_0$. Hiding the two patterns costs at most
+$2nh_2(\varepsilon)$, where $h_2$ denotes binary entropy. Hence
+\[
+   \Sigma_n/n>(1-\varepsilon)L_0-2k-2h_2(\varepsilon)\ge R+A.
+\]
+Since $2^{2092}A=2^{2053}k>R$, the separation in \eqref{eq:relative} is strict. For
+$\eta=2^{-2095}$ we have $(1-\eta)(1+2^{-2092})>1+\eta$, so the two relative-error intervals
+are disjoint. This proves Theorem~\ref{thm:positive}. The protected first level also proves
+$\Pi^0_1$-completeness of optimality within this positive dyadic class.
+\end{proof}
+
+\begin{remark}
+The relative obstruction concerns the sum and the stated small constant,
+not every percentage error. To preserve positivity in Corollary~\ref{cor:all},
+one can use independent fair bits for the extra receivers. This preserves
+both the sum and the density relative to uniform. No optimality test for a
+different multi-receiver coding rule is implicit in this observation.
+\end{remark}
+
+\subsection{The entire region and the equal rate}\label{sec:whole}
+
+The channel just constructed has equal rate exactly $R/2$ on
+\emph{both} branches. Indeed, before replacement an active row at
+receiver~1 is uniform on the graph of its $p$-bit seed, so its
+divergence from uniform is $w_1+p$. After replacement the divergence
+is at most $(1-\varepsilon)(w_1+p)$ by convexity. By \eqref{eq:floor},
+\[
+ R/2-(1-\varepsilon)(w_1+p)
+ =\tfrac32(1-\varepsilon)b_0-k-A/2-1>0 .
+\]
+Idle rows have divergence $R/2$. Thus \eqref{eq:mix} with the input
+as selector bounds the first receiver's capacity by $R/2$, and the
+two idle shifts attain this rate simultaneously. To make the equal
+rate increase, we change only the idle transmission rule, using the
+time-sharing case of~\cite[Sec.~4]{whole}.
+
+\begin{corollary}\label{cor:whole}
+Even on the positive dyadic product rows of \eqref{eq:relative}, it
+is $\Pi^0_1$-complete to decide whether one use of the Marton region
+gives the whole capacity region, and separately whether it gives the
+optimal equal rate. No uniform algorithm estimates the latter
+operational rate to relative error $2^{-2095}$.
+\end{corollary}
+
+\begin{proof}
+Keep the parameters in \eqref{eq:floor}. Replace the two extra
+outputs by residues modulo $2^{2R+2}$. On an idle use the encoder
+chooses one arm and one shift. That arm receives the shifted noise
+law of Section~\ref{sec:s5.4} with parameter $2R$ in place of $R$;
+the other receives a uniform residue. The choice of arm is not
+announced. On active uses both residues are uniform. All noises
+remain independent given the input. The new noise has divergence
+$R$ from uniform and density at least $1/4$, so the joint density
+floor in \eqref{eq:relative} still holds.
+
+In each cell the two extra row divergences still sum to $R$ on idle
+and zero on active. Thus the protected upper bound $nR-m$ is
+unchanged. A uniform shift attains either unicast endpoint. By
+convexity and downward closure, at every protected length,
+\[
+ \mathcal M_j/j=\{(x,y)\ge0:x+y\le R\}.
+\]
+On nonhalting this is $\mathcal C$ by Lemma~\ref{lem:finite-region}.
+On either branch both individual capacities are exactly $R$:
+each active marginal divergence is at most $w_i+p<R$ because the
+seed is uniform, and each idle one is at most $R$. The identity
+\eqref{eq:mix} with the input as selector bounds every marginal
+mutual information by the largest row divergence.
+
+On halting the all-active trial ignores the two extra outputs, so
+some $(x,y)\in\mathcal M_n/n$ has $x+y>R+A$. Suppose $x\ge y$,
+interchanging the arms if necessary. Then $x-y<R$. Mix this point
+with $(0,R)$ at the same length, giving the witness weight
+$\theta=R/(R+x-y)>1/2$. Both rates become $r$, where
+\[
+ 2r=R+\theta(x+y-R)>R+A/2>(1+2^{-2092})R .
+\]
+For the last inequality, \eqref{eq:floor} gives $R<2^{2052}k$:
+the subtracted $\varepsilon 2^{2052}k$ exceeds $(5\cdot2^{50}+8)k$.
+Thus the relative-error intervals about the two possible equal
+rates are disjoint just as in Theorem~\ref{thm:positive}.
+Nonhalting reduces to each equality, and
+Lemma~\ref{lem:finite-region} gives membership. The same triangle
+also shows that deciding whether time sharing the two unicasts
+suffices is undecidable.
+\end{proof}
+
+\section{Fixed alphabets: where the information can reside}\label{sec:fixed}
+
+The preceding proofs let the alphabet grow. We next fix \emph{all three} alphabet sizes. The
+number of entries of the table is then constant, but the bit lengths of their numerators and
+denominators are not. One construction estimates a single source value by a
+mesh of queries. Two others test a chosen machine with one query each.
+We state the required estimates for classical word functions explicitly in
+Sections~\ref{sec:history} and~\ref{sec:small}; they do not concern channel capacity.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Fixed rational table shapes. The volume is the number of entries,
+not their bit length. All three numerical problems have degree $\degree$;
+the requested precision varies.}
+\label{tab:shapes}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}rrr r l@{}}
+\toprule
+$|\mathcal X|$ & $|\mathcal Y|$ & $|\mathcal Z|$ & Entries & Reduction \\
+\midrule
+$6\,914\,304$ & $17$ & $17$ & $1\,998\,233\,856$ & One query, \S\ref{sec:small}\\
+$118\,259\,968$ & $17$ & $17$ & $34\,177\,130\,752$ & One query, \S\ref{sec:small}\\
+$68\,719\,480\,832$ & $5\,632$ & $11\,264$ & $4\,359\,484\,699\,140\,161\,536$ &
+Mesh, \S\ref{sec:history}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Why the precision must vary}\label{sec:s6.1}
+
+For fixed output sizes the sum capacity has a uniform continuity modulus. Suppose
+corresponding marginal rows are within total variation $\alpha\le1/2$. Couple the outputs
+conditionally on the input at each site with disagreement probability at most $\alpha$. For
+any upstream variable $D$, writing $O_i$ here for one output symbol,
+\[
+   |H(O_i^n\mid D)-H(\widetilde O_i^n\mid D)|
+   \le n\big[h_2(\alpha)+\alpha\log|\mathcal O_i|\big].
+\]
+Indeed, bound each conditional entropy of one output word given the other by the error
+indicators and the lost letters. Apply this twice to each satellite information in $J$ and
+use \eqref{eq:regular}; the satellite penalty does not change. Thus
+\[
+ |C_\Sigma(W)-C_\Sigma(\widetilde W)|
+ \le 4h_2(\alpha)+2\alpha\log(|\mathcal Y||\mathcal Z|).
+\]
+A midpoint comparison across a gap survives whenever this bound is
+less than half the gap. This need not allow an appreciable perturbation:
+both the gap and the output sizes matter. For any \emph{one} fixed
+accuracy and shape, a finite rational net of tables therefore admits a finite list of
+sufficiently good approximate answers, which could be hardwired. This existence argument
+does not compute the lists as the accuracy changes. It explains why the fixed-shape results
+below have different quantifiers from Theorem~\ref{thm:absolute}.
+
+\subsection{Recovering a divergence as cloud information}\label{sec:s6.2}
+
+\begin{lemma}[Recovering the marker divergence]\label{lem:rare}
+Suppose an idle cell of length $\ell$ has private score $\ell b$ and on
+each arm its binary word has law $\pi^{\otimes \ell}$, $\pi(1)=\xi\le1/2$, $\xi>0$. An
+active cell of the same length has private score $J_{\mathrm{a}}$ and the same marginal
+binary word law $P$ on both arms, not necessarily a product. If
+\[
+   J_{\mathrm{a}}+D(P\Vert\pi^{\otimes \ell})\ge \ell(b+a),
+\]
+then for $0<\tau<1$,
+\begin{equation}\label{eq:rare}
+   C_\Sigma\ge b+\tau a-2\tau^2/\xi .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose the active cell with probability $\tau$. Repeat independently over many blocks,
+permute all sites uniformly in common, and include the cell choices and permutation in the
+cloud. Conditional private scores add. On either arm, \eqref{eq:mix} applied just to the
+binary observations gives the same cloud credit: the mean conditional divergence less the
+aggregate divergence. After permutation the aggregate word is uniform given its count of
+ones. The count fraction converges to $(1-\tau)\xi+\tau\bar p$, with $\bar p$ the mean
+one-site active probability, by independence of the blocks. Count entropy is sublinear, and
+the log size of a binary type class divided by the length differs from its binary entropy by
+at most $\log(n+1)/n$. Writing $\pi_{\bar p}=(1-\bar p,\bar p)$, the limiting aggregate
+divergence per use is
+\[
+   D\big((1-\tau)\pi+\tau\pi_{\bar p}\,\Vert\,\pi\big)
+   \le\frac{\tau^2}{\ln2}\sum_z\frac{(\pi_{\bar p}(z)-\pi(z))^2}{\pi(z)}
+   \le 2\tau^2/\xi .
+\]
+The sum is $(\bar p-\xi)^2/[\xi(1-\xi)]\le(1-\xi)/\xi$.
+The mean private score plus mean conditional divergence per use is at least
+$(1-\tau)b+\tau(b+a)$; subtracting the aggregate cost proves \eqref{eq:rare}
+by \eqref{eq:regular}. Independence of the
+two arms' binary observations is not needed. In particular, no bound on the size of the
+active witness enters the gain in \eqref{eq:rare}.
+\end{proof}
+
+\section{A fixed shape with a known one-letter optimum of 12}\label{sec:history}
+
+\begin{theorem}\label{thm:history}
+On the single alphabet shape
+\begin{equation}\label{eq:meshshape}
+   (|\mathcal X|,|\mathcal Y|,|\mathcal Z|)
+     =(68\,719\,480\,832,\ 5632,\ 11264),
+\end{equation}
+there is no algorithm for $C_\Sigma$ to arbitrary requested precision and no decision
+algorithm for $\mathsf{OPT}_1$. The hard family has $\Sigma_1=12$ exactly. Each of the two
+uniform problems has degree $\mathbf 0'$ under oracle reductions. The lower bound here uses
+finite batches of queries, not a many-one reduction.
+\end{theorem}
+
+\subsection{The four-bit comparison theorem}\label{sec:s7.1}
+
+\begin{inputthm}[Four-bit comparison]\label{input:four}
+The non-channel input is the finite-history and four-bit word-function
+estimate~\cite{fourbit}. We specify its normalization because a bound for unweighted
+functions alone, or just a first-order expansion of the supremum, would not suffice. There
+is a real $S_*\in[0,1]$ of degree $\mathbf 0'$ from the finite-action history
+construction~\cite{historysource}. Its value is not an input to the channel algorithm. Let
+\[
+   \beta=2^{-k},\quad H_0=4096,\quad R_{\mathrm{h}}=37584,\quad
+   u=\beta^{4H_0},\quad \delta=u^2,\quad
+   \omega=\frac{\beta\log(1+u)}{R_{\mathrm{h}}}S_* .
+\]
+For all sufficiently large $k$ there are uniformly computable positive site weights
+$W_{\beta,m}$, indexed by 17-bit modes $m$. Questions $q_i$ and answers $a_i$ are four bits
+each. The weights depend, besides $m$, only on
+\[
+   E=(a_1\oplus q_2,\ q_1\oplus a_2),
+   \qquad 1023/1024<W_{\beta,m}(E)<1025/1024.
+\]
+In the comparison, each local answer function reports both an answer and a mode. The reports
+may differ. Use
+\[
+   \widetilde W=(167/168)^{\mathbf{1}_{\{m_1\ne m_2\}}} W_{\beta,m_1}(E),
+   \qquad \lambda=(1/4,3/4).
+\]
+Let $P_+$ be the supremum of $n^{-1}\log\nu_{\lambda,n}(\widetilde W)$. In $P_-$ take only
+unweighted trials with a prescribed common mode word and answers $a_1=Pq_1,\ a_2=P^{\mathsf
+t}q_2$, for the bit permutations $P$ of the finite history diagrams. The inputs needed
+from~\cite{fourbit} are
+\begin{equation}\label{eq:four}
+   \omega-O(u^2)\le P_-\le P_+\le\omega+O(u^2),\qquad
+   \nu_{\lambda,1}(\widetilde W)\le1-c_0\beta^2
+\end{equation}
+with fixed $c_0>0$. The estimates are for arbitrary nonlinear word maps and the dual norms
+$4,4/3$ in the upper bound.
+\end{inputthm}
+
+The history theorem bounds the accepting fraction on a finite decorated permutation action
+by $S_*$ plus a constant times its fraction of defects; defect-free finite histories
+approach $S_*$. The diagram represents a history site by $464\cdot81=R_{\mathrm{h}}$ roles.
+A mode specifies the role and its local label. The number of valid choices is bounded by
+$39686+460\cdot110+464\cdot80+4\cdot109=127842<2^{17}$; unused indices repeat valid choices.
+In the comparison theorem the zeroth-order product is formed from one-bit factors
+\begin{equation}\label{eq:gate}
+   K_t(e,\ell)=\frac{1+t(-1)^e+s(-1)^\ell-ts(-1)^{e+\ell}}{1+ts},
+   \qquad s=\frac{3t+t^3}{1+3t^2},\quad t=2^{-16}.
+\end{equation}
+The upper estimate uses a fourth-moment bound, binary subspace covering~\cite{ggmt} to
+recover nearly affine pieces, and a comparison of the perturbed and unperturbed masses of
+rectangles. The signed contributions of closed walks test both returns and required
+movements. Their first-order contribution after the defect penalties is the factor
+$\beta\log(1+u)/R_{\mathrm{h}}$ in \eqref{eq:four}. The one-site bound is separate: equality
+at zero perturbation forces a common mode, uniform weights and an affine bit permutation
+with compatible shifts. At a single role no prescribed edge returns to that role. Fixed
+ports and wrongly paired ports then lose at least order $\beta^2$, larger than the remaining
+perturbations. The other one-site maps have strict slack by finiteness. This last isolation
+is what permits an exact decision reduction.
+
+\subsection{The rational channel}\label{sec:s7.2}
+
+Take a rational parameter $r\in[0,1/2]$. Active inputs consist of both questions, both
+answers, \emph{one} common mode, and carriers $C_i$ in cyclic groups of orders
+$q'_1=2,q'_2=4$. Idle inputs specify the two questions, the two carriers and one extra bit.
+Each receiver sees its question, a binary marker, and the following randomized read. The
+local active record $B_i=(a_i,m)$ has $\ell=21$ bits; set it to a dummy on idle.
+
+Draw a uniform index $I\in\{1,\ldots,\ell\}$, a fair bit $J'$ and a uniform offset $D$ in
+the local cyclic group. Output flags $(D,J'I)$ and a symbol equal to $C_i$ on idle, or
+$C_i+D+J'B_i[I]$ on active uses. The index discarded at $J'=0$ can be restored by an
+independent local draw. Receiver 1 additionally sees the idle bit, or a fresh fair bit on
+active uses.
+
+Choose $j\ge2$, $L=2^{j+1}$ so large that
+$2(j+2)2^{-j}+4/L^2\le\delta/2$, and put $\xi=2^{-L}$. Both markers have probability $\xi$
+of being one on idle. On active uses their probability is $\widehat h/L$, where
+\[
+   h=1-r+\log W_{\beta,m}(E),\qquad
+   0\le\widehat h\le2,\qquad |\widehat h-h|\le\delta/4 .
+\]
+Use rational interval refinement, with the same lookup on $(m,E)$ for both arms. No
+real-valued probability or equality test on a logarithm is needed. Conditional on the input
+take the noises independent. The references have uniform questions, the idle marker law, the
+actual flags, uniform read symbols and a fair extra bit where present. Uniform independent
+idle data attain $8+3+1=12$ bits per use.
+
+Counting the disjoint input alternatives and the actual output symbols gives
+\begin{equation}\label{eq:meshcount}
+   \begin{aligned}
+   |\mathcal X|&=8(2^{16+17}+2^{8+1})=2^{36}+2^{12}=68\,719\,480\,832,\\
+   |\mathcal Y|&=16\cdot2\cdot22\cdot2^2\cdot2=5632,\\
+   |\mathcal Z|&=16\cdot2\cdot22\cdot4^2=11264,\\
+   |\mathcal X||\mathcal Y||\mathcal Z|&=4\,359\,484\,699\,140\,161\,536.
+   \end{aligned}
+\end{equation}
+\subsection{The same read controls the schedule and the answer}\label{sec:s7.3}
+
+\begin{lemma}[Random read]\label{lem:read}
+Let $S$ be the activity word and let $G_i,F_i$ denote the read symbols and flags. For an
+upstream context $D'$ jointly independent of the fresh flags with the records, the following
+inequality holds on a whole word, suppressing the arm index and writing $q=q'_i$:
+\begin{equation}\label{eq:read}
+   H(G\mid F,D')\ge
+    \frac{q-1}{q}H(S\mid D')+
+    \mathbb E_{\mathcal I}H(B_{\mathcal I}\mid S,D').
+\end{equation}
+The restriction $\mathcal I$ independently samples each site with probability $(q-1)/(2q)$
+and reads a uniform bit there; the sampled indices are known.
+\end{lemma}
+
+\begin{proof}
+For the one-site proof fix the index. Conditional on the context, draw a dictionary of
+carrier representatives, one from each conditional law for idle, active-zero and active-one.
+The dictionary is independent of the category, and revealing it can only reduce entropy. For
+at least one of the two values of $J'$ the adjusted active representatives differ. If they
+coincide, averaging the shift gives $(q-1)H(S)/q$. If different, $q-2$ shifts distinguish
+all three categories and two shifts each merge idle with one active category. With category
+probabilities $p_0,p_1,p_2$, the inequality $h_2(p_1)+h_2(p_2)\ge H(p_0,p_1,p_2)$ gives at
+least $(q-1)H(p_0,p_1,p_2)/q$. Thus the actual read dominates in conditional entropy a
+synthetic read showing the schedule with probability $(q-1)/q$ and also the bit on a
+subevent of half that probability. Replace sites successively, conditioning on the other
+reads and their flags. The current flags remain fresh. At the synthetic end the chain rule
+bounds the entropy of the sampled schedule from below by its sampling fraction times the
+full entropy; condition the sampled answers further on the entire schedule. This proves
+\eqref{eq:read} without a product assumption on the records.
+\end{proof}
+
+Given the schedule and other side information $\mathcal A$, the sampled-answer term is at
+least $-\mathbb E\log Z_B$, where
+\begin{equation}\label{eq:detect}
+   Z_B=\sum_{\tilde b}P(\tilde b\mid\mathcal A)\chi^{d_{\mathrm{site}}(B,\tilde b)},
+   \qquad \chi=1-\frac1{4\ell}=\frac{83}{84}.
+\end{equation}
+Indeed each changed record is detected with probability at least $1/(4\ell)$, independently
+across sites. Apply convexity of minus log to the conditional probability that the sampled
+answers agree. A fixed fraction of the \emph{total} answer entropy would not give
+\eqref{eq:detect}.
+
+\subsection{An upper bound uniform over all schedules}\label{sec:s7.4}
+
+Use \eqref{eq:phi} with $\lambda=(1/4,3/4)$. In a cell first keep only the questions and
+markers as $O_i$. The schedule contribution is \eqref{eq:switch}. Adding the two reads costs
+at most $\sum_i[n\log q'_i-H(G_i\mid F_i,U_i,O_i)]$. In \eqref{eq:read} the schedule
+coefficients $1/2,3/4$ dominate $\lambda_1,\lambda_2$, respectively. Since conditioning
+reduces entropy, the remaining schedule contribution is nonpositive. The extra bit costs at
+most the expected number of idle sites. Keep the sampled-answer terms.
+
+Fix the schedule with $m_0$ active sites; both full question words include the idle data.
+Idle markers may be discarded. For the active marker word $D_i$ the increment in
+\eqref{eq:phi} on arm $i$ is
+\[
+   \lambda_i\mathbb E[-\log\pi_{\mathrm{mark}}^{\otimes m_0}(D_i)]
+   +(1-\lambda_i)H(D_i\mid Q_i)-H(D_i\mid U_i,Q_i).
+\]
+Dropping the marker from the conditioning of the subtracted sampled-answer entropy costs at
+most the last entropy, so it cancels. The two weighted click cross-entropies together supply
+$\mathbb E\sum\widehat h$. The nonclick contribution is at most $4/L^2$ per active site and
+each marginal marker entropy at most $(j+2)2^{-j}$. Including rounding, the error is bounded
+by $m_0\delta$, not $n\delta$.
+
+Apply \eqref{eq:detect} with the contexts $(U_i,Q_i)$ at this schedule. On an unchanged site
+the two guesses have the correct common mode. On a changed site
+\[
+   (83/84)(1025/1023)<167/168.
+\]
+Thus the true product of active weights times the two conditional collision masses is at
+most the conditional mean of the guessed product of $\widetilde W$. Use \eqref{eq:guess}
+with $4,4/3$ weights. Freeze the idle question words, apply the active-word estimate to the
+two weight slices and average their norms, each of mean at most one. This gives a bound of
+$8n+m_0P_+$ for the question and guessed-weight terms. The carriers cost $3n$, the extra bit
+costs $n-m_0$, and the remaining marker contribution is $m_0(1-r+\delta)$. We obtain
+\begin{equation}\label{eq:meshupper}
+   \Sigma_n\le12n+\max_{0\le m_0\le n}m_0(P_+-r+\delta).
+\end{equation}
+At $n=1$ replace $P_+$ in the active term by the log of the one-site maximum in
+\eqref{eq:four}. Since $\delta=o(\beta^2)$ and $r\ge0$, all-idle is optimal: \emph{$\Sigma_1=12$
+throughout the queried mesh}, including at $r=0$.
+
+\subsection{Lower bound and reduction}\label{sec:s7.5}
+
+\begin{proof}[Proof of Theorem~\ref{thm:history}]
+Take an unweighted trial contributing to $P_-$ at length $n$. Reweight the independent
+uniform question law proportionally to its product of site weights $\mathcal W$, with
+normalizer $Z=\mathbb E_{\mathrm{unif}}\mathcal W$. Then
+\[
+   H(Q_1,Q_2)+\mathbb E\log\mathcal W=8n+\log Z.
+\]
+Since the answers are $P Q_1,P^{\mathsf t}Q_2$, the second exclusive-or word is $P^{\mathsf
+t}$ applied to the first. The first is a bijective function of either question word with the
+other fixed. Thus each question word remains uniform and independent of the pair of
+exclusive-or words. With independent uniform carriers, each satellite (its own question and
+carrier) is recoverable. The private score is $H(Q_1,Q_2)+3n$. The marker word has the same
+marginal on the two arms, and its divergence from the idle reference is at least $\mathbb
+E\sum h-n\delta$ by the preceding entropy bounds. The private score plus this divergence,
+per use, is therefore at least $12-r+n^{-1}\log Z-\delta$.
+
+Set $\tau_0=\delta\xi/16$. Equation \eqref{eq:meshupper} and \eqref{eq:rare} give the two
+implications
+\begin{equation}\label{eq:meshgap}
+   \begin{aligned}
+   r\ge P_++\delta&\ \Longrightarrow\ C_\Sigma=\Sigma_1=12,\\
+   r\le P_--2\delta&\ \Longrightarrow\ C_\Sigma\ge12+\tau_0\delta/2 .
+   \end{aligned}
+\end{equation}
+For the second implication choose a finite trial giving more than $12+3\delta/4$ before
+mixing. The loss $2\tau_0^2/\xi=\tau_0\delta/8$ is small enough, independently of its
+length.
+
+Query all multiples of $\delta$ in $[0,1/2]$. With a numerical oracle request error
+$\tau_0\delta/8$ and mark the points whose answer exceeds $12+\tau_0\delta/4$. With an
+equality oracle instead, mark precisely the negative answers to $\mathsf{OPT}_1$. In either
+case the greatest marked point, or zero if none, equals $\omega+O(u^2)$ by \eqref{eq:four}
+and \eqref{eq:meshgap}. No behavior in the undecided interval is required. Dividing by
+$\beta\log(1+u)/R_{\mathrm{h}}$ recovers $S_*$ within $O(u/\beta)$, which tends effectively
+to zero given fixed integer bounds on the onset and the error constant. These two integers
+are independent of the requested precision and can be built into a single program. Either
+putative algorithm would therefore compute $S_*$. Proposition~\ref{prop:effective} supplies
+the reverse oracle bounds, proving Theorem~\ref{thm:history}.
+\end{proof}
+
+\section{A single query with two 17-symbol outputs}\label{sec:small}
+
+\begin{theorem}\label{thm:small}
+At either of the two fixed shapes
+\[
+ \shape{6\,914\,304}{17}{17},\qquad \shape{118\,259\,968}{17}{17},
+\]
+one can compute from $e$ and $T\ge1$ a rational table and rationals
+$b,\epsilon_*>0$ such that
+\begin{equation}\label{eq:fixed}
+   \Sigma_j=jb\ (1\le j\le T),\qquad
+   e\uparrow:\ C_\Sigma=b,\qquad
+   e\downarrow:\ C_\Sigma\ge b+\epsilon_* .
+\end{equation}
+Thus $\opt_j$ is $\Pi^0_1$-complete for each fixed $j\ge1$ on either
+shape, and a single evaluation at an instance-dependent precision would
+decide halting. The construction does not certify a uniform positive gap
+or exact equality after smoothing the table.
+\end{theorem}
+
+\subsection{The three-bit comparison theorem}\label{sec:s8.1}
+
+\begin{inputthm}[Three-bit comparisons]\label{input:three}
+The two classical inputs~\cite{fewmodes,manymodes} use machine tests,
+not the real $S_*$ from Section~\ref{sec:history}. Both questions and
+answers are three-bit strings. The number $M$ of modes and the parameter
+$H_0$ are $(M,H_0)=(422,384)$ or $(7218,8192)$. A local report is either a
+dummy $*$ or an answer and mode. For two active reports let $W_{m_1}(E)$ be the computable
+site weight for the first reported mode, with the two exclusive-or strings $E$ defined as in
+Section~\ref{sec:history}. Set $g=2^{-56}$, $e_0=2^{-64}$. The weights lie in
+$[1-e_0,1+e_0]$. Define
+\[
+   D_{s,g}=
+   \begin{cases}
+   1 & \text{two dummies},\\
+   1-g & \text{one dummy},\\
+   2^{-s}W_{m_1}(E)(1-g)^{\mathbf{1}_{\{m_1\ne m_2\}}}
+          & \text{two active reports}.
+   \end{cases}
+\]
+Each comparison supplies $k$, a dyadic $0<r<g/16$, and the site weights.
+With $\beta=2^{-k}$, $u=\beta^{4H_0}$, $\delta=u^{3/2}=2^{-6H_0 k}<g/8$, it gives
+\begin{equation}\label{eq:switchgame}
+   \begin{aligned}
+   \nu_j(D_{r-\delta,g})&=1\quad\text{at protected lengths},\\
+   e\downarrow&\ \Longrightarrow\
+      \ell^{-1}\log\mathbb E_{\mathrm{unif}}\mathcal W\ge r+4\delta
+         \quad\text{for some finite all-active trial}.
+   \end{aligned}
+\end{equation}
+Here $\mathcal W$ is the \emph{unpriced} product of the $W_m$ for fixed common modes and
+local word functions. The two maps in the upper bound can choose their activity patterns
+separately, using their entire respective words. Neither the actual schedule nor a correct
+guess of it is furnished to them.
+\end{inputthm}
+
+\paragraph{The 7218-mode comparison.}
+In~\cite{manymodes} the finite-action test~\cite{finiteaction} is encoded as
+a positive integer $m>T$ in a fixed history interpreter. A positive reward at stage $j$ is
+paired with a later negative reward. With $s_1=0$ the positive tick and separation are
+\[
+   t_j=s_j+1+\sum_{v=j,\lfloor j/8\rfloor,\ldots>0}(v+3),
+   \qquad d_j=j+1,\qquad s_{j+1}=t_j+d_j+1 .
+\]
+Writing $x_j=2^{-t_j-1}$, $y_j=2^{-d_j}x_j$, the increment from selecting a successful stage
+is $(2^{-m}x_j-y_j)/2$. Earlier coefficients are nonpositive, the target increment is
+$y_m/2$, and later positive increments together are below $y_m/8$. The mean success bound
+$1/2$ on nonhalting inputs applies at an unconditional uniform root, not just on surviving
+histories. The resulting upper is $1/2+3y_m/8$, against an approachable $1/2+y_m/2$ on
+halting inputs and a short-history upper of $1/2$. The diagram has $2914$ roles and
+$8\cdot192+2\cdot1592+2\cdot1249=7218$ mode labels. The comparison uses the geometric mean
+of the two orientations of \eqref{eq:gate} with $t=2^{-86}$. Put
+$\alpha=\beta\log(1+u)/2914$. Choose $r$ within $\delta$ of $\alpha(1/2+7y_m/16)$.
+Increasing $k$ past a fixed onset plus $-\log y_m$ makes $\alpha y_m$ dominate $\delta$.
+
+\paragraph{The 422-mode comparison.}
+The construction in~\cite{fewmodes} instead starts with the signed tests
+of Section~\ref{sec:sB.1}. Its two routing trees give 178 roles, 422 colors
+including the role and local data, and 487 edge tags. A color determines
+the three incident tags, so they are not extra report coordinates.
+There are just $1+8\cdot422=3377$ reports including inactivity. The
+coefficient in \eqref{eq:gate} is now $t=2^{-74}$, and the two orientations
+are combined before the activity penalty. In the notation of the source,
+encode the test by an integer $a>T$, and put
+\[
+ \begin{aligned}
+ x&=2^{-a},\qquad b_a=\tfrac12+x^2/4,\qquad
+ \tau_a=2a+1+\sum_{v=a-1,\lfloor(a-1)/5\rfloor,\ldots>0}(v+1)<5a,\\
+ g_a&=2^{-2a-\tau_a-6},\qquad
+ \alpha=\beta\log(1+u)/178,\qquad \eta=1/128 .
+ \end{aligned}
+\]
+Before the failed-clause penalty, a choice of order $d$ earns
+$b_a-(2^{-d}-x)^2/4$. A wrong order costs at least $x^2/16$;
+at the right order a failed test costs at least $g_a$.
+The bound on each root is thus $b_a-g_a\mathbf1_{\{\text{failure}\}}$,
+without conditioning the soundness promise on the chosen order.
+The classical comparison in~\cite[Secs.~5--7]{fewmodes} uses the prices
+$\omega_-=\alpha(b_a-\eta g_a)$ and $\omega_+=\alpha b_a$.
+Choose $r$ dyadic within $\delta$ of their midpoint. Indeed, for $k\ge\max(a,80)$,
+\[
+ \frac{\omega_+-\omega_-}{2\delta}
+ \ge \frac{2^{(2H_0-1)k-2a-\tau_a-14}}{178}>16 .
+\]
+Here $\log(1+u)\ge u$. Thus $r-\delta\ge\omega_-+2\delta$,
+while the honest log mean on halting is at least
+$\omega_+-\delta\ge r+4\delta$ for sufficiently large $k$.
+This margin is essential: it accommodates the rational approximation
+used below without requiring an effective bound on the witness length.
+
+\paragraph{Uniformity and sparse activity.}
+Two features of \eqref{eq:switchgame} are important. First, an upper bound with a small
+additive error per \emph{ambient} site would not work. In~\cite{manymodes,fewmodes} the
+weaker comparison at $(r-2\delta,g/2)$ has log norm at most $Cnu^6$. For the stronger test,
+let $Z$ be a trial value and $A$ the expected size of the union of the two active sets under
+the law tilted by its integrand. Packing $N$ independent copies into bins gives
+\[
+   N\log Z+(\delta-2u^3)NA\le Cu^6(2NA/u^3+n).
+\]
+Indeed a position with tilted activity $p>0$ is grouped in batches of $\max(1,\lfloor
+u^3/p\rfloor)$ copies. The expected number of colliding active pairs is at most $u^3NA/2$.
+Translate each bin's two questions by independent uniform offsets for each
+copy, fixed publicly for that trial. Multiply the local weights and report
+the first locally active copy in each bin, or a dummy if none. Adjusting
+an answer by the opposite offset preserves the two exclusive-or strings
+when just one copy is occupied. Averaging over offsets restores independent
+copy laws; each product weight has mean squared norm one, so the mean
+product of the two norms is at most one. Every nonempty copy gains at
+least $\delta$ in log weight in the weak test, and collisions cost at
+most four bits per pair since the factors lie in $[1/2,2]$. Jensen's
+inequality applied to the exponential of this log ratio under the tilted
+law gives the displayed comparison.
+Sending $N$ to infinity gives $\log Z\le0$, since $u^3=o(\delta)$. A double dummy attains
+one.
+
+Second, the specified prefix can be protected without deciding an equality of computable
+reals. At each length through $T$, exclude all \emph{semantically} all-dummy pairs of maps.
+For every remaining pair seek a strict spectral bound below one, interleaving the finite
+tests over successively larger $k$. In the zero-perturbation equality cases the common
+report word is fixed; on its active sites the affine permutation description reduces the
+bound to the short-history upper. Its priced log per active site is at
+most $\alpha/2+O(u^2)-r+\delta$ in the first construction and
+$\omega_-+O(u^2)-r+\delta$ in the second. Both are strictly negative on
+a tail. All other pairs retain strict slack by continuity at fixed length.
+For fixed maps the maximum is the largest singular value of the positive
+score matrix divided by $8^n$, hence computable. This proves termination
+using the equality characterizations in~\cite{manymodes,fewmodes,erasureinput}.
+One fixed sufficiently large integer for the uniform estimates can be
+built into the search. Neither an onset for a particular prefix nor an
+eventual witness length is supplied as advice.
+
+\subsection{The channel and the exact count}\label{sec:s8.2}
+
+Idle inputs specify two three-bit questions and two carrier bits $c_i$. Active inputs
+specify the same data, both three-bit answers and \emph{one shared mode}. Let $T_i$ be the
+local record, dummy on idle and otherwise indexed by $j'=0,\ldots,8M-1$. Before erasure each
+arm receives its question and
+\[
+   G_i=c_i\oplus \Xi_i,\qquad
+   P(\Xi_i=1\mid T_i)=p_{T_i},\qquad p_*=0,\qquad
+   p_{T_i}=\tfrac14+j'/B_M
+\]
+on the active records, with $B_{422}=32768$ and $B_{7218}=64\cdot7218$.
+Put $h_T=h_2(p_T)$. Set
+\begin{equation}\label{eq:erasure}
+   \begin{gathered}
+   D_0=6H_0k=-\log\delta,\qquad j_0=2D_0+16,\qquad L=2^{j_0},\\
+   \xi=2^{-L},\qquad b=8(1-\xi),\qquad \epsilon_*=\delta^2\xi/32 .
+   \end{gathered}
+\end{equation}
+A common erasure replaces both native outputs by a single additional symbol on each arm. Its
+probability is $\xi$ on idle and $q=\widehat h/L$ on active, where
+\[
+   h=h_{T_1}+h_{T_2}+\log W_m(E)-r,\qquad
+   \widehat h\in[1/2,3]\ \text{dyadic},\quad |\widehat h-h|\le\delta/16 .
+\]
+The bounds on $p_T,W_m,r$ place $h$ strictly inside this interval. The erasure and both
+native noises are drawn independently given the input. We have $\xi<q\le4/L$ and
+$(4j_0+100)/L<\delta/16$. The rows are rational; only a finite approximation of $h$ is used.
+There are $4\cdot8^2=256$ idle inputs. The active count is $4\cdot8^4M$,
+not $4\cdot8^4 M^2$, because the encoder specifies one mode. Thus
+\begin{equation}\label{eq:counts}
+   \begin{aligned}
+   |\mathcal Y|=|\mathcal Z|&=8\cdot2+1=17,\\
+   M=422:\quad |\mathcal X|&=6\,914\,304,\quad
+   17^2|\mathcal X|=1\,998\,233\,856<2\cdot10^9,\\
+   M=7218:\quad |\mathcal X|&=118\,259\,968,\quad
+   17^2|\mathcal X|=34\,177\,130\,752 .
+   \end{aligned}
+\end{equation}
+The erasure symbol does not reveal the activity. The observed outputs contain neither the
+mode nor the uncorrupted bit alongside the noisy bit.
+
+\subsection{Charging incorrect guesses by posterior resampling}\label{sec:s8.3}
+
+Condition on a cloud cell and on the entire erasure pattern, retaining $\ell$ sites. The
+upstream distribution changes, but the native bit law conditional on a complete local record
+remains the product of its original rows. This follows from conditional independence given
+the input, not from pairwise independence of individual bits and a selection event.
+
+On one arm work conditionally on its satellite and question word. Let $R'$ be its retained
+record including carriers and $G$ its noisy bit word. Draw $\widehat R$ independently from
+the posterior given $G$ and write $\widehat T$ for the report part. The two records are
+exchangeable, and
+\[
+   I(R';G)=I(R';\widehat R)+I(R';G\mid\widehat R).
+\]
+For the last term average, by exchangeability, the divergences of $P_{G\mid R',\widehat R}$
+to the two original rows $P,Q$. For any law $D'$ on their common support their mean is
+\[
+   D\left(D'\,\middle\Vert\,\frac{\sqrt{PQ}}{\rho}\right)-\log\rho,
+   \qquad \rho=\sum_z\sqrt{P(z)Q(z)}.
+\]
+Zero-overlap pairs have posterior probability zero. The affinity $\rho$ factors for the
+original product rows. Distinct reports have total variation at least $2^{-25}$ even if the
+carrier changes: the active grid spacing is $1/B_M$, the active probabilities
+are in $[1/4,3/8)$, and reflection puts them on the other
+side of $1/2$. Since ${\mathrm{TV}}^2\le2(1-\rho)$, a changed site has affinity at most
+$\chi=1-2^{-51}=1-32g$. We obtain, in each context,
+\begin{equation}\label{eq:posterior}
+   H(G)\ge\mathbb E\sum h_T+I(R';\widehat T)
+               -\log\chi\,\mathbb E d_{\mathrm{site}}(T,\widehat T).
+\end{equation}
+Realize the two induced posterior report kernels with independent randomness given their
+actual records and local contexts. This preserves the charges in \eqref{eq:posterior}. The
+true factor at a site is $1$ on idle and $2^{-(r-\delta)}W_m$ on active. Multiplied by
+$\chi$ for each changed report, it is at most the guessed factor $D_{r-\delta,g}$. For no
+change this is equality; for one or more changes use
+\[
+   (1+e_0)(1+g/8)(1-32g)<(1-e_0)(1-g/16)(1-g).
+\]
+This includes inconsistent guesses of the schedule.
+
+For $A_i=(Q_i,\widehat T_i)$ and $B_i=I(R'_i;\widehat T_i\mid U_i,Q_i)$,
+\[
+   I(A_1;A_2)\le I(U;V)+\sum_i[H(Q_i\mid U_i)+B_i].
+\]
+Enlarge the two records by their satellites, expand the resulting mutual information, and
+condition the subtracted joint entropy further on the actual inputs. The remaining two
+kernel entropies add by the independent generation just described. Now expand \eqref{eq:phi}
+with uniform references on the retained native symbols. The positive bit entropies are
+bounded by their widths, and \eqref{eq:posterior} provides the negative ones. Adding back
+$h+\delta$ at retained active sites cancels the row entropies. What remains is bounded by
+\[
+   5\ell+\tfrac12\sum_iH(Q_i)-I(A_1;A_2)
+         +\mathbb E\log D_{r-\delta,g}^{[\ell]}
+\]
+on the guessed records. This is $2\ell$ plus the left side of \eqref{eq:logsum} with equal
+weights and $d_i=8^\ell$. Therefore
+\begin{equation}\label{eq:retained}
+   \Phi+\mathbb E\sum_{\text{retained active}}(h+\delta)
+         \le 8\ell+\log\nu_\ell(D_{r-\delta,g}).
+\end{equation}
+\subsection{Restoring the erasures and the cloud}\label{sec:s8.4}
+
+Let $C$ denote the common erasure word in this paragraph. The private informations
+attributable to $C$, together with the change in the satellite penalty, equal $I(U,V;C\mid
+K_0)$:
+\[
+   \sum_i I(U_i;C\mid K_0)-I(U;V\mid K_0)+I(U;V\mid K_0,C)=I(U,V;C\mid K_0).
+\]
+The cloud contributes $I(K_0;C)$ plus at most the mean residual cloud information. Use
+\eqref{eq:mix} with the same retained reference for all cells at a given $C$. The full
+objective is at most
+\[
+   I(K_0,U,V;C)+\mathbb E_{K_0,C}\Phi .
+\]
+The first term is bounded by the expected sum of erasure-row divergences to the idle law,
+zero on idle and at most $\widehat h+2\xi$ on active. Thus the common observation is counted
+once, not twice. At protected lengths \eqref{eq:switchgame} applies to every retained
+sublength in \eqref{eq:retained}, with the empty case trivial. Expected retained length is
+at most $n(1-\xi)$. The net excess per active site is bounded above by
+\[
+   \delta/16+2\xi+12/L-(1-4/L)\delta<0 .
+\]
+This is uniform even for arbitrarily rare activity. Consequently $\Sigma_n\le nb$. Independent
+uniform idle questions and carriers lose exactly four bits on each erased arm and attain
+$nb$.
+
+\subsection{A computable positive excess}\label{sec:s8.5}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small}]
+On the witness in \eqref{eq:switchgame} reweight uniform question pairs by $\mathcal W/Z$,
+where $Z=\mathbb E_{\mathrm{unif}}\mathcal W$. Take the questions and independent fair
+carriers for the two satellites. Before erasure their private score is
+\[
+   H(Q_1,Q_2)+2\ell-\mathbb E\sum(h_{T_1}+h_{T_2}),\qquad
+   H(Q_1,Q_2)+\mathbb E\log\mathcal W=6\ell+\log Z .
+\]
+The dependence charge is $I(Q_1;Q_2)$, not zero. Supplying the erased native letters costs
+at most eight bits per erased site, since their locations are observed. The active
+erasure-word divergence from the idle law is at least
+$\mathbb E\sum\widehat h-\ell h_2(4/L)$ by the cross-entropy identity.
+The erasure, rounding and entropy losses per use are at most
+$[32+4(j_0+2)]/L+\delta/16<\delta$. With \eqref{eq:erasure} the private score plus that divergence,
+per use, is at least
+\[
+   8+\ell^{-1}\log Z-r-\delta\ge b+2\delta .
+\]
+Apply \eqref{eq:rare} with $\tau=\delta\xi/16$. The gain exceeds $\tau\delta/2=\epsilon_*$,
+irrespective of the length of the witness. Thus \eqref{eq:fixed} holds. A single numerical
+query with error at most $\epsilon_*/8$ separates the branches by comparison
+to $b+\epsilon_*/2$. For any fixed $j$ take $T\ge j$; equality to
+$\Sigma_j/j=b$ is equivalent to nonhalting. Proposition~\ref{prop:effective}
+and Corollary~\ref{cor:fixed-level} give the matching upper
+classification.
+\end{proof}
+
+The fixed-shape numerical conclusions in Theorems~\ref{thm:history} and~\ref{thm:small} also
+exclude a uniform region evaluator to requested accuracy on the respective shape, by the
+same sum-of-coordinates argument as in Theorem~\ref{thm:absolute}. The volumes in
+\eqref{eq:meshcount} and \eqref{eq:counts} count Cartesian table entries, \emph{not} bits of
+a rational description.
+
+\section{How much can a fixed block length guarantee?}\label{sec:ratio}
+
+The negative results concern accuracy. They do not mean that a short
+code description is useless. The following sharp bound~\cite{threequarters}
+also explains why the relative obstruction in Theorem~\ref{thm:positive}
+cannot be extended to arbitrary constant fractions.
+
+\begin{theorem}[Sharp three-quarter law]\label{thm:ratio}
+For a two-receiver channel and $R\in\mathcal C$ with $s=R_1+R_2>0$,
+\[
+ \left(1-\frac{R_1R_2}{s^2}\right)R\in\mathcal M_1.
+\]
+For every fixed integer $k\ge1$,
+\begin{equation}\label{eq:ratio}
+ \inf_{W:\ C_\Sigma(W)>0}\frac{\Sigma_k(W)}{kC_\Sigma(W)}=\frac34 .
+\end{equation}
+The infimum is unchanged if all rows must be strictly positive and
+rational. No finite channel of positive sum capacity attains it.
+\end{theorem}
+
+\subsection{The two directed converses have the same input law}
+
+Let $p$ be a common input law and write $y=I_p(X;Y)$, $z=I_p(X;Z)$.
+The private UV outer region $\UV$ is the closed convex hull of the
+nonnegative pairs satisfying, for some $(A,B)-X-(Y,Z)$,
+\begin{equation}\label{eq:uv}
+ \begin{aligned}
+ R_1&\le I(A;Y),&s&\le d_1=I(A;Y)+I(X;Z\mid A),\\
+ R_2&\le I(B;Z),&s&\le d_2=I(B;Z)+I(X;Y\mid B).
+ \end{aligned}
+\end{equation}
+In particular, every achievable pair satisfies these inequalities for
+one prior~\cite{outer07,outernote}. To see this, the error bound used in
+Proposition~\ref{prop:regular} and independence of the messages give
+\[
+ ns\le I(M_1;Y^n)+I(X^n;Z^n\mid M_1)+o(n).
+\]
+Telescope the difference $H(Z^n\mid M_1)-H(Y^n\mid M_1)$ by replacing
+one symbol at a time. With $A_i'=(M_1,Y^{i-1},Z_{i+1}^n)$ the difference
+is $\sum_i[H(Z_i\mid A_i')-H(Y_i\mid A_i')]$. Subadditivity of
+$H(Y^n)$ and memorylessness of $Z^n$ given the input give the first
+sum bound averaged over $i$. The same auxiliary bounds the individual
+rate since $I(M_1;Y^n)\le\sum_i I(A_i';Y_i)$. Interchange the receivers
+for the other direction. Include a uniform position in each auxiliary;
+both now have the time-averaged input law. Conditional input laws in
+each direction need preserve only their mean and two mean output
+entropies, so finite support reduction as in
+Proposition~\ref{prop:effective} permits passage to the limit. The two
+splits can be coupled independently given $X$.
+
+\begin{proof}[Proof of the guarantee in Theorem~\ref{thm:ratio}]
+With probability $t$ take $A$ as the cloud and $X$ as the satellite for
+$Z$; otherwise use $B$ and a satellite $X$ for $Y$. The unused satellite
+is constant. Include the branch in the cloud; by the common prior, the
+branch alone reveals nothing about either output. The two expressions
+whose minimum is taken in \eqref{eq:marton} are precisely
+\[
+ t d_1+(1-t)y,\qquad t z+(1-t)d_2.
+\]
+Since $y\ge R_1$ and $z\ge R_2$, the losses relative to $s$ are at most
+$(1-t)R_2$ and $tR_1$. At $t=R_2/s$ this gives
+\begin{equation}\label{eq:ray}
+ \Sigma_1\ge s-R_1R_2/s=s\left[\tfrac34+(R_1/s-\tfrac12)^2\right].
+\end{equation}
+The individual caps of this same law are $tI(A;Y)+(1-t)y\ge R_1$
+and $tz+(1-t)I(B;Z)\ge R_2$. Thus the stated scaled pair is feasible,
+not merely a sum of that size. Independent concatenation gives
+$\Sigma_k/k\ge\Sigma_1$.
+\end{proof}
+
+\subsection{Why a finite channel cannot attain equality}
+
+\begin{proof}[Proof of strictness in Theorem~\ref{thm:ratio}]
+Suppose $\Sigma_1=3C_\Sigma/4$ with $C_\Sigma>0$. Take codes approaching a
+sum-maximizing pair and pass to a convergent subsequence of average
+input laws. By \eqref{eq:ray} both rates are $C_\Sigma/2$. At the
+limiting prior $y=z=C_\Sigma/2$: if $y>C_\Sigma/2$, at $t=1/2$ the first
+branch is strictly above $3C_\Sigma/4$. Decreasing $t$ slightly keeps it
+strict and makes the lower bound $tC_\Sigma/2+(1-t)C_\Sigma$ for the
+second branch strict too. The other case follows by interchange.
+
+At site $i$ let $S_i$ and $D_i$ index the distinct marginal transition
+rows of $Y$ and $Z$ used by the encoder. Then
+\[
+ I(S^n;Y^n\mid M_1)=I(X^n;Y^n)-I(M_1;Y^n)=o(n)
+\]
+by concavity at the average prior and reliability. The same holds for
+$D^n,Z^n,M_2$. Moreover
+\[
+ I(S^n;Y^n\mid M_1)\ge
+ \sum_i I(S_i;Y_i\mid M_1,S^{i-1}):
+\]
+the row history generates the noisy history using independent randomness.
+On the compact set of priors on distinct rows with entropy at least
+$\epsilon>0$, the corresponding mutual information has a strictly
+positive minimum if the set is nonempty: equality to zero would require
+all occupied rows to coincide. Therefore the fraction of conditional
+priors with entropy at least $\epsilon$ tends to zero. Bounding the
+remaining entropies by $\epsilon$ and then sending $\epsilon$ to zero
+gives $H(S^n\mid M_1)=o(n)$ and likewise $H(D^n\mid M_2)=o(n)$.
+Independence of $M_1,M_2$ implies $I(S^n;D^n)=o(n)$.
+
+This does not imply small dependence at every site. Start with $B$
+constant and, while $I(S_i;D_i\mid B)>\epsilon$ for some $i$, append
+$(S_i,D_i)$ to $B$. The chain rule decreases $I(S^n;D^n\mid B)$ by
+at least that amount: in the two words expand first the selected
+coordinates and then the others. At fixed $\epsilon$ only $o(n)$ pairs
+can be appended, so $H(B)=o(n)$. Giving $B$ to the decoders and using
+memorylessness yields
+\[
+ nC_\Sigma\le\sum_i[I(S_i;Y_i\mid B)+I(D_i;Z_i\mid B)]+o(n).
+\]
+For each site and value of $B$ use the row indices as satellites and
+sample the input from its conditional law. The mean dependence cost
+at each site is at most $\epsilon$. Since $\Sigma_1$ dominates the average
+of all these constant-cloud scores, $\Sigma_1\ge C_\Sigma-\epsilon$.
+Letting $\epsilon\downarrow0$ contradicts the assumed equality.
+\end{proof}
+
+\subsection{A family approaching the bound}
+
+We give the symmetric construction from~\cite[Secs.~IV--V]{threequarters}.
+An input is an edge of a graph with many edges globally but few on
+small vertex sets. Long repetitions let each receiver identify its end
+of the edge. A one-use distribution can instead be reduced, at bounded
+information cost, to distributions on small subgraphs.
+
+For an integer $m\ge32$ set
+\[
+ \begin{gathered}
+ h=m^2,\qquad d=m^6,\qquad N=2^d,\qquad \kappa=2m,\\
+ T_0=2^{h(2h+1)},\qquad L=2^h T_0 h^2,\qquad s_0=2L^2.
+ \end{gathered}
+\]
+There is a simple bipartite graph on two parts of $N$ vertices with
+exactly $2^{2d-d/m-1}$ edges and at most $\kappa u$ edges on any
+$u\le s_0$ vertices. Indeed include each edge independently with
+probability $2^{-d/m}$. The expected number of choices of a set of
+$u\le s_0$ vertices and $\kappa u$ distinct edges within it is at most
+\[
+ \sum_{u=1}^{s_0}\big(2^{d+1}u^{2\kappa}2^{-\kappa d/m}\big)^u
+ \le\sum_{u\ge1}2^{-4u}=1/15,
+\]
+since $\log s_0\le5h^2$ and $1+2\kappa\log s_0-d\le-4$.
+The edge count has mean $\mu=2^{2d-d/m}$ and variance at most $\mu$,
+so it falls below $\mu/2$ with probability at most $4/\mu$. Trim
+surplus edges from a successful graph. Finite search would suffice.
+
+For the channel $V$ identify each vertex with a field element in
+$\mathbb F_{2^d}$. On each arm draw a fresh uniform field element $a$
+and output it along with the first $h$ binary coordinates of $ax_j$,
+where $x_j$ is the endpoint on that arm. Independently replace the
+bin, but not its seed, by a uniform bin with probability $\xi=h^{-2}$.
+All rows are strictly positive and rational. For $0<p\le1$ rational,
+let $V_p$ additionally erase each arm independently with probability
+$1-p$; omit unused erasure symbols. Write $C_i(V)=\max I(X;Y_i)$
+for the single-user capacities, both at most $h$.
+
+\begin{lemma}[Resolving endpoints]\label{lem:resolve}
+If $n=h^2/p$ is integral, then
+\[
+ C_\Sigma(V_p)\ge p(2h-h/m-6-3/h^2).
+\]
+\end{lemma}
+\begin{proof}
+Repeat one uniform edge $n$ times with its endpoints as the two
+satellites. Subtracting dependence once gives the score
+$\log|\mathcal X|-\sum_i H(X_i\mid Y_i^n)$, where $X_i$ denotes the
+endpoint on side $i$. For two distinct vertices the bin collision
+probability is $2^{-h}$ since multiplication by their difference
+permutes the field. With $j$ retained clean observations the mean list
+size is at most $1+2^{d-hj}$. Thus in the absence of replacement each
+conditional entropy is at most
+\[
+ 1+h\,\mathbb E(h^2-j)_+\le1+h^2 ,
+\]
+using $d=h^3$, $\mathbb E j=h^2$ and $\operatorname{Var}j\le h^2$.
+Restoring the flags and original bins where replacements occurred
+costs at most $np[h_2(\xi)+\xi h]\le2np$ per arm. Substitution of
+$\log|\mathcal X|=2d-d/m-1$ and division by $n$ give the claim.
+\end{proof}
+
+\begin{lemma}[The one-use cost of local sparsity]\label{lem:sparse}
+For the same graphs,
+\[
+ \Sigma_1(V)\le \tfrac32h+\lceil\log(8m)\rceil+8 .
+\]
+\end{lemma}
+\begin{proof}
+Remove replacement for an upper bound, denoting the clean observations
+by $Y_1^0,Y_2^0$. For a vertex law $P$ and clean bin function $g$
+specified by its random seed, put
+\[
+ a(P)=H(g(X)\mid g),\qquad
+ J_h(P)=\sum_{x:P(x)>0}P(x)\min\{\log(1/P(x)),h\}.
+\]
+Then $J_h(P)-1\le a(P)\le J_h(P)+1$. Given $x$, expected bin mass
+is at most $P(x)+2^{-h}$, proving the lower bound by convexity of
+minus log. For the upper bound expose the identity of a vertex of mass
+at least $2^{-h}$ or a single flag for the rest. If the flag has
+probability $w$, the remaining bin costs at most $wh$ and the extra
+flag term is $w\log(1/w)<1$. Under a deterministic coarsening of
+the vertex, $J_h$ cannot increase. Hence, if endpoint 1 determines
+endpoint 2, its information dominates that of endpoint 2 up to two
+bits, at every prior including a conditional one.
+
+Bound the common minimum by its arithmetic mean. The two root
+informations about the input contribute at most $h$ in this average.
+Inside a cell let $a_i=I(X;Y_i^0)$, $u_i=I(U_i;Y_i^0)$, and put
+\[
+ F=u_1+u_2-I(U;V),\qquad G=F-(a_1+a_2)/2 .
+\]
+The remaining term is the average of $G$. First suppose at most
+$s_0$ vertices occur. Every subgraph has a vertex of degree at most
+$2\kappa$; remove one repeatedly, orienting surviving incident edges
+outward at removal. The tail side and the outgoing slot of an edge
+give a tag $D$ of at most $4\kappa$ values. Within a tag the tail
+determines the head. If the tail is on side 1, suppressing this
+conditioning, we have
+\[
+ F\le I(U;Y_1^0)+I(X;Y_2^0\mid U)
+ \le I(U;Y_1^0)+I(X;Y_1^0\mid U)+2=a_1+2 .
+\]
+The first inequality follows from $I(V;Y_2^0)-I(U;V)\le I(V;Y_2^0\mid U)$.
+Thus $G\le h/2+2$ in the tag, also with the sides interchanged.
+Revealing the tag costs at most $H(D)$ in $F$ since
+\[
+ \sum_i I(U_i;D)-I(U;V)=I(U,V;D)-I(U;V\mid D).
+\]
+The unconditional $a_i$ dominate their conditional means. The desired
+small-subgraph bound on $G$ is therefore $h/2+2+\lceil\log(8m)\rceil$.
+
+For arbitrary support put $b=I(U;V)$. If $b>2h$ then $G\le0$.
+Otherwise draw two independent lists of $L$ independent samples
+from the respective satellite marginals. For each pair of indices
+draw one input from its conditional law given the two list entries,
+independently given the lists, using an arbitrary edge on null pairs.
+Call the lists and array the book $B$. Under this reference law choose
+two independent uniform indices $I_1,I_2$. Reweight the law by
+\[
+ w(u,v)=\frac{P_{UV}(u,v)}{P_U(u)P_V(v)}
+\]
+at their entries. The selected triple now has the original law, and
+relative entropy from the reference is $b$. The chain rule gives
+$I(I_1;I_2\mid B)\le b$ under the new law, since divergence of a
+joint distribution from a product dominates mutual information.
+Moreover $u_i\le I(I_i;Y_i^0\mid B)+I(B;Y_i^0)$, and the $a_i$
+dominate their book-conditional means. Each book uses at most $2L^2$
+vertices. It remains to bound the two costs $I(B;Y_i^0)$.
+
+For a fixed seed and a bin of original probability $q$, the joint mass
+of book and bin relative to the reference book law is
+$L^{-2}\sum w\,\mathbf{1}_{\mathrm{bin}}$ over the array, of mean $q$.
+Truncate at $w\le T_0$. The removed mean summed over bins is at most
+$(b+1)/\log T_0$, because the negative part of the reweighted mean
+of $\log w$ is below one bit. Disjoint-index entries are independent;
+at most a fraction $2/L$ of ordered pairs share an index and each
+overlapping truncated product has mean at most $T_0q$. The variance
+of the truncated average is thus at most $2T_0q/L$. Summing the
+absolute deviations using Cauchy--Schwarz and restoring the removed
+mass bounds total variation from the reference book times the original
+bin law by
+\[
+ \delta\le\frac{b+1}{\log T_0}+\tfrac12\sqrt{2^h\,2T_0/L}\le 2/h .
+\]
+Average over the seed. The marginal seed and bin law is unchanged
+and the seed is independent of the book. At distance $\delta$ two
+conditional entropies of a $2^h$-valued variable differ by at most
+$\delta h+h_2(\delta)$: decompose the laws into their common part and
+residuals and condition on the mixture flag. Applying this to the bin
+given book and seed gives $I(B;Y_i^0)\le3$. Adding these six bits
+and the root contribution to the small-subgraph bound proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of sharpness in Theorem~\ref{thm:ratio}]
+For any two-receiver $V$ and $c=p(1-p)^{k-1}$,
+\begin{equation}\label{eq:thin}
+ \Sigma_k(V_p)/k\le c\Sigma_1(V)+(p-c)[C_1(V)+C_2(V)] .
+\end{equation}
+Indeed in each branch of the minimum combine the cloud with its own
+satellite, leaving two nonnegative information terms and the same
+conditional dependence penalty. Condition each information on that
+arm's erasure pattern. A specified singleton has probability $c$.
+For a pattern with $j\ge2$ retained sites each term costs at most
+$jC_i(V)$ by memorylessness, also conditionally; the expected number
+of sites in such patterns is $k(p-c)$. For all singleton terms choose
+a uniform position $J$, take $(K_0,J)$ as a one-use cloud, retain the
+satellites and feed in $X_J$. The two branches of this one trial
+dominate the respective singleton averages, since the cloud may also
+convey information about the position. Its conditional penalty is the
+original one; multiplying by $kc\le1$ only reduces that debit. Taking
+the minimum proves \eqref{eq:thin}.
+
+Use the graph channel with $p=1/(km)$. By Lemma~\ref{lem:resolve},
+$C_\Sigma(V_p)\ge p(2h-o(h))$, whereas
+Lemma~\ref{lem:sparse} and \eqref{eq:thin} give
+$\Sigma_k(V_p)/k\le p(3h/2+o(h))$ since $1-c/p\le(k-1)p<1/m$.
+Let $m\to\infty$ at fixed $k$. These finite positive rational channels
+give the reverse inequality in \eqref{eq:ratio}. For a fixed channel,
+in contrast, \eqref{eq:regular} gives convergence to the full sum.
+\end{proof}
+
+\section{Small input alphabets}\label{sec:small-input}
+
+The witnesses of Section~\ref{sec:ratio} use very large alphabets.
+Strict failure of the one-use sum, as distinct from an undecidability
+result, already occurs with three input symbols. With only two input
+symbols the known bounds have a different character.
+
+\subsection{A ternary input and two binary outputs}
+
+\begin{theorem}[Two uses of the same channel, {\cite[Thm.~1]{ternary}}]
+\label{thm:ternary}
+Take the two marginal matrices, in input order $0,1,2$,
+\[
+ W_Y=\frac1{24}\begin{pmatrix}1&23\\22&2\\22&2\end{pmatrix},
+ \qquad
+ W_Z=\frac1{24}\begin{pmatrix}3&21\\14&10\\24&0\end{pmatrix}.
+\]
+Their product coupling is one realization. Then
+\begin{equation}\label{eq:d24}
+ \begin{gathered}
+ \Sigma_1\le0.76084627644082476<0.76086886700616575\le \Sigma_2/2,\\
+ C_\Sigma-\Sigma_1\ \ge\ \Sigma_2/2-\Sigma_1\ \ge\ 0.00002259056534100 .
+ \end{gathered}
+\end{equation}
+\end{theorem}
+
+We give the reduction to the finite interval certificate, including
+the full block witness. The upper bound must optimize over \emph{all}
+priors, clouds and stochastic encoders. A comparison of two optimized
+lower bounds would not prove \eqref{eq:d24}.
+
+\begin{lemma}[Affine-price support reduction]\label{lem:agn}
+On an $m$-input channel, for any real vector $a$ and $0\le\alpha\le1$,
+the maximum over a single cell of
+\[
+ G=J-\alpha H(Y)-(1-\alpha)H(Z)+a\cdot P_X
+\]
+is attained by $X=f(U,V)$ with
+$|\supp U|+|\supp V|\le m+1$.
+\end{lemma}
+\begin{proof}
+We use the matched variations of~\cite{agn2019,ternary}. At fixed
+$P_{UV}$ the output-dependent terms are
+\[
+ (1-\alpha)I(U;Y)-\alpha H(Y\mid U)
+   +\alpha I(V;Z)-(1-\alpha)H(Z\mid V).
+\]
+These are convex in the encoder by log-sum and entropy concavity;
+the price is affine. A stochastic encoder is a mixture of deterministic
+tables (sample every entry independently), one of which does no worse.
+First cap the two satellite sizes by arbitrary finite integers.
+Compactness gives a maximizer, chosen with as few occupied rows and
+columns as possible. Let their counts be $s,t$.
+
+For $0<\alpha<1$, if $s+t>m+1$ choose nonzero paired variations
+$(d_u,e_v)$ centered under their respective marginals with
+\[
+ \sum_u P(u,x)d_u=\sum_v P(v,x)e_v\qquad\text{for all }x.
+\]
+The centered space has dimension $s+t-2$, and the equations have rank
+at most $m-1$ since their sum vanishes. Multiply the masses on one
+path by $1+\tau d_u$, on the other by $1+\tau e_v$. The common
+feasibility interval contains zero in its interior and has finite
+endpoints, where some row or column disappears on at least one path.
+Both paths give the same input law $q(\tau)$ and hence the same
+$D_0=H(Y)-H(Z)$. Expand their objectives as
+\[
+ \begin{aligned}
+ G_r&=(1-\alpha)D_0-H(Y\mid U)+H(V\mid U)-H(V\mid Z)+a\cdot q,\\
+ G_c&=-\alpha D_0-H(Z\mid V)+H(U\mid V)-H(U\mid Y)+a\cdot q .
+ \end{aligned}
+\]
+In the row expression the terms conditioned on $U$ are affine, and
+in the column expression those conditioned on $V$ are affine. The
+remaining negative conditional entropies are convex. Thus
+$\alpha G_r+(1-\alpha)G_c$ is convex by cancellation of $D_0$.
+It attains the original maximum at zero and cannot exceed it at
+either endpoint. Both paths must therefore maximize at both endpoints,
+contradicting minimal support. This works for every pair of initial
+caps, and the reduced collection has finitely many compact simplexes.
+The endpoint prices follow by uniform continuity in $\alpha$, since
+the output entropies are bounded independently of the auxiliaries.
+\end{proof}
+
+\begin{table}[tbp]
+\centering\small
+\caption{The two-use law for Theorem~\ref{thm:ternary}. In each row
+the words $x_1x_2$ correspond in order to $v=0,1,\ldots$.
+Divide each count by $10^{16}$ to obtain a joint probability of
+$(K_0,U,V,X^2)$. Blanks and all omitted cells have mass zero.}
+\label{tab:d24}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}cc l rrrr@{}}
+\toprule
+$k_0$ & $u$ & Words & $v=0$ & $v=1$ & $v=2$ & $v=3$\\
+\midrule
+0&0&00 02 20&17741756637822&86468124441485&86468139078705&\\
+ &1&11 12 21&2169622526157&37447084404116&37447113437878&\\
+\addlinespace
+1&0&00&260736012884983&&&\\
+ &1&01&71871138870133&&&\\
+ &2&10&71871138870133&&&\\
+ &3&11&19811074601223&&&\\
+\addlinespace
+2&0&00 02&342283336591242&62834359679471&&\\
+ &1&01 02&211964153183761&289824804351930&&\\
+ &2&10 12&94349426244902&17320112171583&&\\
+ &3&11 12&58427314740294&79889381336729&&\\
+\addlinespace
+3&0&00 20&342283337385063&62834359825196&&\\
+ &1&01 21&94349426463717&17320112211751&&\\
+ &2&10 20&211964153675347&289824805024090&&\\
+ &3&11 21&58427314875798&79889381522008&&\\
+\addlinespace
+4&0&00 02 20 22&996284398398506&182892024062440&182892024062440&33574240969170\\
+ &1&01 02 21 22&616964240619527&843593304074732&113258662809971&154861891961531\\
+ &2&10 12 20 22&616964240619527&113258662809971&843593304074732&154861891961531\\
+ &3&11 12 21 22&382064473573109&522407962100796&522407962100796&714303730765704\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The finite comparison.}
+For \eqref{eq:phi} take $\lambda=(\alpha,1-\alpha)$ and
+$\pi_A=q^* W_A$ for $A=Y,Z$, where
+\[
+ \alpha=733859125410563226568506\,2^{-80},\quad
+ q^*=\frac1{10^{32}}\begin{pmatrix}
+ 44200202924798209324307703151038\\
+ 22842549116262522510204612302959\\
+ 32957247958939268165487684546003
+ \end{pmatrix}^{\!\mathsf t}.
+\]
+These are references, not constraints on the optimizing prior.
+Put $a_x=-\sum_A\lambda_A\sum_o W_A(o\mid x)\log\pi_A(o)$.
+Then $\Phi_\lambda=G$ in Lemma~\ref{lem:agn}. For three inputs
+only the two unilateral choices and $2\times2$ tables are needed.
+On a unilateral branch take the nonconstant satellite equal to $X$
+by data processing. A table depending on one satellite alone is also
+dominated by that unilateral branch, since the other output information
+is at most the dependence charge. Of the $3^4$ bilateral tables,
+$9+9-3=15$ depend on at most one label. Under row and column flips
+the other 66 give $(66+6)/4=18$ orbits: only the joint flip can fix
+one, and it fixes precisely the six arrays $(a,b,b,a)$ with $a\ne b$.
+In row-major ternary notation the representatives are
+\[
+ 1,2,5,11,12,13,14,15,16,17,22,23,24,25,26,41,52,53 .
+\]
+
+\begin{inputthm}[Finite interval cover, {\cite[Secs.~4--6 and App.~B]{ternary}}]
+\label{input:cover}
+With the preceding references the two unilateral simplexes and the
+18 full four-mass simplexes satisfy
+\begin{equation}\label{eq:cover}
+ G\le 0.760846276440824748.
+\end{equation}
+The row and column calculation for case D24 covers 863\,144 subdivision
+nodes in each of the 80-bit fixed-point and 256-bit directed-rounding
+implementations. The separate interpolation calculation certifies the
+gap in \eqref{eq:d24} independently.
+\end{inputthm}
+
+For clarity, the finite test in Input~\ref{input:cover} concerns
+functions of at most four masses, not information-theoretic optimization
+over unbounded auxiliary sets. On a bilateral table the function is
+\[
+ a\cdot q+(1-\alpha)H(Y)+\alpha H(Z)+H(U,V)-H(U,Y)-H(V,Z).
+\]
+On the unilateral branch for $A$ replace $J$ by $I(X;A)$.
+Each expression is linear plus terms $w h(c\cdot p)$ in the
+cell masses $p$, where $h(x)=-x\log x$. To describe the certificate
+rules, bisect a simplex edge and replace each endpoint in turn by
+the midpoint. These children cover the parent by comparing the two
+barycentric coefficients. Positive entropy terms admit tangent upper
+bounds at any positive argument; convex negative terms admit affine
+upper bounds by vertex interpolation. For a row of total mass $s$ with
+entries $p_i$ and output rows $A_i$, one may use the sharper bound
+\[
+ s[H(p/s)-H((p/s)A)]
+ \le\sum_i p_i\left[-\log v_i+\sum_o A_i(o)\log(vA)_o\right]
+\]
+for any positive reference row $v$ of total one. The difference is
+$s[D(p/s\Vert v)-D((p/s)A\Vert vA)]\ge0$; zero rows cost zero.
+This treats $H(U,V)-H(U,Y)$ together. The column version instead
+groups $H(U,V)-H(V,Z)$. An affine upper need only pass at the vertices.
+
+Near a stationary point eliminate one mass; with $d$ the resulting
+gradient of $c\cdot p$, each term contributes $wdd^{\mathsf t}/(c\cdot p)$
+to $-(\ln2)\nabla^2G$. Using the upper denominator for positive
+$w$ and the lower for negative $w$ bounds this matrix from below.
+A positive semidefinite lower bound licenses a tangent plane throughout
+the box, not an assumption of global concavity. On unilateral edges
+the same test is one-dimensional; an adjacent collar can be removed
+only with a nonpositive upper derivative into it. For a vanishing
+row, write its mass as $\mu$ and its conditional law as $p'$. Bound
+the mixed marginal output entropies by cross-entropies against the
+old row. In the negative joint entropy use the old conditional law
+for the old portion (nonnegativity of divergence) and an upper
+bound on each mixed atom for the new portion. This leaves the old
+edge bound times $1-\mu$ plus $\mu$ times an affine function of $p'$
+and the difference $H(p')-H(p'A)$. The preceding row inequality bounds
+the latter for \emph{every} new proportion. This is why the cover
+includes the singular faces. A box failing an upper test must be
+subdivided, not accepted by sampling. The numerical part invoked in
+\eqref{eq:cover} is the exhaustive set of these finite checks.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ternary}]
+The cell bound \eqref{eq:phi}, Lemma~\ref{lem:agn} and
+Input~\ref{input:cover} give the one-use upper, with no restriction
+on cloud cardinality. For the other direction Table~\ref{tab:d24}
+has total count $10^{16}$. Multiply each cell mass by
+$W_A(o_1\mid x_1)W_A(o_2\mid x_2)$ to form the marginal tables. By
+the chain rule the $Y$ branch of \eqref{eq:marton} is
+\[
+ H(K_0,U,V)+H(Y^2)+H(K_0,Z^2)-H(K_0,U,Y^2)-H(K_0,V,Z^2).
+\]
+For the other branch replace $H(Y^2)+H(K_0,Z^2)$ by
+$H(K_0,Y^2)+H(Z^2)$. Dividing by two, the respective values lie in
+\[
+ \begin{aligned}
+ &[0.760868867006165834,\ 0.760868867006165835],\\
+ &[0.760868867006165757,\ 0.760868867006165758].
+ \end{aligned}
+\]
+One direct interval evaluation factors powers of two out of each
+positive argument, uses $v=(x-1)/(x+1)$ for $1\le x\le2$, and bounds
+\[
+ 0\le\ln x-2\sum_{j=0}^{39}\frac{v^{2j+1}}{2j+1}
+ \le\frac{2v^{81}}{81(1-v^2)} .
+\]
+Integrating the geometric remainder gives the inequality; use the same
+interval for $\ln2$ and omit zero masses. The smaller lower endpoint
+minus \eqref{eq:cover} exceeds $0.00002259056534100$. In particular
+the last digit does not follow by subtracting the shortened decimals
+in \eqref{eq:d24}. Apply \eqref{eq:regular} to conclude.
+\end{proof}
+
+\begin{remark}
+If either output is constant, only the other receiver can have positive
+rate, and its point-to-point capacity is already attained with one
+satellite. Thus the two output sizes are minimal. The argument neither
+proves minimality of the input size nor computes $\Sigma_2$ or $C_\Sigma$
+exactly.
+\end{remark}
+
+\subsection{Binary inputs: separating two optimizations}\label{sec:binary}
+
+Let $p=P(X=1)$, $y(p)=I_p(X;Y)$, $z(p)=I_p(X;Z)$ and $d=y-z$.
+Write $(\cav f)(q)=\max_{\mathbb E P=q}\mathbb E f(P)$ for the least
+concave majorant on $[0,1]$. A supporting chord needs at most two
+posteriors. The prior is free unless specified.
+
+\begin{lemma}[One common split]\label{lem:binary}
+At a binary input,
+\begin{equation}\label{eq:binary}
+ \begin{aligned}
+ \Sigma_1
+ &=\max_{\pi}\min\{y(q)+\mathbb E_\pi(-d)_+,\ z(q)+\mathbb E_\pi d_+\}\\
+ &=\min_{0\le\lambda\le1}\max_{0\le q\le1}
+ \{\lambda y(q)+(1-\lambda)z(q)+(\cav g_\lambda)(q)\},
+ \end{aligned}
+\end{equation}
+where $\pi$ is a distribution of posterior priors $P$ with mean $q$,
+$x_+=\max(x,0)$ and $g_\lambda=\max\{(1-\lambda)d,-\lambda d\}$.
+\end{lemma}
+\begin{proof}
+The binary satellite inequality~\cite{binarysatellite} gives
+$J\le\max\{y(p),z(p)\}$ at every prior. Equality is attained with
+one satellite $X$ and the other constant. Choosing the better owner
+at each posterior and adding the cloud information gives the first
+formula. Both entries in the minimum are concave in $\pi$, including
+the dependence on its mean. The downward hull of attainable pairs
+of lower bounds on the two entries is therefore convex. It is closed
+by compactness of the convex hull of the curve
+$(p,(-d(p))_+,d(p)_+)$. If a diagonal point lies above this hull, a
+separating normal must be nonnegative, and can be normalized to
+$(\lambda,1-\lambda)$. Taking the best diagonal point therefore
+amounts to minimizing the maximum weighted payoff. Maximizing first
+at a fixed mean gives the second line.
+\end{proof}
+
+The directional bounds in \eqref{eq:uv} instead allow \emph{different}
+splits to optimize $F_Y=y+\cav(z-y)$ and $F_Z=z+\cav(y-z)$.
+An excess of $\min(F_Y,F_Z)$ over the first line of \eqref{eq:binary}
+at a prior is not an achievable improvement. Nor does the binary
+satellite inequality apply to the $2^n$-letter input at level $n$.
+
+\subsection{A uniform comparison for arbitrary finite outputs}
+
+We specify the numerical inputs used below. This distinguishes a
+certificate for all priors and channels from a search for a better
+code on a sample of channels. For $s=Y,Z$ let $u_Y=y,u_Z=z$, and
+let $f_s$ be the profile of an auxiliary binary-input channel and
+$g_s$ the profile of a refinement retaining its output. Denote the
+opposite arm by $\bar s$. Define
+\begin{equation}\label{eq:ordered}
+ \begin{aligned}
+ W_{f,g}
+ &=\tfrac12\sum_s\big[
+ u_s+\cav\{u_s-f_s+\cav[f_s-u_s+\cav(g_s-u_s)]\}
+                 +\cav(f_{\bar s}-g_s)\big],\\
+ B_{\mathrm{eq}}
+ &=\sup_q\min\{F_Y(q),F_Z(q),\inf_{f,g} W_{f,g}(q)\}.
+ \end{aligned}
+\end{equation}
+All the profiles here must be those of actual experiments; one may
+mix experiments by disclosing an independent choice.
+
+\begin{lemma}[An ordered converse]\label{lem:ordered}
+The operational sum satisfies $C_\Sigma\le B_{\mathrm{eq}}$.
+\end{lemma}
+\begin{proof}
+For a memoryless read with profile $f$ denote its output word by
+$O_f^n$ and put $D_f^A=I(X^n;O_f^n\mid A)/n$, omitting an empty
+conditioning label. Write $M_Y,M_Z$ for the independent messages.
+The sum of the two message informations per use is
+$P=\sum_s(D_{u_s}-D_{u_s}^{M_s})$. For every coarse read,
+\[
+ n(D_f^{M_Y}+D_f^{M_Z}-D_f)
+ =I(M_Y;M_Z\mid O_f^n)+I(X^n;O_f^n\mid M_Y,M_Z)\ge0 .
+\]
+The last term allows a stochastic encoder. Adding these two charges
+in per-use units to $2P$ gives the sum over $s$ of
+\[
+ D_{u_s}+(D_{u_s}-D_{f_s})+
+ (D_{f_s}^{M_s}-D_{u_s}^{M_s})+
+ (D_{g_s}^{M_s}-D_{u_s}^{M_s})+
+ (D_{f_{\bar s}}^{M_s}-D_{g_s}^{M_s}).
+\]
+Telescope each difference one site at a time as in \eqref{eq:uv}.
+The reward at a uniform site is the difference of the two profiles
+at its conditional prior given the same off-site observations on
+both sides of the switch. For the first difference use the native
+past and coarse future; for the second disclose $M_s$ as well; for
+the third refine that same future. These successive priors have
+conditional mean equal to the preceding prior. Applying the concave
+majorants from the innermost out gives the nested term of
+\eqref{eq:ordered}. The crossed difference uses a separate majorant,
+and $D_{u_s}\le u_s(q)$ by subadditivity and concavity at the average
+prior $q$. The two directional bounds also hold at this $q$ by the
+same telescoping argument with one message given to the other
+receiver. Taking the best upper bound at $q$, then the supremum
+and the reliable-code limit, proves the assertion.
+\end{proof}
+
+\begin{inputthm}[Binary profile certificates]\label{input:binary}
+The following are the continuum comparison inputs from
+\cite[Secs.~1--6]{binaryratio}, \cite[Secs.~2--4 and 8]{binaryadd} and
+\cite[Sec.~II]{binaryclosure}, respectively.
+\begin{enumerate}
+\item For every pair of finite binary-input experiments the second
+line of \eqref{eq:binary} is at least $(9751/10000) B_{\mathrm{eq}}$.
+\item Write an output column as $c(1-t),c(1+t)$ with $-1\le t\le1$.
+On the signed grids $t=\pm[1-(1-i/J)^2]$, $0\le i\le J$,
+for $J=256$ or $264$, the operational sum is at most $\Sigma_1+0.0099$
+when the larger fair information is at least $19/64$. The comparison
+at weak-to-strong fair information ratio $5/8$ already bounds the
+sum by the strong unicast capacity plus $0.0099$.
+\item Let $\mathcal T$ be the convex downward one-use inner region
+with only one nonconstant satellite per cell. Let $\mathcal Q$ be
+the closed convex hull of the UV outer bounds at each prior intersected,
+before convexification, with the ordered and weighted word bounds
+of~\cite[Sec.~4]{wordcuts} in both priorities. Then
+$\mathcal T\subseteq\mathcal M_1\subseteq\mathcal C\subseteq\mathcal Q$ and
+\[
+ h_{\mathcal Q}(1,t)-h_{\mathcal T}(1,t)\le(1+t)\,0.006990
+ \quad(0\le t\le1)
+\]
+and likewise for $(t,1)$.
+\end{enumerate}
+\end{inputthm}
+
+The first two certificates compare lower trials of \eqref{eq:binary}
+with upper bounds on actual codes, not just with the UV sum. For
+example, for a trial assigning each posterior to one owner the two
+entries are $A=y(q)+\mathbb E_Z(z-y)$ and
+$B=z(q)+\mathbb E_Y(y-z)$, with subexpectations over the respective
+owners. On a closed price interval a common probability vector
+$\theta_{ji}$ pairs trials $j$ with upper bounds $U_i$. For the ratio
+test the checked inequalities at the endpoints have the form
+\[
+ \sum_{j,i}\theta_{ji}
+ [\lambda A_j^-+(1-\lambda)B_j^--(9751/10000)U_i]\ge0 .
+\]
+The superscript denotes a certified lower evaluation. The same mixture
+must work at every corner of the profile enclosure. Linearity in the
+price and interpolation of the signed bounds then cover the entire
+box; optimizing separately at unrelated corners would not suffice.
+The two grid calculations for the additive comparison have respectively
+96\,434 and 98\,698 terminal boxes. The support comparison uses both
+priorities, not the sum direction alone. For example, in direction
+$(1,t)$ retain the negative term $-(1-t)D_y^{M_Y}$ from the first
+receiver's information. In the telescoping proof this term can be
+placed on either conditional edge with native read $Y$, but only
+once: subtract $(1-t)y$ at that posterior before taking the concave
+majorant. For each rectangle of direction and cloud prices the
+comparison fixes a single colored split, assigning a receiver to
+each posterior. Its weighted payoff is bilinear in the two prices;
+the rate of a fixed outer point is affine in the direction. Checking
+the four corners therefore covers the rectangle. These cuts must
+use the same input prior as the UV inequalities for the outer point.
+
+\begin{proposition}[Binary accuracy]\label{prop:binary}
+For all binary-input channels with finite outputs,
+\begin{equation}\label{eq:binarygap}
+ 0\le C_\Sigma-\Sigma_1<0.00999,\qquad
+ \Sigma_1\ge (9751/10000)C_\Sigma .
+\end{equation}
+Thus on rational tables there is a sum estimator with error strictly
+below $0.005$ bit per use. Separately,
+$\dH((\mathcal M_1+\mathcal Q)/2,\mathcal C)\le0.003495$.
+\end{proposition}
+\begin{proof}
+The relative guarantee follows from Lemma~\ref{lem:ordered} and
+Input~\ref{input:binary}(1). For the additive guarantee discard null
+columns. The masses $c$ sum to one and $\sum ct=0$. With
+$L(v)=v\log v$ and $L(0)=0$, the information profile is the mean of
+\[
+ k_t(p)=(1-p)L(1-t)+pL(1+t)-L(1+(2p-1)t).
+\]
+Split each $t$ between its two adjacent grid points preserving its
+mean and keep the original output tag. This refines the channel,
+so $C_\Sigma$ cannot decrease. The increment of each profile is a
+conditional mutual information, nonnegative and concave in the prior
+and zero at its endpoints. It is therefore at most twice the increment
+at $1/2$.
+
+To bound this last increment put $D(t)=k_t(1/2)$. On $t\ge0$,
+$D''(t)=1/[(1-t^2)\ln2]\le1/[(1-t)\ln2]$. The chord error on a
+panel with pole distances $j^2/J^2,(j+1)^2/J^2$, $j\ge2$, is at
+most $25/(32J^2\ln2)$ by the curvature bound times width squared
+over eight. For the last two panels compare with $v\ln v$ after
+rescaling distance by $J^2$: the difference of curvatures is
+nonnegative. At $j=0$ the chord error of this function is $1/\mathrm e$;
+at $j=1$ a tangent at $5/2$ bounds it by the larger of
+$3/2-\ln(5/2)$ and $4\ln(8/5)-3/2$. After division by $J^2\ln2$
+each bound is below $6/(5J^2)$. Reflect for negative tilts.
+In either entry of \eqref{eq:binary} the cost of refinement is at
+most the sum of the two maximal profile increments: the root
+increment of one arm and the positive change of contrast from the
+other. Hence $\Sigma_1(\widehat W)-\Sigma_1(W)\le24/(5J^2)$.
+
+For completeness consider the small-signal part of the grid problem.
+Let $m$ be the stronger fair information. If $m=0$ both arms are
+constant in law. Otherwise each unit-height profile is a mixture of
+$k_t/D(t)$ for $t\ne0$. These profiles lie between
+$-2p\log p$ and $-2(1-p)\log(1-p)$. Indeed, integrating the negative
+second derivative in $p$ represents a normalized column as the mean
+of
+\[
+ \frac{\min(p,v)-pv}{\min(1/2,v)-v/2}
+\]
+under density proportional to
+$(\min(1/2,v)-v/2)/(1+(2v-1)t)$. For $p\le1/2$ the quotient is
+nonincreasing in $v$ and the density shifts to smaller $v$ in
+likelihood ratio order as $t$ increases. The extreme tilts give the
+two stated profiles; reflect on the other half. Their maximum is
+$2/(\mathrm e\ln2)<17/16$ and their maximum absolute difference
+is below $9/20$ (differentiate, using $p(1-p)=\mathrm e^{-2}$
+at an interior extremum). At price $1/2$ the objective divided by $m$
+is convex in the ratio of fair heights for fixed unit profiles.
+At ratio zero it is at most $17/16$, and at one it is at most
+$17/16+9/40$. Thus if $m\le19/64$ the first comparison gives
+\[
+ C_\Sigma-\Sigma_1\le(249/9751)\Sigma_1
+ \le(249/9751)(19/64)(17/16+9/40)<0.0099 .
+\]
+At larger heights use Input~\ref{input:binary}(2). Below the $5/8$
+seam one can also mix the weak arm visibly with a noiseless read
+until the seam is reached. This only upgrades it, stays on the grid,
+and preserves the strong unicast lower bound. Consequently on the
+original channel the loss is at most $0.0099+24/(5\cdot256^2)<0.00999$.
+
+Enclose $\Sigma_1$ in a rational interval $[l,u]$ of width at most
+$10^{-6}$ by Proposition~\ref{prop:effective}. Return the midpoint
+of $[l,u+0.00999]$; even a further rounding of $10^{-10}$ leaves
+error below $0.005$. For the region, support functions of Minkowski
+means are arithmetic means. By Input~\ref{input:binary}(3), after
+normalizing the support vector to unit $\ell_1$ norm the enclosing
+width is at most $0.006990$. Negative components can be set to zero
+by downward closure. The midpoint has at most half this error.
+For compact convex sets the converse to \eqref{eq:support} with
+all unit normals follows by separating a point from the other set
+plus a closed $\ell_\infty$ ball. This proves the region assertion;
+the midpoint is an estimator, not an achievable enlargement.
+\end{proof}
+
+\subsection{Two different exactness thresholds}
+
+Write $C_Y=\max y$, $C_Z=\max z$, $C_{\min}=\min(C_Y,C_Z)$ and
+$C_{\max}=\max(C_Y,C_Z)$. The following constants concern ratios of
+\emph{capacities}, not ratios at the fair input.
+
+\begin{inputthm}[Binary comparison thresholds]\label{input:threshold}
+For $0<x<1$ set $F(x)=-\ln(1-x)/x-1$ and
+$q_0(x)=x-(1-x)/F(x)$. The optimizing-chord estimates
+of~\cite[Sec.~6]{regioncut} and~\cite[Secs.~1--3]{regioncheck} give
+\[
+ \begin{gathered}
+ \kappa_*=\min_{0.695\le r\le0.78}
+   \int_0^1 F\bigl(r\exp(-v q_0(r))\bigr)\,dv,\\
+ 0.54701551219137671<\kappa_*<0.54701551219137672 .
+ \end{gathered}
+\]
+If $C_Y\le\kappa_* C_Z$ and $0<t\le1$, in the optimization
+\[
+ \max_{p,\ \mathbb E P=p}\{y(p)+\mathbb E[t z(P)-y(P)]\}
+\]
+one can take a singleton or a chord satisfying
+$y(p)-\mathbb E y(P)\le z(p)-\mathbb E z(P)$. The cutoff is sharp
+for equality of the one-use and UV regions.
+
+For a separate comparison let $D_A(x,p)$ denote divergence of the
+output mixture of arm $A$ at prior $x$ from its mixture at $p$.
+The anchored divergence bound~\cite[eqs.~(7)--(8)]{unicastcut}
+gives a constant
+$0.57816359811670<c_*<0.57816359811671$ such that, at a
+capacity prior $p$ of an informative arm $A$ and for any other
+informative arm $B$,
+\[
+ D_B(x,p)/C_B\le c_*^{-1}D_A(x,p)/C_A\qquad(0\le x\le1).
+\]
+Here $c_*^{-1}$ is the maximum, over $-1\le s\le1$, of
+\[
+ \frac{\int_0^{1-1/\mathrm e} v\,k_s^*(v)\,dv}
+ {\max_r\int_0^1(\min(r,v)-rv)\,k_s^*(v)\,dv},
+ \qquad k_s^*(v)=\frac{2}{1+(2v-1)s}.
+\]
+This threshold is sharp for the conclusion that unicast attains
+the sum, not for a failure of the Marton bound.
+\end{inputthm}
+
+\begin{corollary}\label{cor:cut}
+If $C_{\min}\le\kappa_* C_{\max}$, in particular if
+$C_{\min}\le0.547 C_{\max}$, then
+$\mathcal M_1=\mathcal C=\UV$. If $C_{\min}\le c_*C_{\max}$, then
+$\Sigma_j/j=C_\Sigma=C_{\max}$ for every $j\ge1$.
+\end{corollary}
+\begin{proof}
+Blind arms are immediate. For the region take $Y$ to be weaker.
+The first individual and sum rows in \eqref{eq:uv} bound the support
+in direction $(1,t)$ by the chord optimization in
+Input~\ref{input:threshold}. A singleton is attained by sending only
+to $Z$. For a chord, the cloud selecting the posterior is at least
+as readable by $Z$ as by $Y$. Send the cloud rate to $Y$ and the
+conditional satellite rate $\mathbb E z(P)$ to $Z$. This attains
+the outer support. At $t=1$ the value is at most $z(p)\le C_Z$,
+so the sum and the $Z$ axis are both attained by $Z$ alone. This
+also closes all $Z$-priority normals by convex combination. The axes,
+downward closure and separation complete the region proof.
+
+For the sum take $A$ stronger and $p$ its capacity prior. It is
+interior and the derivative vanishes, so $I_x(X;A)=C_A-D_A(x,p)$
+by expansion about $p$. For any posterior split of mean $v$, the
+directional sum bound with the cloud at $B$ becomes
+\[
+ I_v(X;B)-\mathbb E I_P(X;B)+\mathbb E I_P(X;A)
+ =C_A+\mathbb E[D_B(P,p)-D_A(P,p)]-D_B(v,p).
+\]
+This is at most $C_A$ by the second comparison. Unicast and its
+independent products attain the bound. The two sharpness statements
+have different comparators: above the first threshold an outer
+bound can separate, and above the second a sum can beat unicast.
+Neither separation is a binary-input code beating $\Sigma_1$.
+\end{proof}
+
+\subsection{The half skew-symmetric example}
+
+Let $Y$ click only at input 1 and $Z$ only at input 0, each with
+probability $1/2$ there. Thus $y(p)=h_2(p/2)-p$, $z(p)=y(1-p)$.
+Put $p_*=(1-\sqrt{7/15})/2$. The independently checked bounds are
+\begin{equation}\label{eq:half}
+ \begin{aligned}
+ 0.361642884421954615
+ &\le \Sigma_1=h_2(1/4)-1/2+d(p_*)/2\\
+ &\le C_\Sigma<745122693/2032000000<0.366695 .
+ \end{aligned}
+\end{equation}
+In addition, $\Sigma_j=j\Sigma_1$ for $1\le j\le4$ and
+$\mathcal M_2=2\mathcal M_1$.
+
+For the one-use formula take $\lambda=1/2$ in \eqref{eq:binary}.
+The mean profile is maximized at $1/2$ by symmetry and concavity.
+Since $d'(p)=\tfrac12\log(1+2/[p(1-p)])-2$, reflection gives
+$\max|d|=d(p_*)$. The equally weighted split on $p_*,1-p_*$
+attains the resulting bound in both entries. For clarity, the
+additional inputs are the following comparisons for this channel:
+the centered cell bound
+\[
+ J-\tfrac12\big[I(X^j;Y^j)+I(X^j;Z^j)\big]\le j\,d(p_*)/2
+ \qquad(1\le j\le4)
+\]
+from~\cite{fouruses}; equality of the two-use and doubled one-use
+support functions at $(1,t)$ for $0<t\le1$
+from~\cite[Thm.~3]{binaryclosure}; and the all-length upper bound
+on the independent-message packing sum from the two-pivot
+transport comparison~\cite[Secs.~4--5]{halfupper}, independently
+checked in~\cite{halfaudit}. To apply the cell bound, average and
+add half the sum of the cloud informations. The two conditional
+input informations then become the aggregate ones, whose half sum
+is at most $j y(1/2)$ by subadditivity and reflection. This proves
+the finite upper, with equality by products. Reflection and the axes
+complete the support statement. The all-length comparison applies to
+the actual messages; the error terms in Proposition~\ref{prop:regular}
+vanish. In particular the lower decimal in \eqref{eq:half} is an
+achievable rate, not a numerical determination of capacity.
+
+\section{Two unresolved questions}\label{sec:open}
+
+\paragraph{Binary input.} For rational channels with $|\mathcal X|=2$ and arbitrary finite
+outputs, the sum problem has three mutually exclusive possibilities:
+
+\begin{enumerate}
+\item Every such channel has $C_\Sigma=\Sigma_1$.
+\item Some such channel has $C_\Sigma>\Sigma_1$, and equality is decidable on the entire
+binary-input class.
+\item Equality is undecidable on that class.
+\end{enumerate}
+
+The results here do not determine which holds. In the second alternative both a strict
+example and a total decision procedure are required. Proposition~\ref{prop:effective} gives
+only a procedure that stops on strict improvement. A numerical evaluator alone would not
+decide a zero gap. Two generators of a permutation action, a binary switch, or a binary
+component of an output do not make the channel input alphabet binary. Nor would equality of
+sum rates determine all supporting directions of the capacity region.
+
+\paragraph{One fixed two-receiver table.} Does there exist a single finite rational two-receiver channel
+$W_*$ for which $C_\Sigma(W_*)$ is a noncomputable real? Such a channel would also have a
+noncomputable region in the representation of Section~\ref{sec:intro}. Our reductions do not
+supply it. In \eqref{eq:meshgap} a sequence of different tables recovers one noncomputable
+source value. In \eqref{eq:fixed} the machine and prefix enter the probabilities of the
+table itself. Failure of a uniform evaluation procedure is logically compatible with every
+individual two-receiver value having its own approximation program.
+The receiver count is essential here: the separate three-receiver
+construction in~\cite{historysource} encodes a discounted history in
+a single table. Deleting a receiver from that construction is not
+the inverse of Corollary~\ref{cor:all}.
+
+\section{Proof dependencies and verification scope}\label{sec:scope}
+
+The achievability input is a coding theorem, not a one-letter
+capacity formula. The machine inputs in Appendices~\ref{sec:boolean}
+and~\ref{sec:width} are respectively the finite-action and intermediate
+signed statements of the restricted construction~\cite{finiteaction}.
+They require an attained finite witness on halting and a uniform
+soundness bound on nonhalting. Neither follows just from failure of
+an infinite limiting assertion. The binary subspace covering
+theorem~\cite[Thm.~1.2]{ggmt} is used in Lemma~\ref{lem:extract}.
+The Lean~4 projects for $\mathrm{MIP}^*=\mathrm{RE}$ and polynomial
+Freiman--Ruzsa covering~\cite{miprelean,pfrlean} document related
+formal results. A proof of either alone is not a formalization of a
+channel reduction.
+
+\paragraph{The broadcast certificate.}
+The 46-file Lean~4 core \texttt{K2.MainTheorem} proves the obstruction
+in Theorem~\ref{thm:absolute} end to end~\cite{charts,verification}.
+For two receivers and growing alphabets it rules out every fixed
+finite additive error for the private sum capacity and the capacity
+region, as well as computable generators of alphabet-specific solvers.
+It proves coding and converse statements for independent uniform messages
+and vanishing average joint error. Two independent audits report kernel
+replay of all $124\,593$ transitive declarations.
+
+The formal input is a pair of rational marginal tables $(W_Y,W_Z)$,
+evaluated under the product coupling $W_YW_Z$. Printing this product
+gives a joint table, so hardness transfers directly. Equality of regions
+for other couplings uses the no-feedback argument after
+Definition~\ref{def:model}. The formal region output is a finite list of
+rational pairs, with two-sided $\ell_\infty$ error. A rational polytope
+would also yield its sum support by linear programming, so
+\eqref{eq:support} rules out that representation as well.
+
+The two-receiver core does \emph{not} cover (i) undecidability of
+Marton optimality (the audited proof graph does not reach
+\texttt{MartonOneUse}), (ii) the fixed-alphabet results, including
+$17$ outputs per receiver, (iii) the relative-error obstruction for
+strictly positive channels, or (iv) the other channel rows. Nor does it
+certify every proof of the additive result, such as the alternative
+Boolean argument for Lemma~\ref{lem:gap} or the fixed-noise variant.
+
+\paragraph{Joint verification.}
+The sealed 99-file Lean~4 build covers 12 of 12 main-table rows
+through verified theorems or reductions, not every claim in each
+row~\cite{verification,jointbuild}. The round-4 import census records
+6,481 public proofs, 0 \texttt{sorry} placeholders and only the standard
+axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+These counts refer to that source manifest. The noisy-network row
+inherits the verified broadcast and two-relay diamond cases: empty
+side information gives ordinary broadcast in noisy index coding.
+The latter embedding is proved and independently reviewed, not a
+separate Lean formalization of noisy index coding.
+
+Outside the two-receiver core, \texttt{ExtraChannels.BroadcastKReceivers}
+verifies the padding reduction of Corollary~\ref{cor:all} for each fixed
+$K\ge2$. Its \texttt{inCapacityRegion\_iff\_joint} also proves the
+recoupling equivalence for rational joint laws.
+
+The full noiseless feedback proof is separate. There the
+encoder sees both strictly past output sequences, and the \emph{joint}
+channel law can matter~\cite{feedback80}. The formal average-error sum
+definition uses arbitrarily long codes. This gives the same sum as
+requiring all sufficiently large lengths: reset a length-$n$ feedback
+code of error $\epsilon$ on independent blocks. Treating each block as
+one no-feedback use, the independent messages as satellites and their
+estimates as outputs, Proposition~\ref{prop:regular} and padding give a
+sum rate at least $[(1-\epsilon)\log(N_1N_2)-2]/n$ in closure.
+The zero-error sum is treated separately.
+
+For single-unicast index coding, noiseless multiple-unicast network
+coding and zero-distortion multiple descriptions, Lean verifies the
+operational reductions to exact asymptotic threshold problems. All three
+undecidability implications take \texttt{AlmostEntropicUndecidable} as
+an \emph{explicit hypothesis}: no algorithm decides whether a finite
+matroid is almost entropic, i.e., whether its rank table is a limit of
+entropy profiles. This is the matroid restriction of the 2025 recognition
+theorem~\cite[Sec.~7, proof of Thm.~1]{gy25}, not the entropic
+representability result of~\cite{ky22}. The external theorem is neither
+proved in the build nor added as an axiom. These reductions alone give
+no fixed numerical gap; the broadcast theorem needs no such hypothesis.
+
+\paragraph{Where the channel model matters.}
+The recoupling argument does not extend to a strictly causal relay.
+The standard discrete memoryless relay model of~\cite{ceg79} permits
+a joint law $P(y_1,y_2\mid x_1,x_2)$, where $X_1$ is the source input,
+$X_{2,t}$ is a function of past relay observations $Y_1^{t-1}$ and $Y_2$ is the
+destination output. In the verified construction the relay observes
+a fresh uniform tape, independent of both inputs,
+that also masks part of the destination output. The channel noises are
+therefore correlated given the inputs. This dependence is essential
+\emph{to that construction}: with a source-independent relay marginal,
+product coupling leaves only a computable direct-link
+capacity~\cite[Sec.~13.2]{relaystudy}. Independent flips after a correlated
+draw need not remove this dependence. In a different, unformalized
+construction~\cite[Sec.~4]{relayflips}, independent $\mathrm{BSC}(p)$
+noise on every output bit, for fixed rational $0<p<1/2$, gives
+conditionally independent outputs. There the relay sees a noisy
+subword of the source input rather than an input-independent tape.
+
+In the Z-interference channel of~\cite[Sec.~5.5]{multiuser},
+receiver~1's marginal depends only on sender~1's input. The deterministic
+two-way channel result in~\cite[Sec.~8.6]{multiuser} restricts terminal~A
+to non-adaptive encoding: its word depends only on its message. Only
+terminal~B may use its strictly past observations. This is not a result
+for two adaptive terminals.
+
+\paragraph{Analytic and numerical checks.}
+The corrected comparison in~\cite{plateaux} permits a different
+exceptional set for each pair of frequency patterns. The short-mask
+argument~\cite{relative} and the independent derivation
+in~\cite[Secs.~3--4]{relativecheck} control selection without disclosing
+the schedule. The equal-rate reduction~\cite{whole} modifies the idle
+outputs; it is not an inference from the original sum gap.
+These are proof reviews, not extensions of the preceding
+kernel certificate. The fixed-shape proofs use Inputs~\ref{input:four}
+and~\ref{input:three}, including their all-length and effectiveness
+assertions. The cross-model reviews of companion reduction, Part~I, companion reduction,
+assertions (A)--(B), and companion reduction certify those reductions on their
+stated mathematical inputs~\cite{fourbit,manymodes,fewmodes}. They
+check in particular the cloud bound at arbitrarily sparse activity.
+Finite arithmetic alone establishes neither the source theorem nor
+an all-length estimate. The continuum covers in
+Section~\ref{sec:small-input} have their own stated domains and are
+not proofs of an all-length equality for binary inputs.
+
+The central obstruction is therefore a lack of a uniform stopping
+rule. For each particular block length there is an effective compact
+optimization. Even exact knowledge of an arbitrarily long initial
+plateau does not tell us whether another finite block will improve it.
+
+\appendix
+\numberwithin{equation}{section}
+
+\section{A Boolean repetition test with an arbitrary protected prefix}\label{sec:boolean}
+
+We prove \eqref{eq:protected}. The difficulty is that an answer at one position can depend
+on every local question. We first describe what two permutations of the positions would have
+to accomplish. A character expansion then forces any sufficiently large contribution to
+predict such a routing \emph{before} seeing the other player's private challenge.
+
+\subsection{The finite-action input and the challenge}\label{sec:sA.1}
+
+\begin{inputthm}[Restricted finite actions]\label{input:fa}
+The restricted finite-action theorem~\cite{finiteaction} supplies, effectively from $e$, a
+finite list of words on $g\ge1$ generators and their inverses and a rational distribution of
+Boolean tests of the bits
+\[
+   \mathbf{1}_{\{w(v)=v\}}
+\]
+at \emph{one common root} $v$. On halting, one nonempty finite permutation action passes all
+supported tests at every root. On nonhalting, every nonempty finite action fails with
+probability at least a supplied rational $\eta>0$ under a uniform root and the test
+distribution. The restricted construction supplies $\eta=1/2$; the weaker effective bound
+suffices here. Mere absence of a perfect action would not suffice.
+\end{inputthm}
+
+Read paths in traversal order. Put $h=\max(2,g,T+1)$. Use permutations $a,b$ and vertex
+types in $\mathbb Z/h$: $a$ should advance type by one and $b$ preserve it. At type zero
+replace generator $j$, numbered from zero, by $a^jba^{-j}$, and inverse letters by inverse
+paths. Denote the substituted words by $\widehat w$. On halting use $h$ layers over the
+perfect action, cyclic transport for $a$, and the corresponding generator on each assigned
+layer for $b$. Choose a power of two
+\[
+   s\ge\max\left(256,h,\lceil1/\eta\rceil,\,
+                     10+\sum_w(1+|w|+|\widehat w|)\right).
+\]
+On nonhalting more than $n/s^8$ vertices of any $n$-point typed model must fail a type
+requirement or a true fixation test. Otherwise write $E\le n/s^8$ for the number of bad
+vertices. Type sizes differ by at most $E$: the total of the positive drops around the cycle
+is bounded by the number of wrong $a$-steps. The zero layer has at least $n/(2h)$ points.
+Each generator path leaves it on at most $(2h+1)E$ starting points by pulling failed steps
+back along permutation prefixes. Complete its restriction to a permutation of that layer and
+use the inverse of the same completion. At most $[1+s^2(2h+1)]E\le4s^3E<n/(2s^2)$ roots
+there can fail a supported test. This contradicts the lower bound $\eta$.
+
+In each use the first player alone gets a fresh uniform challenge of $b_z=256ks^{10}$ bits.
+The player's answer is a registry of triples (type, challenge, color) for each suffix of the
+paths $\widehat w,a,b$, including the empty path. The empty challenge is the given one.
+Check the two type steps. At type zero require a proposed fixation vector passing all
+supported tests. A declared return must have the root challenge; a declared movement must
+have a color different from the root color. A palette of $2s+1$ colors suffices in an honest
+model: the inequality graph joining a root to its distinct tested endpoints has degree at
+most $2s$.
+
+Each use has four ports $+a,-a,+b,-b$. A routing pairs the positive and negative ports of
+each letter bijectively, hence specifies two permutations. To check an arrow from $i,+c$ to
+$j,-c$, include $c$ and the following entries in the labels. For each suffix $cv$ compare
+$R_i(cv)$ with $R_j(v)$; for each suffix $c^{-1}v$ compare $R_i(v)$ with $R_j(c^{-1}v)$.
+Here $R$ is the registry. Failed local checks get reserved labels that never match at
+opposite signs. The verifier forms these labels at each separate use; it never sees the
+routing.
+
+If $B$ routed edges mismatch, at most $2sB$ roots reach a mismatched endpoint by a required
+prefix. Elsewhere the registry entries are the true endpoint triples by induction. For $n\le
+T$, $B\le n/s^{10}$ would force $B=0$, impossible since every $a$-cycle would have length
+divisible by $h>n$. On nonhalting, at least $n/(2s^8)$ unaffected roots would have to report
+a false bit. A true return cannot be painted as a movement. Hence some moving word must
+create at least $n/(2s^9)$ challenge collisions. On any specified $\ell$ moved tails of a
+permutation the equalities cost at least $b_z \ell/2$ independent bits: components are paths
+or cycles of length at least two. For \emph{each fixed routing} the probability that \emph{any}
+answers achieve $B\le n/s^{10}$ is therefore at most
+\begin{equation}\label{eq:challenge}
+   s\,2^n 2^{-b_z n/(4s^9)}\le2^{-32ksn}.
+\end{equation}
+There is no sum over routings. On halting the layered model gives a single routing matching
+every label for every challenge word.
+
+\subsection{A port equation with a different coordinate system at each frequency}\label{sec:sA.2}
+
+Let $p=2^k$, $E=\mathbb F_p^{d/k}$ with binary dimension $d$ chosen below. At a port each
+player completes a vector
+$x=(U,W)=(u_0,u_1,w_0,w_1)\in E^4$.
+The first player is given the two entries with subscript zero at positive ports and with
+subscript one at negative ports. The second gets the opposite slots of its \emph{own} vector
+$x'$. These given entries, called anchors, are independent uniform across ports and players
+and independent of the challenges. The other entries are answers.
+
+For each label $\ell$ use two binary squarefree quadratic maps $Q_{\ell,j}:E\to E$, $j=0,1$.
+Define
+\begin{equation}\label{eq:port}
+   \begin{aligned}
+   B_0(x,x')&=U\cdot W'+W\cdot U',\\
+   C_\ell(x,x')&=B_0(x,x')+
+   \sqrt{\sum_{j=0}^1
+    \big[Q_{\ell,j}(u_j)\cdot u'_{1-j}
+         +Q_{\ell,j}(u'_j)\cdot u_{1-j}\big]} .
+   \end{aligned}
+\end{equation}
+All operations are over the field, including its unique square root. Accept if $C_\ell=0$ at
+all four ports. For an honest routing, copy the missing entries from the opposite port of
+each edge. Each edge now has two independent uniform completed vectors duplicated at its
+ends. The labels are equal and in honest play independent of these anchors. The equation is
+uniform unless $U=U'=0$, when it holds surely. Distinct edges use disjoint anchors. At the
+action size this gives
+\begin{equation}\label{eq:honest}
+   v_n\ge[p^{-1}+(1-p^{-1})2^{-4d}]^{2n}>2^{-2kn}.
+\end{equation}
+Let $\chi(z)=(-1)^{\operatorname{Tr}(z)}$ for the absolute trace. For a frequency
+$\lambda\ne0$ let $H_{\ell,\lambda}$ add $\lambda Q_{\ell,j}(u_j)$ to $w_{1-j}$ on each
+vector. It fixes $U$ and is invertible. The trace identity $\operatorname{Tr}(\lambda\sqrt
+z)=\operatorname{Tr}(\lambda^2 z)$ gives
+\begin{equation}\label{eq:shear}
+   \chi(\lambda C_\ell(x,x'))=
+   \chi\big(\lambda B_0(H_{\ell,\lambda}x,H_{\ell,\lambda}x')\big).
+\end{equation}
+Thus the expansion of the indicator in \eqref{eq:port} is the uniform average of the $p$
+characters. A zero frequency deletes the port; two distinct nonzero frequencies compare two
+different quadratic changes of coordinates.
+
+\subsection{The finite catalogue}\label{sec:catalogue}
+
+Write $\mathcal L$ for the label alphabet. Use parameters
+\[
+   \begin{gathered}
+   H=s+k+\lceil\log|\mathcal L|\rceil+10,\quad K=2^{28}H,\quad D=16K,\\
+   t=s^{-24},\quad \tau=t/p^2,\quad \epsilon=\tau^2s^{-20},\quad
+   \omega=2^{-20}\epsilon^2,\qquad
+   \rho=2^{14}K/d,\quad \alpha=\rho+d^{-1/4}.
+   \end{gathered}
+\]
+Take a fourth power of an even multiple of $k$ large enough that $d\ge2^{16}K$ and
+$2^{32}\sqrt\alpha\le\omega$. In particular $D/d\le\omega$. For a binary dual vector $v$,
+let $D_Q(v)$ be the alternating matrix polarizing $v\cdot Q$. We require:
+
+\begin{enumerate}
+\item For $v\ne0$, its rank is at least $d-d^{3/4}$.
+\item For two different types $(\ell,j)$ with maps $Q,Q'$ and any invertible binary $T_0$,
+at most $2^{d/2}$ vectors $v$ admit any $w$ with
+   $\operatorname{rank}(D_Q(v)+T_0^{\mathsf t}D_{Q'}(w)T_0)\le d/10$.
+\end{enumerate}
+
+Choose independent fair squarefree quadratic coefficients in every output coordinate and
+type. Each nonzero contraction is a uniform alternating matrix. A radical of dimension at
+least $\ell$ has probability at most $2^{-\ell(\ell-3)/2}$: there are at most
+$2^{\ell(d-\ell)+\ell}$ candidate subspaces and each imposes $\ell d-\ell(\ell+1)/2$ zero
+entries in adapted coordinates. For the second requirement a failure provides $d/2$
+independent $v$'s. Given $Q'$ and the prescribed transformations and witnesses, their
+contracted matrices remain independent uniform after the shifts. The large radicals cost at
+least $d^2/16$ bits per matrix, against at most $2d^2$ bits for the transformation and
+lists. The two failure bounds are
+\[
+   2^{H+d-d^{3/2}/4},\qquad 2^{2H+2d^2-d^3/32},
+\]
+each below $1/4$. Finite search constructs the catalogue and the field. Neither search
+involves an action size.
+
+\subsection{Extracting affine pieces without restricting the strategies}\label{sec:sA.4}
+
+Fix arbitrary word tables. Put $m=4n$. For every frequency pattern and label word, restrict
+to the corresponding rectangle of question words. In this construction only the first
+player's word determines the labels. More generally the argument works with at most $2^{Hm}$
+pattern-rectangle pairs, provided each actual pair has just one applicable label rectangle
+per pattern and the labels at the pair do not depend on the pattern. This extension is used
+in Appendix~\ref{sec:width}.
+
+On a frequency support $S$ put $w_S=2d|S|$, $N=2^{w_S}$. The ambient space on each side has
+size $N^2$. The image of any question subset in the coordinates \eqref{eq:shear} has atoms
+of mass at most $1/N$, since all anchors on $S$ can be recovered. Masses here are measured
+under the \emph{original} question law, not normalized within a rectangle.
+
+\begin{lemma}[Affine extraction]\label{lem:extract}
+If two such subprobabilities have absolute sign correlation at least $2^{-v}$, $v\ge1$ an
+integer, for a nondegenerate binary pairing, then each has mass at least $2^{-2^{14}v}$ on
+an affine subspace of size at most $N$. The only additive-combinatorial input
+is~\cite{ggmt}: a nonempty binary set of doubling $K'$ is covered by at most $2(K')^{12}$
+cosets of a subspace no larger than the set.
+\end{lemma}
+
+\begin{proof}
+To prove the fact, multiply the masses by $N$. The resulting functions are bounded by one
+with sums at most $N$. Deleting values below $2^{-2v}/16$ costs at most half the
+correlation: each deleted part has $\ell_2$ norm at most $2^{-v}\sqrt N/4$ and the sign
+matrix has norm $N$. Integrate the remaining level sets. Some two sets of size at most
+$N'=2^{6v}N$ have absolute sign sum at least $2^{-14v}(N')^2$. Summing fourth powers of the
+unnormalized character sums of a set gives $N^2$ times its additive energy (the number of
+ordered quadruples with sum zero). By the fourth-moment inequality each set has energy at
+least $2^{-4z}(N')^3$, $z=14v$.
+
+Here is the energy-to-cover step. Put $b=2^{-4z}/2$. On two copies of one of the sets join
+pairs whose sum has at least $bN'$ representations. The other sums contribute at most
+$b(N')^3$ energy, so there are at least $b(N')^2$ edges with at most $N'/b$ distinct sums.
+Call a pair on the first side bad if it has fewer than $cN'$ common neighbors, $c=b^2/128$.
+In the neighborhood of a uniform vertex opposite, the expected bad-pair count is at most
+$c(N')^2$, and the expected squared degree is at least $b^2(N')^2$. Choose a neighborhood of
+size $D'$ with $(D')^2-64\#\mathrm{bad}\ge b^2(N')^2/2$. Remove vertices having more than
+$D'/4$ bad partners there. At least $bN'/4$ vertices remain. Any two have at least
+$(bN'/4)(cN')^2$ four-edge walks between them through a middle vertex good with both.
+Starting at a fixed endpoint, the four edge sums determine the walk; their sum is the
+endpoint sum. Counting one endpoint pair per sum bounds the doubling of the retained set by
+$2^{18}b^{-10}$. The cover in~\cite{ggmt} gives a coset meeting it in at least
+$N'2^{-340-484z}$ points. Slice into at most $2^{6v}$ cosets of size at most $N$ and restore
+the minimum original mass $2^{-2v}/(16N)$ per point. This proves the extraction fact.
+\end{proof}
+
+In each partition on each side, successively remove and save preimages of affine spaces of
+dimension at most $w_S$ and mass at least $2^{-Km}$. There are at most $2^{Km}$ saved cells.
+Any subset of the remainder against any opposite subset has correlation at most $2^{-256Hm}$
+by the extraction fact. Retain a pair of saved cells only if the pairing on their affine
+direction spaces has rank at most $8Km$. At rank $r$ the normalized operator between the
+uniform affine spaces has norm $2^{-r/2}$ by character orthogonality; translations only
+change signs on rows and columns. The atom cap bounds both densities by one there. Thus
+every discarded cell pair, even restricted further, costs at most $2^{-4Km}$.
+
+Call a question good when any two saved cells containing it, possibly from different
+partitions, intersect in original mass at least $2^{-Dm}$. The bad mass on either side is at
+most $2^{(2H+2K-D)m}\le2^{-12Km}$. For good $x,y$ let $\mathcal F(x,y)$ be the retained
+patterns in their actual rectangles and $Z(x,y)=p^{-m}|\mathcal F(x,y)|$. For any weights of
+unit second moment the expected weighted payoff is at most
+\begin{equation}\label{eq:discard}
+   2^{-10Hm}+\mathbb E\left[f_1(x)f_2(y)\mathbf{1}_{\{\text{both good}\}}Z(x,y)\right].
+\end{equation}
+Indeed truncate the weights at $2^{32Hm}$, costing at most $2\cdot2^{-32Hm}$ on the original
+payoff. Integrate their level sets, discarding the two remainders one side at a time. The
+remainder and high-rank costs are at most $2^{65Hm}\cdot2\cdot2^{-256Hm}$ and
+$2^{65Hm+2Km-4Km}$ respectively. On retained pairs take absolute values and undo truncation.
+Uniqueness of the actual label rectangle and total frequency mass one bound the cost of bad
+questions by $2\cdot2^{-6Km}$. These errors sum to less than the first term of
+\eqref{eq:discard}. This is an \emph{averaged} cancellation estimate, not a pointwise upper
+bound by the number of retained patterns.
+
+\subsection{Rigidity of diagonal families of alternating forms}\label{sec:rigidity}
+
+\begin{lemma}[Rigidity]\label{lem:rigidity}
+The following linear-algebra step~\cite{charts} explains why the two predictions used later
+have the \emph{same} matching. Write $a,o$ for the anchored and other $U$-slot on each side.
+Let $X,Y$ be binary direction spaces on $m$ pairs of $d$-blocks, with anchored projections
+of codimension at most $\rho dm$. On a set of ports $J$, consider the following alternating
+form restricted to $X$, with parameter $y\in Y$:
+\begin{equation}\label{eq:pencil}
+   \sum_{i\in J}\Big(
+   D_{F_i}(L_i y_{i,a})[x_{i,a},\widetilde x_{i,a}]
+   +D_{G_i}(L_i y_{i,o})[x_{i,o},\widetilde x_{i,o}]\Big).
+\end{equation}
+Here the $L_i$ are invertible maps into dual coordinates, and $F_i,G_i$ are catalogue types.
+Suppose \eqref{eq:pencil} has rank at most $\rho dm$ for a fraction at least $2^{-\rho dm}$
+of $Y$. Then there is a permutation $\sigma$ of $J$ with $F_i=G_{\sigma(i)}$ except at most
+$2^{30}\sqrt\alpha\,m$ times. On \emph{each} of the two spaces, with possibly different
+invertible $d$-bit maps $T_i$, the discrepancy map
+\begin{equation}\label{eq:rigid}
+   x\longmapsto (x_{\sigma(i),o}+T_i x_{i,a})_{i\in J}
+\end{equation}
+has rank at most $2^{30}\sqrt\alpha\,dm$. A small rank alone would not imply that most rows
+of a matrix are zero.
+\end{lemma}
+
+\paragraph{Two block estimates.} For a coordinate set $I$ write $E_I$ for its block space.
+Suppose a square matrix $A$ on at most $m$ blocks has deficiency at most $r$, and for each
+$I$ some $K(I)$ satisfies
+\[
+   \big||K(I)|-|I|\big|\le r/d,\qquad
+   \operatorname{rank} A_{K(I),I^c}\le r .
+\]
+There is a permutation $\sigma$ with $\operatorname{rank} A_{\sigma(I),I^c}\le2^{14}r$ for
+all $I$. To prove this, repair $A$ to an invertible matrix at rank cost $r$. Its transpose
+takes $E_{K(I)}$ within $5r$ of $E_I$ in the distance $\dim V+\dim W-2\dim(V\cap W)$.
+Intersections and sums are nonexpanding in each argument, as seen first on a codimension-one
+inclusion and then along a shortest chain. In units $r/d$ of symmetric difference, $K$
+therefore respects intersections and unions to within 15, complements to within 32, and
+symmetric differences to within 80.
+
+For two uniform independent input subsets, sum the probabilities that an output bit fails
+additivity. The sum is at most $80r/d$. A sign function $f$ with failure probability $a$
+agrees with a parity character except on mass at most $a$: in normalized binary character
+coefficients, $1-2a=\sum\widehat f^3\le\max\widehat f$. The vector of parities differs from
+$K(I)$ by at most $240r/d$ coordinates \emph{uniformly} in $I$, by averaging at a random $L$
+and $I\mathbin{\triangle}L$ and using additivity. Its complement and intersection defects
+are at most $512r/d$ and $735r/d$. A zero parity fails complementation; a parity of size at
+least two fails intersection with probability at least $1/4$, since the error is a nonzero
+bilinear form. Thus at most $2^{12}r/d$ output bits are not singletons. Testing the set of
+unused inputs shows that at most $(2^{12}+241)r/d$ inputs are unused by the singleton
+outputs. Keep one copy of each used input and complete to a permutation. The resulting row
+changes give the claimed cut bound for the original matrix.
+
+Second, suppose all disjoint cuts of a square block matrix have rank at most $r$. It differs
+from a block diagonal matrix by rank at most $4\sqrt{rdm}$ for $r\le dm$. Indeed include
+blocks independently in $I$ with probability $v$ and put
+\[
+   Z_I=E_I+AE_I,\qquad R_I=\dim Z_I-d|I|\in[0,r].
+\]
+For $i\notin I$ let $a_i$ be the dimension added by $AE_i$ modulo $Z_I+E_i$. The increment
+of $R_I$ on inclusion of $i$ is $a_i-\dim(E_i\cap Z_I)$. Differentiating the finite product
+average gives
+\[
+   \mathbb E\sum_{i\notin I}a_i
+   \le(1-v)\frac{d}{dv}\mathbb E R_I+r ,
+\]
+since the intersections sum to at most $r$. For some $v\in[0,\theta]$ the derivative is at
+most $r/\theta$. Hence some $I$ satisfies
+$\dim Z_I+\sum_{i\notin I}a_i\le\theta dm+2r+r/\theta$.
+Subtract maps to each block's own coordinate space to put the residual image into $Z_I$ plus
+the counted extra directions. Take $\theta=\sqrt{r/(dm)}$; the case $r=0$ is immediate. If
+the original deficiency is at most $r$, repairing the diagonal blocks to invertibles gives
+total rank cost at most $9\sqrt{rdm}$, also valid trivially when $r>dm$.
+
+\begin{proof}[Proof of Lemma~\ref{lem:rigidity}]
+Put $R'=\alpha dm\ge m$. Extend the two anchored projections to full projections by adding
+at most $\rho dm$ directions on each side. Parametrize the enlarged spaces injectively by
+$(u,A(u,h))$ and $(v,B(v,k'))$, where $u,v$ are free anchors and $h,k'$ the remaining
+parameters. The good parameter density is at least $2^{-2\rho dm}$. On a difference of good
+parameters the rank is at most $6R'$: extension costs twice the added dimension and the
+pencil is linear in the parameter.
+
+For such a difference let $J'$ be the block support of $v_J$, and $K'$ that of $B(v,k')_J$.
+For any $I\subseteq J$ there is a difference with $v$ supported in $I$, $k'=0$, missing at
+most $3R'/d$ blocks of $I$. Freeze the other parameters at a densest fiber and subtract one
+good point. Vectors missing at least $\ell$ blocks number at most $2^m2^{d(|I|-\ell)}$,
+proving the assertion by the density bound.
+
+Take $I=J$ and restrict \eqref{eq:pencil} to the inputs $u_J$. The first diagonal has
+deficiency at most $4R'$ by the first catalogue property; hence $A_{J,J}$ has deficiency at
+most $10R'$. For \emph{every} good difference the rank of the second pulled-back diagonal is
+now at least $d|K'|-21R'$: restricting both arguments to an image of codimension $10R'$
+loses at most $20R'$. Comparing ranks gives $d\big||K'|-|J'|\big|\le27R'$. Further,
+\begin{equation}\label{eq:vertical}
+   \operatorname{rank} A_{K',\,\text{all columns except }u_{J'}}\le17R'.
+\end{equation}
+Keep all rows of the form against these columns. The first diagonal vanishes there.
+Multiplication by the second diagonal and the transpose of the output projection loses at
+most $R'+10R'$ ranks, in addition to the $6R'$ allowance. In particular \eqref{eq:vertical}
+controls the vertical parameters.
+
+For the chosen differences on all $I$, the first block estimate applies to $A_{J,J}$ with
+$r=32R'$. It gives aligned cut ranks at most $2^{19}R'$ for a permutation $\sigma$. The
+extra input columns into $J$ cost at most $47R'$ by \eqref{eq:vertical} with $I=J$. For the
+other space, if $v_I=0$ then
+\[
+   d|K'\cap\sigma(I)|\le (17+10+2^{19})R'\le2^{20}R'.
+\]
+Indeed the indicated rows of $A$ have almost full rank on $u_I$ by the aligned cut and
+deficiency bounds, whereas \eqref{eq:vertical} bounds that restriction by $17R'$. Freeze
+$v_I$ at a densest fiber and subtract a point. The image on $\sigma(I)$ of this dense subset
+of the remaining inputs has size at most $2^{m+2^{20}R'}$. The rank of those columns of $B$
+is therefore at most $2^{21}R'$, including the extra columns at $I=J$. To bound the square
+deficiency of $B_{J,J}$, freeze everything but $v_J$ and group good points by their image on
+$J$. Differences within a group have $K'=\varnothing$, hence support size at most $27R'/d$.
+Each group contains at most $2^{m+27R'}$ points, giving deficiency at most $30R'$.
+
+Apply the second block estimate after aligning both matrices by this same $\sigma$.
+Including extra columns, the rank errors are at most $2^{22}\sqrt\alpha\,dm$ on each side.
+Substitute the first approximation in \eqref{eq:pencil} on a densest fiber of differences
+varying $v_J$. Now the discrepancies are block diagonal, so their ranks add to at most
+$2^{24}\sqrt\alpha\,dm$. At most $2^{28}\sqrt\alpha\,m$ blocks per vector can have rank
+above $d/10$. If $\ell$ types mismatch, the second catalogue property and a count of the
+exceptional subsets give
+\[
+   2^{-2\rho dm}\le 2^{m-(\ell-2^{28}\sqrt\alpha\,m)d/2}.
+\]
+This proves both claimed bounds with coefficient $2^{30}$.
+\end{proof}
+
+\subsection{Comparing patterns on different supports}\label{sec:sA.6}
+
+Take two retained patterns $\lambda,\mu$ at a good pair with supports $S,T'$. Set $I=S\cap
+T'$, $J=\{i\in I:\lambda_i\ne\mu_i\}$, $e'=Dm$ and $r'=8Km$. In particular a transition
+between zero and nonzero is \emph{not} a change in $J$.
+
+On either side the affine witnesses project to $I$ with dimensions between $w_I-e'$ and
+$w_I+e'$. In fact the intersection of the cells has mass at least $2^{-e'}$. The pair of
+charted points determines the anchors on the union, so at least $2^{w_{S\cup T'}-e'}$
+compatible pairs occur. On $I$ the two descriptions determine one another. If a projection
+has dimension $\ell$, its fibers have size at most $2^{w_S-\ell}$, or the corresponding
+bound for $T'$. Multiplying by the other witness size proves the upper bound. Recovering the
+overlap anchors proves the lower bound.
+
+The pairing in the $\lambda$ coordinates on the two projected direction spaces has rank at
+most $6e'$. To see the needed localization, let $A,B$ be the original directions on $S$. The
+annihilator $A^\perp$ contains an $I$-supported subspace of dimension at least $w_I-e'$.
+Since both directions have dimension at least $w_S-e'$ and the paired rank is at most $r'$,
+the codimension of $A^\perp\cap B$ in $A^\perp$ is at most $2e'+r'$. Thus $B$ has at least
+$w_I-3e'-r'$ directions supported on $I$ pairing at rank at most $r'$ with the projection of
+$A$. Extending to the whole projection costs at most $4e'+r'$, as required. Merely deleting
+terms from a low-rank sum would not justify this inference.
+
+Let $X,Y$ now be the two projected $U$-direction spaces in the first chart, taking the
+second player's space first. Their anchored deficiencies are at most $e'$. On that player's
+side let $V,\widehat V$ be the two spaces of vertical $W$-directions, $\widehat X$ the other
+$U$-projection. The number of common points, at least $2^{w_I-e'}$, is at most
+$2^{\dim(X\cap\widehat X)+\dim(V\cap\widehat V)}$
+because the coordinate change translates vertical fibers. Each own pair of dimensions sums
+to at most $w_I+e'$, so $\widehat V$ adds at most $2e'$ directions to $V$. The localized
+pairing bound gives a subspace $Y_0\le Y$ of codimension at most $8e'$ annihilating
+$V+\widehat V$.
+
+On at least a $2^{-2e'}$ fraction of the affine base of $X$ the difference of the two
+shears, modulo these vertical directions, agrees with an affine map. This follows by
+projecting the common points, losing at most $2^{\dim V}$ in each fiber, and subtracting
+affine lifts. Pair this difference minus the affine map with uniform $y_0\in Y_0$. The sign
+averaged in $y_0$ is an indicator, equal to one on the preceding fraction. At least a
+$2^{-2e'-1}$ fraction of $Y_0$ therefore gives absolute quadratic bias at least
+$2^{-2e'-1}$. Squaring the bias and differencing bounds its square by the relative size of
+the polar radical. On a fraction at least $2^{-11e'}$ of $Y$ the polar rank is thus at most
+$4e'+2$.
+
+This is \eqref{eq:pencil}. If $j_i$ is the second player's anchored slot at port $i$, the
+two types are $(\ell_i,j_i)$ and $(\ell_i,1-j_i)$. The maps $L_i$ are multiplication by
+$\lambda_i(\lambda_i+\mu_i)$ followed by trace duality, invertible on $J$. The slot order
+follows from the opposite anchors and the cross-slot shift in \eqref{eq:shear}. Outside $I$
+adjoin free anchors and zero other slots. All rank, deficiency and log-density costs are at
+most $\rho dm$. By Section~\ref{sec:rigidity} a permutation of $J$ matches opposite signs,
+the same letter and equal labels except at most $\omega m$ times. On each first saved cell
+the entire discrepancy vector \eqref{eq:rigid} takes at most $2^{\omega dm}$ values, since
+the $U$ coordinates are unchanged by the charts.
+
+\subsection{Predicting a routing before the private challenge}\label{sec:predicting}
+
+Fix a good second question word $y$. Collect the permutations just obtained over \emph{all}
+good first words and all retained comparisons. For any two members, intersect their first
+saved cells on the second side. At $\ell$ common targets with different predecessors,
+subtracting the discrepancy vectors cancels the other-slot entries. The remaining map on
+free anchors has rank at least $d\ell/2$. Indeed the predecessor graph has degree at most two
+and no loops; a forest retains at least half the edges and each leaf elimination gives $d$
+independent equations. The intersection has original mass at least $2^{-Dm}$ and the
+difference takes at most $2^{2\omega dm}$ values. Thus $d\ell/2\le2\omega dm+Dm$, or
+$\ell\le6\omega m$. Common sources with different successors are equally numerous: the
+permutations have their entire changed sets as both domains and ranges, and the same
+coincident arrows are subtracted from the intersection size.
+
+Keep the type-correct positive-to-negative arrows, obtaining partial injections. Whenever
+one injection has at least $\sqrt\omega\,m$ arrows with both endpoints unused, add all of
+them. At most $1/\sqrt\omega$ rounds are possible. Each injection then has fewer than
+$\sqrt\omega\,m$ free arrows and at most $12\sqrt\omega\,m$ conflicts with the chosen
+batches. Complete within each letter. Deterministic choices give a routing $P_y$ fixed
+before the first word is drawn. Applying the same argument on the other side when needed
+gives $P_x$, using the \emph{same} original permutation for each comparison.
+
+In particular, for each good $y$ there is one $P_y$ such that for every good $x$ and every
+pair of retained patterns, apart from at most $2(\omega+13\sqrt\omega)m\le\epsilon m$ edges
+$(i,j=P_y(i))$,
+\begin{equation}\label{eq:predict}
+   i\in J\ \Longleftrightarrow\ j\in J,\qquad
+   i\in J\ \Longrightarrow\ \ell_i=\ell_j .
+\end{equation}
+The exceptional set \emph{may depend on the comparison}. No simultaneous exceptional set and
+no pointwise identity for the actual payoff are asserted.
+
+\subsection{Counting with comparison-dependent exceptions}\label{sec:sA.8}
+
+Assume $Z(x,y)>0$ and sample a uniform retained pattern. On each routed edge consider the
+distribution of its two symbols. Two independent draws violate compatibility in
+\eqref{eq:predict} on at most $\epsilon m$ edges in expectation. Call an atom heavy if its
+probability is at least $\tau$. At most $\epsilon m/\tau^2$ edges can have two incompatible
+heavy atoms.
+
+On any remaining edge either each coordinate has at most one nonzero option among the heavy
+atoms, or the nonzero pairs form a partial bijection and the only possible additional pair
+is $(0,0)$. Indeed, if two atoms exhibit a change of distinct nonzero symbols, they must
+change on both sides and a one-zero pair cannot be compatible with both. In this second case
+the labels must agree. Under the uniform product reference the compatible mass is therefore
+at most $1/p$ on a matched edge and $4/p^2$ on a mismatch. The light mass is at most
+$p^2\tau=t$. Subadditivity of the pattern entropy, splitting off the light atoms at cost
+$h_2(t)+2kt$ per edge and using the trivial bound on the exceptional edges, gives
+\begin{equation}\label{eq:patterns}
+   \begin{aligned}
+   \log Z
+   &\le -2kn-(k-2)B+
+        (m/2)\big[h_2(t)+2kt\big]+2k\epsilon m/\tau^2\\
+   &\le -2kn-(k/32)B+\Delta n .
+   \end{aligned}
+\end{equation}
+Here $B$ counts label mismatches under $P_y$, $k\ge3$, and
+$h_2(t)\le t(24\log s+2)$; the two errors sum to at most $10kns^{-20}\le\Delta n$. If
+$B>n/s^{10}$ this gives $Z\le2^{-(2k+3\Delta)n}$. Otherwise \eqref{eq:challenge} applies at
+fixed $y$. The unit second moment of the first weight bounds the contribution of this event
+by $2^{-16ksn}$, and the second weight has mean at most one. By \eqref{eq:discard},
+\[
+   \nu_n\le2^{-(2k+3\Delta)n}+2^{-10Hm}+2^{-16ksn}
+         \le2^{-(2k+\Delta)n}.
+\]
+For the last step the errors together are at most $2^{-8(s+k)n}$, while $1-2^{-2\Delta
+n}\ge\min(\Delta,1)/2\ge1/(256s^{10})$. This proves the protected upper bound also at length
+one. Together with \eqref{eq:honest} it proves \eqref{eq:protected}.
+
+\section{A repetition gap proportional to question width}\label{sec:width}
+
+The parameter $s$ in \eqref{eq:protected} depends on the instance. To obtain
+\eqref{eq:compact} one needs a uniform tolerance for wrong edges and a short representation
+of long labels. We give the signed construction~\cite{relative}. Its matrix-valued source is
+used only in proving a classical combinatorial statement; the players in \eqref{eq:norm} and
+both broadcast receivers are ordinary classical systems.
+
+\subsection{A signed four-step test}\label{sec:sB.1}
+
+\begin{inputthm}[Signed source]\label{input:signed}
+Use the intermediate signed theorem of~\cite{finiteaction}, before the conversion to finite
+actions. It gives a finite rational distribution $\mu$ on ordered edges $(x,y)$. An answer
+at $x$ consists of a readable string $r$ and a vector $h\in\mathbb F_2^{u_x}$. At given
+readables the acceptance conditions are binary linear equations $\alpha\cdot h+\beta\cdot
+h'=c$. A loop uses both positions and its constant once. On halting there is a perfect
+finite-dimensional projective family with signed permutation bit observables in a common
+basis, diagonal readable observables, and commuting observables at opposite ends of
+supported edges. On nonhalting every finite-dimensional single projective family has score
+at most $1/4$, using normalized traces of products of the two outcome projections as joint
+probabilities. In this last assertion no edge commutation is assumed.
+\end{inputthm}
+
+Write $p_x=(\mu_L(x)+\mu_R(x))/2$, omitting zero-mass questions. For each $(x,a)$ with
+$a\in\mathbb F_2^{u_x}$ use a signed permutation $T_{x,a}$, and store the readables at the
+vertices. Require the permutation to preserve the readables of $x$ and all its neighbors in
+either direction. Test the following returns at a root $v$:
+\begin{equation}\label{eq:signed}
+   \begin{aligned}
+   T_{x,a}^*T_{x,a+d'}T_{x,b}^*T_{x,b+d'}e_v&=e_v,\\
+   T_{x,a}^*T_{x,a+\alpha}T_{y,b}^*T_{y,b+\beta}e_v&=(-1)^c e_v .
+   \end{aligned}
+\end{equation}
+The first test ranges over all masks, the second over all binary combinations of the
+selected equations and all masks. On halting take the products of the corresponding bit
+observables. On each readable block the rejecting joint projections have trace zero and
+vanish. This gives the required signs and returns at every vertex.
+
+For the converse allow partial signed injections and complete them within the classes of the
+readables they must preserve. Let $\bar d$ be the missing fraction averaged over $x\sim p$
+and uniform masks. Suppose all fully retained tests hold except at a fraction $\gamma$ of
+roots. Sample the first test with $x\sim p$ and uniform masks, or the second with edge law
+$\mu$, uniform row combinations and uniform masks. Each fails with probability at most
+$\gamma+4\bar d$. Indeed condition first on the needed readable class. The root is uniform
+there and all intermediate positions under the completed permutations remain uniform there.
+Inverse missing heads have the same fraction as missing tails, and shifted masks remain
+marginally uniform. This argument does not condition on a root passing.
+
+Let $\tau$ denote normalized trace. Put
+\[
+   R_{x,h}=\mathbb E_a(-1)^{a\cdot h}T_{x,a},\qquad
+   P_{x,h}=R_{x,h}^*R_{x,h},\qquad
+   A_x(d')=\sum_h(-1)^{d'\cdot h}P_{x,h}
+          =\mathbb E_a T_{x,a}^*T_{x,a+d'} .
+\]
+The last identity follows by orthogonality, so $A_x(0)=1$. For the readable projections
+$D^x_r$ the operators $P^x_{r,h}=D^x_r P_{x,h}$ form a positive measurement. Its purity
+$\sum_{r,h}\tau((P^x_{r,h})^2)$ equals $\mathbb E_{d'}\tau(A_x(d')^2)$. Expanding the
+indicator of all equations over uniform row combinations gives the score as the mean signed
+diagonal term in the second test. The relevant readable projections commute through these
+terms. Since an incorrect signed return can lose at most two, both the mean purity deficit
+and the score deficit are bounded by
+\begin{equation}\label{eq:purity}
+   e_*=2(\gamma+4\bar d).
+\end{equation}
+Here is the rounding argument, with no factor for the number of outcomes. For one
+measurement $(P_i)$ in dimension $N$, stack the $\sqrt{P_i}$ to form an isometry $V$ with
+coordinate projections $\Pi_i$. Put $E=VV^*$ and $B=\sum_i\Pi_i E\Pi_i$. A rank-$N$ top
+spectral projection $K$ of $B$ respecting its blocks has
+\[
+   \operatorname{Tr}(KE)=\operatorname{Tr}(KB)\ge
+   \operatorname{Tr}(EB)=\operatorname{Tr}(B^2)=\sum_i\operatorname{Tr}(P_i^2).
+\]
+Aligning the principal directions gives an isometry $W$ onto $K$ with $\|V-W\|_2^2\le2e_x$
+for the local purity deficit $e_x$; squared norms are divided by $N$ and $1-t\le1-t^2$ for
+singular values in $[0,1]$. The projections $Q_i=W^*\Pi_i W$ satisfy
+\[
+   1-\sum_i\tau(P_iQ_i)=\sum_i\|(1-\Pi_i)VQ_i\|_2^2
+   \le\|V-W\|_2^2,\qquad
+   \sum_i\|\sqrt{P_i}-Q_i\|_2^2\le4e_x .
+\]
+For the last inequality use $\sqrt{P_i}\ge P_i$. Compare the arrays of rejecting products
+$\sqrt{P_i^x}\sqrt{P_j^y}$ and $Q_i^xQ_j^y$ by inserting $Q_i^x\sqrt{P_j^y}$. Extend each
+error sum to all opposite outcomes and resolve the identity. The square root of the rounded
+loss is at most
+$\sqrt{e_*}+2\sqrt{\mathbb E_{\mu_L} e_x}+2\sqrt{\mathbb E_{\mu_R} e_x}\le5\sqrt{e_*}$.
+Consequently $25e_*<3/4$ contradicts nonhalting.
+
+\subsection{Encoding the tests with two permutations}\label{sec:sB.2}
+
+Put $\delta_0=2^{-32}$. Represent the generator probabilities $p_x2^{-u_x}$ by
+multiplicities on $N_0$ indices, repeated so that $S=33N_0>2T$. Write $g(t)$ for the
+generator at index $t$. Choose 32 permutations of the indices giving every set of $f\le
+N_0/2$ indices at least $4f$ outgoing edges in total. A finite search works: the union bound
+for independent permutations at size $f\ge1$ is at most
+\[
+   \binom{N_0}{f}\binom{32f}{4f}(f/N_0)^{28f}
+   \le[3\cdot24^4(f/N_0)^{27}]^f<(1/128)^f .
+\]
+Each intended cluster has slots $(t,j)$ for $0\le j\le32$. One letter cycles the 33 slots at
+fixed $t$; the other acts by the chosen permutations at $j>0$ and at $j=0$ goes to the same
+slot in another cluster according to $g(t)$. The internal directed boundary of any set $A$
+of slots is at least $\min(|A|,S-|A|)/297$. For the smaller side with $F$ full and $P$
+partial fibers, at least $P+\max(0,4F-32P)$ arrows leave. This is at least both $P$ and
+$F/8$; multiply $F+P$ by 33. The graph is balanced, giving the complement bound.
+
+Let $\mathcal G$ be the formal generator set and $Q=(1+2|\mathcal G|)^4$. Take the power of
+16 called $k$ in Section~\ref{sec:positive} large enough that $\log S,\log(1+Q)\le k$. The
+first player gets a private uniform $b_0$-bit string at each use. Its report consists of a
+slot and a descriptor indexed by formal paths of length at most four, including inverses and
+the empty path. An entry contains a key of $S$ strings, the readables and a cumulative sign.
+The root sign must be positive and its key at the reported slot must equal the challenge.
+Check the required one-step readable invariances and, for every prescribed test, equality of
+the terminal and initial keys and the required terminal sign.
+
+Internal labels compare destination with current slot and require identical descriptors.
+External labels include $t$ and the directed sign. More precisely, let $D[g]$ list the
+entries at $gv$ for suffixes $v$ of length at most three, dividing each sign by the sign at
+$g$; write $D[\,]$ for the direct restriction. On an external positive port put
+$(\epsilon_g,D[g],D[\,])$ and on the negative port $(\epsilon_{g^{-1}},D[\,],D[g^{-1}])$.
+Include letter and internal/external status, and make failed checks unmatchable as before.
+On halting one cluster per signed basis vector with the actual path data and the vector of
+its challenges as key matches for every challenge word.
+
+\begin{lemma}[Matching a fixed routing]\label{lem:routing}
+For any fixed routing at a protected length, we claim
+\begin{equation}\label{eq:routed}
+   \Pr\{\text{some reports have at most }\delta_0 n
+                  \text{ mismatched edges}\}\le2^{-512kn}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Enumerate only the slot assignments and the masks of retained arrows, at most $S^n4^n$
+choices. Keep matched internal arrows and take undirected connected components. Each
+component has one descriptor on all its vertices. Choose a representative per occupied slot
+in each component. If the number $L'$ of duplicates is at least $\delta_0n$, their
+challenges cost at least $b_0\delta_0 n$ independent bits.
+
+Otherwise, for component slot sets $A_C$ and $B$ mismatches, the boundary estimate gives
+$\sum_C\min(|A_C|,S-|A_C|)\le297B$: each outgoing projected internal arrow forces a distinct
+missing physical arrow from a representative. Call a component large if it occupies more
+than $3S/4$ slots. Holes in large components plus occupied slots of the others total at most
+$891B$. Thus the number $m'$ of large components satisfies $m'S\ge n-L'-891B\ge n/2$. Even
+one such component is impossible through $T$.
+
+At each $(t,0)$ keep only external arrows between representatives in large components. They
+give partial injections there. There are at most $L'+892B$ missing tails in total: count
+holes, mismatches and discarded heads, each head at most once. For each generator choose its
+index with fewest missing tails, using only slots and masks. By the multiplicities
+\[
+   \bar d\le893\delta_0 n/(m'N_0)\le2^{16}\delta_0 .
+\]
+The suffix comparisons give the true keys, readables and signs along wholly retained paths.
+A false return needs different large components with equal keys. If at least $\delta_0m'$
+roots have such a collision, choose one path at each, allowing omission at other roots. The
+unsigned paths are fixed by the slots and masks. The resulting loopless graph has outdegree
+at most one, so a forest retains at least half the arrows. At least $S/2$ occupied slots are
+common to the ends of each forest edge. Removing leaves costs at least $b_0 S/2$ independent
+challenge bits per edge. The probability of the two exceptional events together is at most
+\[
+   S^n4^n\left(2^{-b_0\delta_0n}+(1+Q)^n2^{-b_0\delta_0n/8}\right)
+         \le2^{-512kn}.
+\]
+Off these events use \eqref{eq:purity} with $\gamma\le\delta_0$. Then $e_*\le2^{20}\delta_0$
+and $25e_*<3/4$. This proves \eqref{eq:routed} without counting arbitrary signs, key strings
+or routings chosen after seeing the challenges.
+\end{proof}
+
+\subsection{Short labels and simultaneous predictions}\label{sec:sB.3}
+
+Use \eqref{eq:port} with $d=2^{2048}k$, $b_0=2^{50}k$. Increase $k$ in the stated
+progression until the literal labels above and each player's full answer admit fixed-length
+encodings of at most $2^k$ bits. At fixed machine and slots the list of paths is finite; all
+these bit lengths grow at most linearly in $k$. The catalogue is not part of an answer. In
+addition to the ordinary anchors, the second player receives a uniform $b_0$-bit field
+element in the anchored slot of each port and supplies the missing one. If the two seeds in
+slot order are $s_0,s_1$, replace a literal label $\ell$ by
+\[
+   (\text{letter},s_0,s_1,L_\ell(s_0),L_\ell(s_1)),
+\]
+where the bits encoding $\ell$ are coefficients of $L_\ell$ over the $2^{b_0}$-element
+field. Two distinct labels agree at a uniform seed with probability at most
+$2^{k-b_0}\le2^{-b_0/2}$. The honest routing copies the seeds and preserves
+\eqref{eq:honest}. These choices give exactly the widths $8d+b_0$ and $8d+4b_0$.
+
+For fixed completed seeds, effective labels and pattern, restrict the first table to literal
+reports evaluating to those labels and the second to those completed seeds. This is a
+rectangle. The effective labels already include the seeds, and for each pattern every actual
+pair is in just one such rectangle. Thus Appendix~\ref{sec:boolean} applies with $H=16b_0$,
+since $4b_0+1+k\le H$ bits per port suffice. Use $K,D,\rho,\alpha$ as in
+Section~\ref{sec:catalogue} and $\omega=2^{-160}$. Here $k$ divides $d$, the fourth root of
+$d$ is an even integer, $D/d\le\omega$, and
+$\alpha\le2^{-1952}+2^{-524}<2^{-384}$.
+These are sufficient for the catalogue bounds and $2^{32}\sqrt\alpha\le\omega$.
+
+Set $\xi_0=2^{-60}$. The simultaneous predictions of Section~\ref{sec:predicting} give, for
+each retained comparison, outside at most $2(\omega+26\sqrt\omega)m\le\xi_0m$ edges
+$(i,j=P_y(i))$,
+\begin{equation}\label{eq:simultaneous}
+   i\in J\ \Longleftrightarrow\ j\in J,\qquad
+   i\in J\ \Longrightarrow\ P_x(i)=P_y(i)
+               \text{ and the effective labels agree}.
+\end{equation}
+The permutation in Section~\ref{sec:rigidity} is common to the two applications, and the
+exceptional edges can depend on the compared patterns.
+
+Fix $y$ first. By \eqref{eq:routed}, except on first-word mass $2^{-512kn}$, more than
+$\delta_0 n$ edges of $P_y$ have unequal literal labels. Now fix $x$ instead. On the edges
+of $P_x$ with unequal literal labels, the probability of at least $\delta_0n/2$ effective
+matches is at most $2^{2n-b_0\delta_0 n/4}\le2^{-512kn}$. Every such match requires a
+collision at the \emph{given} seed on its positive port; these seeds are independent,
+regardless of how the other seeds are supplied. Bound the two exceptional events separately
+by the unit second moments. Else at least $\delta_0 n/2$ positive edges of $P_y$ either
+disagree with $P_x$ or have unequal effective labels.
+
+Count patterns first by support, at cost $2^m$. Inside a support every symbol change is
+between nonzeros. Compare to one representative. On the bad positive edges the symbols are
+fixed apart from $\xi_0 m$ exceptions. For each fixed positive string compare now to a
+representative with \emph{that} positive string. All negatives are then fixed apart from
+$\xi_0m$ exceptions. Paying for the two exception masks gives
+\[
+   Z\le2^{8n}p^{-2n-\delta_0 n/2+2\xi_0m}.
+\]
+Since $k(\delta_0/2-8\xi_0)-8\ge 2^{-36}k+1=a+1$, \eqref{eq:discard} yields
+\[
+   \nu_n\le2^{-(2k+a+1)n}+2\cdot2^{-256kn}+2^{-10Hm}
+          \le 2^{-(2k+a)n}.
+\]
+This and \eqref{eq:honest} prove \eqref{eq:compact}. The two permutation letters used here
+describe a routing, not a two-symbol channel input.
+
+\clearpage
+\begingroup
+\small
+\pdfbookmark[1]{References}{references}
+\bibliographystyle{ieeetr}
+\bibliography{paper}
+\endgroup
+
+\end{document}

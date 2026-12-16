@@ -1,0 +1,24 @@
+name = "DeletionCapacity"
+version = "0.1.0"
+defaultTargets = ["DeletionCapacity", "DeletionCapacity.MasterAudit"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "c55e6e786f49471c72fbddbec5415808896aec1e"
+
+[[lean_lib]]
+name = "BDCFormal"
+srcDir = "vendor/bdcformal"
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "BdcUpper"
+srcDir = "vendor/bdcupper"
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "DeletionCapacity"

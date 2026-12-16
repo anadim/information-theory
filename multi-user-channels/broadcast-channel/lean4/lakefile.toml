@@ -1,0 +1,18 @@
+name = "K2Uncomputability"
+version = "0.1.0"
+defaultTargets = ["K2"]
+
+[[require]]
+name = "MIPRE"
+git = "https://github.com/vidick/MIPRE-formalization.git"
+rev = "5926bdff5db621f44682a101007ef2fe3ae8d970"
+
+# PFR revision pinned to MIPRE's exact Lean and Mathlib releases.
+[[require]]
+name = "PFR"
+git = "https://github.com/teorth/pfr.git"
+rev = "3dc4c45214d4fc62391a9250b6d6cea41adbe9e9"
+
+[[lean_lib]]
+name = "K2"
+globs = ["K2.+"]
