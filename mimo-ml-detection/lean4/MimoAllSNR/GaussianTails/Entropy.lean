@@ -1,6 +1,6 @@
 import MimoAllSNR.GaussianTails.Penalty
 
-/-! Ellipsoid packing and the vector part of `all-rho` §§6–7. The constant
+/-! Ellipsoid packing and the vector part of `paper/paper.tex` §§6–7. The constant
 per dimension is harmless here: it is independent of the precision and of
 the scale of the channel. -/
 

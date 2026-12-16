@@ -3,7 +3,7 @@ import MimoAllSNR.SpectralList
 import MimoAllSNR.LinearLift
 
 /-! From the Haar test at a fixed channel to the regular-radius bound of
-`all-rho` §7, for the signed witness of `cubic` §4. -/
+`paper/paper.tex` §7, for the signed witness of `cubic` §4. -/
 
 noncomputable section
 

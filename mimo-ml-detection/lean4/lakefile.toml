@@ -1,6 +1,7 @@
 name = "MimoAllSNR"
 version = "0.1.0"
 defaultTargets = ["MimoAllSNR"]
+leanOptions = { warningAsError = true }
 
 [[require]]
 name = "mathlib"

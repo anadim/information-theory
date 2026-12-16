@@ -213,7 +213,7 @@ theorem mmse_le_mse {u : ℝ} (hu : 0 ≤ u) {f : ℝ → ℝ} (hf : Measurable 
     mul_nonneg (add_nonneg (gaussianPDFReal_nonneg _ _ _) (gaussianPDFReal_nonneg _ _ _))
       (sq_nonneg _)) (by norm_num))
 
-private theorem normal_ibp {f g : ℝ → ℝ} {C : ℝ} (hd : ∀ z, HasDerivAt f (g z) z)
+theorem normal_ibp {f g : ℝ → ℝ} {C : ℝ} (hd : ∀ z, HasDerivAt f (g z) z)
     (hf : ∀ z, ‖f z‖ ≤ 1) (hg : Measurable g) (hb : ∀ z, ‖g z‖ ≤ C) :
     (∫ z, f z * z ∂gaussianReal 0 1) = ∫ z, g z ∂gaussianReal 0 1 := by
   let p := gaussianPDFReal 0 1

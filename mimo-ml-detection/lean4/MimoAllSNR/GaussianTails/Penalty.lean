@@ -1,7 +1,7 @@
 import MimoAllSNR.GaussianTails.Box
 import MimoAllSNR.LineSweep
 
-/-! Singular-value penalties of `all-rho`, §3.  Indices here are zero-based:
+/-! Singular-value penalties of `paper/paper.tex`, §3.  Indices here are zero-based:
 `gain H i` is `n` times singular value `i+1` of the normalized matrix.
 Use a dyadic cover rather than a joint density. -/
 
@@ -507,7 +507,7 @@ theorem beta_admissible (p : ℕ) : Admissible p beta := by
   simp only [beta, ite_eq_right h, degree, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
   constructor <;> linarith
 
-/-- Equation (4) of `all-rho`, with `b = n a` in the paper's notation. -/
+/-- Equation (4) of `paper/paper.tex`, with `b = n a` in the paper's notation. -/
 theorem all_rho (hd : p + 3 = n) (hp : 2 ≤ p) {b : ℝ} (hb : 0 < b) :
     Integrable (gated beta b) (rows n p) ∧
     (∫ H, gated beta b H ∂rows n p) ≤ 2 * (b / gamma) ^ (17 / 5 : ℝ) := by

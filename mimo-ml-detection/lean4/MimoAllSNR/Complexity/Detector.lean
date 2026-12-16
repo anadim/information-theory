@@ -1,4 +1,4 @@
-import MimoAllSNR.MainTheorem
+import MimoAllSNR.Reduction
 
 /-!
 Scalar decision trees for the actual observation-dependent branches. The

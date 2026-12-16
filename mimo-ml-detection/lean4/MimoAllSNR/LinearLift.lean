@@ -3379,7 +3379,7 @@ theorem pinned_high_statement (n : ℕ) (ρ : ℝ) (hn : 256 ≤ n) (hρ : 0 < �
 
 end High
 
-/-! ### Original signed least-squares lift, `all-rho` (11) -/
+/-! ### Original signed least-squares lift, `paper/paper.tex` (11) -/
 
 namespace Original
 
@@ -3730,7 +3730,7 @@ theorem pinned_extreme_exact (A : Mat (3 + p) (3 + p)) (y : Vec (3 + p)) (x : Wo
     (fun j => x (Fin.natAdd 3 j)) (noiseCutoff_ge_one hρ hext) noise
   exact hf.extreme_list _ (by omega) hρ hext (solve_cap hn (by omega) hρ hext) noise good
 
-/-- The larger lift in `all-rho` has the same sharp pinned-list guarantee
+/-- The larger lift in `paper/paper.tex` has the same sharp pinned-list guarantee
 as the smaller diagonal system in `cubic`, under the physical law. -/
 theorem gaussian_extreme_list (x : Word (3 + p)) (hn : 256 ≤ 3 + p) (hρ : 0 < ρ)
     (hext : ((3 + p : ℕ) : ℝ) ^ 6 < Real.logb 2 ρ) :

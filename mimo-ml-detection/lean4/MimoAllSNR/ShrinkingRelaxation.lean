@@ -1,7 +1,7 @@
 import MimoAllSNR.LineSweep
 import MimoAllSNR.ScaledNewton
 
-/-! `all-rho` (1)–(2), with no independence requirement on the current word.
+/-! `paper/paper.tex` (1)–(2), with no independence requirement on the current word.
 We keep the original signs: the diagonal of the error matrix is `xᵢ dᵢ`,
 which reduces to `dᵢ` after truth alignment. -/
 

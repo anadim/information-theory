@@ -1,4 +1,4 @@
-import MimoAllSNR.MainTheorem
+import MimoAllSNR.Reduction
 
 /-! Growing-SNR bit risks in the physical experiment.  Comparing joint ML
 directly with the genie avoids any AMP or pinned-list hypothesis. -/
@@ -675,7 +675,7 @@ theorem block_without_pins {ε : ℝ} (hε : 0 < ε) :
   · exact ⟨⟨sub_nonneg.mpr hl, by linarith only [ht ρ hu, hp]⟩, fun h => (hu.not_gt h).elim⟩
 
 /-- The fixed-SNR AMP hypothesis suffices for both bit guarantees in
-`mimo-ber` (2), without the moderate-SNR shifted-channel estimate. -/
+`paper/paper.tex` (2), without the moderate-SNR shifted-channel estimate. -/
 theorem bit_without_pins (ha : FixedAMP) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in atTop, ∀ ρ : ℝ, 0 < ρ →
       (0 ≤ B ρ (bounded n ρ) - B_bit n ρ ∧ B ρ (bounded n ρ) - B_bit n ρ ≤ ε) ∧

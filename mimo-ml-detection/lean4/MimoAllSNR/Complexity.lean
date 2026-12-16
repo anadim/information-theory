@@ -3869,7 +3869,7 @@ theorem noiseException_bound (n : ℕ) {ρ : ℝ} (hρ : 0 < ρ) :
 
 abbrev Warm := ∀ n : ℕ, ℝ → Detector n
 
-/-- The inexpensive test in `spectral-ber`, §5. The middle test is the
+/-- The inexpensive test in `paper/paper.tex`, §5. The middle test is the
 one-flip comparison in score form, so no Gram matrix need be computed. -/
 def QuickPass (ρ : ℝ) (z : Observation n) (p : Word n) : Prop :=
   let A := unitDesign z.1
@@ -4139,7 +4139,7 @@ theorem probe_program (hn : 1 < n) {ρ : ℝ} (hρ : 0 < ρ) (w : Word n) :
 
 end Circuit
 
-/-- Channel-only estimates from `mimo-ber`, §2, for one fixed starting
+/-- Channel-only estimates from `paper/paper.tex`, §2, for one fixed starting
 time and one level. They make no reference to a return decision or work. -/
 structure FirstBall (H : Channel n) (x : Word n) (T₀ : ℕ) (a : ℝ) : Prop where
   gain : ∀ v, sqNorm (applyA (unitDesign H) v) ≤ 9 * sqNorm v

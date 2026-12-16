@@ -1,6 +1,6 @@
 import MimoAllSNR.LinearLift
 
-/-! Gaussian embedding of a failed shifted halving step (`all-rho` §5, `cubic` §4).
+/-! Gaussian embedding of a failed shifted halving step (`paper/paper.tex` §5, `cubic` §4).
 Use the flag of the small singular directions, not a measurable choice of eigenbasis.
 A fixed rotation aligns this flag with the column prefixes of each good Gaussian
 sample. A second, Haar-distributed rotation then restores the independent row law. -/
@@ -753,7 +753,7 @@ private theorem average_test (x : Word p) (hm : 0 < m) (hmp : 100 * m ≤ p)
 end Embedding
 
 open MimoAllSNR.Tail.Shifted.Embedding in
-/-- Fixed-channel Gaussian embedding of `all-rho` §5 with the two signed
+/-- Fixed-channel Gaussian embedding of `paper/paper.tex` §5 with the two signed
 parts of `cubic` §4. No conditioning on a selected QR or singular frame:
 the alignment is fixed separately in each regular Gaussian fiber. -/
 theorem rotation_le (H : Fin n → Vec p) (x : Word p) {m k : ℕ} {u D : ℝ}

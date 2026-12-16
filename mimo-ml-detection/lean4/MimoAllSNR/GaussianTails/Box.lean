@@ -1,6 +1,6 @@
 import MimoAllSNR.GaussianTails
 
-/-! Joint lower tails of the smallest singular values (`all-rho`, §3).
+/-! Joint lower tails of the smallest singular values (`paper/paper.tex`, §3).
 
 Use an independent rectangular Gaussian probe `G`. When `H` has a weak
 frame, a diagonal shift and an anisotropic contraction on its span give

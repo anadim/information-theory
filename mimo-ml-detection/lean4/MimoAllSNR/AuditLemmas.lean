@@ -134,7 +134,7 @@ theorem exponent_split (ε : ℝ) : 9 / 4 + ε / 2 + 1 / 2 + ε / 2 = 11 / 4 + �
 
 /-! ## Second pass: `paper/paper.tex`, `paper/paper.tex` §§2–6, `paper/paper.tex` §§4–5 -/
 
-/-- Abel summation behind the all-rho §5 suffix trick: with `W` the cumulative weight,
+/-- Abel summation behind the paper/paper.tex §5 suffix trick: with `W` the cumulative weight,
 `∑_{i<m} (W_{i+1} - W_0) x_i = ∑_{j<m} (W_{j+1} - W_j) ∑_{j≤i<m} x_i`. -/
 theorem abel_suffix (W x : ℕ → ℝ) (m : ℕ) :
     ∑ i ∈ range m, (W (i + 1) - W 0) * x i =
@@ -150,7 +150,7 @@ theorem abel_suffix (W x : ℕ → ℝ) (m : ℕ) :
       sum_range_succ (fun j => (W (j + 1) - W j) * ∑ i ∈ Ico j m, x i), Ico_self, sum_empty,
       mul_zero, add_zero, ← ih, sum_range_succ]
 
-/-- all-rho §5: if `y` is dominated by `c·x` on every suffix and the weights `s` are
+/-- paper/paper.tex §5: if `y` is dominated by `c·x` on every suffix and the weights `s` are
 nonnegative and nondecreasing, the weighted norms obey `‖S y‖ ≤ c ‖S x‖`. -/
 theorem weighted_suffix_bound (m : ℕ) (s y x : ℕ → ℝ) (c : ℝ)
     (hs0 : 0 ≤ s 0) (hmono : Monotone s)
@@ -215,7 +215,7 @@ theorem triangular_suffix (m : ℕ) (L : ℕ → ℕ → ℝ) (c : ℝ)
     _ ≤ c ^ 2 * ∑ i ∈ range m, v' i ^ 2 := hop v'
     _ = c ^ 2 * ∑ i ∈ Ico j m, v i ^ 2 := by rw [hv']
 
-/-- all-rho §5, estimate (8): for upper-triangular `L = R⁻¹` with `‖R⁻¹‖ ≤ c` and the
+/-- paper/paper.tex §5, estimate (8): for upper-triangular `L = R⁻¹` with `‖R⁻¹‖ ≤ c` and the
 increasing small singular values `s` on the diagonal of `S`, `‖S R⁻¹ v‖ ≤ c ‖S v‖`.
 With `c = 4` this gives `‖S b‖ ≤ 4 ‖S Uᵀ d‖/√k ≤ 4 ‖B d‖/√k` and `tr(S²M) ≤ 16 tr(S Uᵀ Y U S)/√(pk)`. -/
 theorem weighted_triangular_bound (m : ℕ) (L : ℕ → ℕ → ℝ) (c : ℝ) (s : ℕ → ℝ)
@@ -228,7 +228,7 @@ theorem weighted_triangular_bound (m : ℕ) (L : ℕ → ℕ → ℝ) (c : ℝ) 
   weighted_suffix_bound m s (fun i => ∑ l ∈ range m, L i l * v l) v c hs0 hmono
     (fun j => triangular_suffix m L c htri hop v j)
 
-/-- mimo-ber §5, test (7): a candidate wrong on `S` has residual `r = w + 2√s a`,
+/-- paper/paper.tex §5, test (7): a candidate wrong on `S` has residual `r = w + 2√s a`,
 `a = ∑_{j∈S} A_j`. If every column passes `|⟨A_i, r⟩| ≤ δ√s` and `‖a‖² ≥ 2δ|S|`, then
 `⟨a, w⟩ ≤ -(3/2)√s ‖a‖²` (here `σ = √s`). -/
 theorem wrong_acceptance_implication {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -246,12 +246,12 @@ theorem wrong_acceptance_implication {E : Type*} [NormedAddCommGroup E] [InnerPr
     rw [inner_add_right, inner_smul_right, real_inner_self_eq_norm_sq]
   nlinarith [mul_le_mul_of_nonneg_left hnorm hσ]
 
-/-- mimo-ber §5, small-norm union for `t ≤ 16`: `4 (2eδ) · 17 < 1` at `δ = 10⁻³`. -/
+/-- paper/paper.tex §5, small-norm union for `t ≤ 16`: `4 (2eδ) · 17 < 1` at `δ = 10⁻³`. -/
 theorem small_norm_union_constant : 4 * (2 * exp 1 * (1 / 1000)) * 17 < (1 : ℝ) := by
   have := Real.exp_one_lt_d9
   linarith
 
-/-- mimo-ber §5, `t > 16`: `1.1 e (1+t)/(1+4kt) < 0.79` uniformly for `k ≥ 1`
+/-- paper/paper.tex §5, `t > 16`: `1.1 e (1+t)/(1+4kt) < 0.79` uniformly for `k ≥ 1`
 (the worst case `k = 1, t = 16` gives `0.782`). -/
 theorem large_t_ratio (t k : ℝ) (ht : 16 ≤ t) (hk : 1 ≤ k) :
     1.1 * exp 1 * (1 + t) / (1 + 4 * k * t) < 0.79 := by
@@ -261,10 +261,10 @@ theorem large_t_ratio (t k : ℝ) (ht : 16 ≤ t) (hk : 1 ≤ k) :
   have h4 : 4 * t ≤ 4 * k * t := by nlinarith
   nlinarith [mul_pos (sub_pos.2 he) (by linarith : (0 : ℝ) < 1 + t)]
 
-/-- mimo-ber §3: the exceptional-site exponent `0.98²/2.02 > 0.47`. -/
+/-- paper/paper.tex §3: the exceptional-site exponent `0.98²/2.02 > 0.47`. -/
 theorem xi_exponent : (0.47 : ℝ) < 0.98 ^ 2 / 2.02 := by norm_num
 
-/-- mimo-ber §3: `0.01⁻² · 128² = 1.6384·10⁸ ≤ 1.64·10⁸`. -/
+/-- paper/paper.tex §3: `0.01⁻² · 128² = 1.6384·10⁸ ≤ 1.64·10⁸`. -/
 theorem selection_constant : (128 : ℝ) ^ 2 * 10 ^ 4 ≤ 164000000 := by norm_num
 
 /-- `(6.56·10⁸ ℓ)² < 2^ℓ` for every `ℓ ≥ 128`. -/
@@ -279,7 +279,7 @@ theorem selection_nat (ℓ : ℕ) (hℓ : 128 ≤ ℓ) : (656000000 * ℓ) ^ 2 <
       _ < 2 * 2 ^ ℓ := by linarith
       _ = 2 ^ (ℓ + 1) := by ring
 
-/-- mimo-ber §3 level induction: `|J₀| ≤ 1.64·10⁸ ℓ q² N < N 2^{-ℓ'}/4` for `q = 2^{-ℓ}`,
+/-- paper/paper.tex §3 level induction: `|J₀| ≤ 1.64·10⁸ ℓ q² N < N 2^{-ℓ'}/4` for `q = 2^{-ℓ}`,
 every `ℓ ≥ 128` and every next level `ℓ' ≤ 3ℓ/2` (the schedule `ℓ' = min(⌊3ℓ/2⌋, b_*)`). -/
 theorem selection_level (ℓ ℓ' : ℕ) (hℓ : 128 ≤ ℓ) (h' : 2 * ℓ' ≤ 3 * ℓ) :
     164000000 * (ℓ : ℝ) * ((2 : ℝ) ^ ℓ)⁻¹ ^ 2 < ((2 : ℝ) ^ ℓ')⁻¹ / 4 := by
@@ -303,12 +303,12 @@ theorem selection_level (ℓ ℓ' : ℕ) (hℓ : 128 ≤ ℓ) (h' : 2 * ℓ' ≤
       < 1 * (((2 : ℝ) ^ ℓ')⁻¹ / 4) := mul_lt_mul_of_pos_right hq (by positivity)
     _ = ((2 : ℝ) ^ ℓ')⁻¹ / 4 := one_mul _
 
-/-- mimo-ber §3: relative excess exponent `4 ln 2/3 - 1/2 - 1/5 > 1/5`. -/
+/-- paper/paper.tex §3: relative excess exponent `4 ln 2/3 - 1/2 - 1/5 > 1/5`. -/
 theorem excess_exponent : (1 / 5 : ℝ) < 4 * log 2 / 3 - 1 / 2 - 1 / 5 := by
   have := Real.log_two_gt_d9
   linarith
 
-/-- mimo-ber §8: site-count exponent `3/4 - 2/(3 ln 2) = -0.2118 < -1/5`. -/
+/-- paper/paper.tex §8: site-count exponent `3/4 - 2/(3 ln 2) = -0.2118 < -1/5`. -/
 theorem site_count_exponent : 3 / 4 - 2 / (3 * log 2) < (-1 / 5 : ℝ) := by
   have h1 := Real.log_two_gt_d9
   have h2 := Real.log_two_lt_d9
@@ -318,13 +318,13 @@ theorem site_count_exponent : 3 / 4 - 2 / (3 * log 2) < (-1 / 5 : ℝ) := by
     linarith
   linarith
 
-/-- mimo-ber §7: genie exponent `1/(16 ln 2) = 0.09017 < 0.0902`. -/
+/-- paper/paper.tex §7: genie exponent `1/(16 ln 2) = 0.09017 < 0.0902`. -/
 theorem genie_exponent : 1 / (16 * log 2) < (0.0902 : ℝ) := by
   have h1 := Real.log_two_gt_d9
   rw [div_lt_iff₀ (by linarith)]
   linarith
 
-/-- mimo-ber §6 contraction constant, scalar part: after the Nishimori symmetrization and
+/-- paper/paper.tex §6 contraction constant, scalar part: after the Nishimori symmetrization and
 `∫ sech³ = π/2`, `-u² m'(u) ≤ u^{3/2} e^{-u/2} π/(2√(2π))`; its maximum (at `u = 3`) is
 `0.7266 < 0.73`. Only this scalar envelope is formalized here. -/
 theorem mmse_envelope (u : ℝ) (hu : 0 ≤ u) :
@@ -382,7 +382,7 @@ theorem mmse_envelope (u : ℝ) (hu : 0 ≤ u) :
         mul_lt_mul'' (by linarith) (by linarith) (by positivity) (by positivity)
     _ < 0.73 ^ 2 := by norm_num
 
-/-- mimo-ber (5): dominating function for the Craig-formula limit,
+/-- paper/paper.tex (5): dominating function for the Craig-formula limit,
 `(1 + z²/n)^{n/2} ≥ 1 + z²/2` for real `n ≥ 2` (Bernoulli). -/
 theorem bernoulli_dominating (n z : ℝ) (hn : 2 ≤ n) :
     1 + z ^ 2 / 2 ≤ (1 + z ^ 2 / n) ^ (n / 2) := by
@@ -395,7 +395,7 @@ theorem bernoulli_dominating (n z : ℝ) (hn : 2 ≤ n) :
         rw [div_mul_div_comm, mul_comm n (z ^ 2), mul_div_mul_right _ _ hn0.ne']
     _ ≤ _ := h
 
-/-- all-rho §2: `tr Y = ∑ (1 - m_i)/2 ≤ k + 3k/2 ≤ 5k/2` from `|m_i| ≤ 1`, at most `k`
+/-- paper/paper.tex §2: `tr Y = ∑ (1 - m_i)/2 ≤ k + 3k/2 ≤ 5k/2` from `|m_i| ≤ 1`, at most `k`
 disagreements of `a` with truth (`a_i = -1` in aligned coordinates) and `p - aᵀ m ≤ 3k`. -/
 theorem sdp_trace_budget {p : ℕ} (m a : Fin p → ℝ) (k : ℝ) (hm : ∀ i, |m i| ≤ 1)
     (ha : ∀ i, a i = 1 ∨ a i = -1)
@@ -419,7 +419,7 @@ theorem sdp_trace_budget {p : ℕ} (m a : Fin p → ℝ) (k : ℝ) (hm : ∀ i, 
     _ = ((p : ℝ) - ∑ i, a i * m i) / 2 + ((univ.filter fun i => a i = -1).card : ℝ) := hsum
     _ ≤ 5 * k / 2 := by linarith
 
-/-- all-rho §3: the Wishart powers `a_i = 2i + 2` sum to `l(l + 3)`. -/
+/-- paper/paper.tex §3: the Wishart powers `a_i = 2i + 2` sum to `l(l + 3)`. -/
 theorem wishart_power_sum (l : ℕ) : ∑ i ∈ Icc 1 l, (2 * i + 2) = l * (l + 3) := by
   induction l with
   | zero => simp
@@ -427,7 +427,7 @@ theorem wishart_power_sum (l : ℕ) : ∑ i ∈ Icc 1 l, (2 * i + 2) = l * (l + 
     rw [sum_Icc_succ_top (by omega), ih]
     ring
 
-/-- all-rho §6 (and cubic §5 with `P'`): deterministic cluster forcing. If the diagonal of `M`
+/-- paper/paper.tex §6 (and cubic §5 with `P'`): deterministic cluster forcing. If the diagonal of `M`
 splits as `λ q_i² + e_i` (unit `q`, `‖diag M_⊥‖ ≤ τ`), the diagonal is nonnegative outside the
 low window `I`, and every weight outside `I` is at least `σ`, then
 `σ² (tr M - λ - √|I| τ) ≤ ∑_{i∉I} s_i² M_ii`. With `|I| = ⌈n^0.55⌉`, `τ < n^-0.30`,

@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! The finite line list and the eight true-pin reductions of `all-rho`, §1. -/
+/-! The finite line list and the eight true-pin reductions of `paper/paper.tex`, §1. -/
 
 noncomputable section
 
@@ -450,7 +450,7 @@ theorem lineSweep_roundings (hp : 2 ≤ p) (x : Word p) (y : Vec n) {v : Vec p} 
 
 end Spectral
 
-/-! ### Inverse-power implementation (`all-rho` §9, `cubic` §6) -/
+/-! ### Inverse-power implementation (`paper/paper.tex` §9, `cubic` §6) -/
 
 section Power
 

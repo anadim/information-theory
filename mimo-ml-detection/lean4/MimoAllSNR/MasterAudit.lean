@@ -1,7 +1,13 @@
 import MimoAllSNR.MainTheorem
 import MimoAllSNR.BitFirst.Limits
+import MimoAllSNR.BitFirst.Initialization
+import MimoAllSNR.BitFirst.Bayes
+import MimoAllSNR.BitFirst.AreaComparison
 import MimoAllSNR.Complexity.Detector
 import MimoAllSNR.GaussianTails.Entropy
+import MimoAllSNR.GaussianTails.Derivative
+import MimoAllSNR.GaussianTails.Shifted
+import MimoAllSNR.GaussianTails.MatrixNets
 import MimoAllSNR.LinearLift
 import MimoAllSNR.ShrinkingRelaxation.Embedding
 import MimoAllSNR.AuditLemmas
@@ -113,12 +119,39 @@ theorem MimoAllSNR.all_snr_risk_statement (ha : FixedAMP) (hs : ShiftedEstimate)
   intro ρ hρ
   exact ⟨fun z => jointML_spec ρ z, fun E hE => ⟨B_bit_le _ hE, P_ML_le _ hE⟩, h ρ hρ⟩
 
+open MimoAllSNR MimoAllSNR.AllSNR in
+/-- Exactly the Mathlib-only conclusion above, with both hypotheses discharged. -/
+theorem MimoAllSNR.all_snr_risk_unconditional :
+    type_of% (all_snr_risk_statement fixedAMP shiftedEstimate) :=
+  all_snr_risk_statement fixedAMP shiftedEstimate
+
 open Lean
 
 #print axioms MimoAllSNR.singular_penalty_statement
 #print axioms MimoAllSNR.GaussianTails.Penalty.integrate_rotations
 #print axioms MimoAllSNR.GaussianTails.Entropy.vector_net
+#print axioms MimoAllSNR.GaussianTails.RowCover.matrixNets
+#print axioms MimoAllSNR.GaussianTails.RowCover.Quad.Scales.envelope
+#print axioms MimoAllSNR.GaussianTails.RowCover.Quad.Cap.tilt
+#print axioms MimoAllSNR.GaussianTails.RowCover.Quad.Scales.away
+#print axioms MimoAllSNR.GaussianTails.RowCover.Quad.Scales.flat
+#print axioms MimoAllSNR.GaussianTails.RowCover.Quad.Scales.zero_center
+#print axioms MimoAllSNR.GaussianTails.RowCover.quadraticIntervals
+#print axioms MimoAllSNR.GaussianTails.RowCover.regular_of_intervals
+#print axioms MimoAllSNR.AllSNR.all_snr_of_intervals
 #print axioms MimoAllSNR.AllSNR.all_snr_of_fibers
+#print axioms MimoAllSNR.AllSNR.AMP.training_state_evolution
+#print axioms MimoAllSNR.BitFirst.Area.bayes_lower
+#print axioms MimoAllSNR.AllSNR.fixedAMP
+#print axioms MimoAllSNR.AllSNR.bitEstimates
+#print axioms MimoAllSNR.AllSNR.fiberEstimate
+#print axioms MimoAllSNR.AllSNR.regularRadiusEstimate
+#print axioms MimoAllSNR.AllSNR.shiftedEstimate
+#print axioms MimoAllSNR.AllSNR.channelEstimates
+#print axioms MimoAllSNR.AllSNR.all_snr
+#print axioms MimoAllSNR.all_snr_risk_statement
+#print axioms MimoAllSNR.all_snr_risk_unconditional
+#print axioms MimoAllSNR.AllSNR.all_snr_of_radius
 #print axioms MimoAllSNR.Spectral.approximate_of_qr
 #print axioms MimoAllSNR.AllSNR.approximate_band_rate
 #print axioms MimoAllSNR.AllSNR.training_excess
@@ -142,8 +175,11 @@ run_cmd do
     | throwError "Expected two named all-SNR hypotheses"
   unless bit == ``MimoAllSNR.AllSNR.FixedAMP && channel == ``MimoAllSNR.AllSNR.ShiftedEstimate do
     throwError "Unexpected all-SNR hypotheses: {bit}, {channel}"
+  let unconditional ← getConstInfo ``MimoAllSNR.all_snr_risk_unconditional
+  unless unconditional.type == goal do
+    throwError "Unconditional all-SNR theorem does not match the original conclusion"
   for (stmt, type) in [(penalty.name, penalty.type), (linear.name, linear.type),
-      (uniform.name, goal)] do
+      (uniform.name, goal), (unconditional.name, unconditional.type)] do
     for dep in type.getUsedConstants do
       let some idx := env.getModuleIdxFor? dep | throwError "{stmt}: local dependency {dep}"
       if root.isPrefixOf env.allImportedModuleNames[idx.toNat]! then

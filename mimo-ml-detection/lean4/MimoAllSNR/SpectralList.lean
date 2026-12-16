@@ -1,7 +1,7 @@
 import MimoAllSNR.LineSweep
 import MimoAllSNR.GaussianTails
 
-/-! Deterministic spectral list search (`spectral-ber`, §§2–4). The exact
+/-! Deterministic spectral list search (`paper/paper.tex`, §§2–4). The exact
 rule is an instance of a search with a supplied weak space and center.
 The latter allows nonzero cross terms between the two channel images. -/
 
@@ -2439,7 +2439,7 @@ theorem tall_cluster {j m : ℕ} {C u : ℝ} (hp : p ≤ n) (hj : j ≤ p) (hr :
 
 def clusterIndex (n : ℕ) := ⌈(n : ℝ) ^ (11 / 20 : ℝ)⌉₊
 
-/-- The large-trace exceptional cluster of `all-rho` §6. The threshold is
+/-- The large-trace exceptional cluster of `paper/paper.tex` §6. The threshold is
 in raw units, i.e. `C u / √n` after normalizing the matrix. -/
 theorem rare_cluster {C : ℝ} (hC : 0 < C) :
     ∀ᶠ n : ℕ in atTop, ∀ p : ℕ, 3 + p = n → ∀ u : ℝ, 0 < u → u ≤ 1 →
@@ -2537,7 +2537,7 @@ private theorem laplace_smallBall {α : Type*} [MeasurableSpace α] {μ : Measur
   linarith only [show 0 ≤ (2 * N + 4 : ℝ) * (1 / 2 : ℝ) ^ N * L by positivity]
 
 /-- Convert one-row interval bounds into the empirical absolute-error test
-of `all-rho` §4. The polynomial is fixed before sampling these rows. -/
+of `paper/paper.tex` §4. The polynomial is fixed before sampling these rows. -/
 theorem empirical_smallBall (p : ℕ) {f : Vec n → ℝ} (hf : Measurable f) {w L : ℝ}
     (hw : 0 < w) (hL : 0 < L)
     (h : ∀ i : ℕ, (stdGaussian (Vec n)).real {x | |f x| ≤ (i + 1 : ℝ) * w} ≤ (i + 1 : ℝ) * L) :
